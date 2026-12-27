@@ -2751,6 +2751,7 @@ def main() -> None:
             "syntax": DARK_SYNTAX,
             "wallpapers": {
                 "home": {"src": "assets/01-hologram-home.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/01-hologram-home.webp", "rendering": "auto", "opacity": 0.24},
                 "chatColumn": {"src": "assets/01-hologram-column-pet.svg", "rendering": "auto", "opacity": 1},
             },
         },
@@ -2762,6 +2763,7 @@ def main() -> None:
             "syntax": DARK_SYNTAX,
             "wallpapers": {
                 "home": {"src": "assets/02-twin-theater-home.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/02-twin-theater-home.webp", "rendering": "auto", "opacity": 0.24},
                 "chatColumn": {"src": "assets/02-twin-theater-column-pet.svg", "rendering": "auto", "opacity": 1},
             },
         },

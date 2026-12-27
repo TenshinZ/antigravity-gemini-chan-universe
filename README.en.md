@@ -7,7 +7,7 @@
 [![Code License: MIT](https://img.shields.io/badge/code-MIT-5561E0.svg)](LICENSE)
 [![Assets License: CC BY-NC 4.0](https://img.shields.io/badge/assets-CC%20BY--NC%204.0-FF66A8.svg)](ASSETS-LICENSE.md)
 
-An open-source animated UI theme plugin for Google Antigravity (**32 / 32 Full-Capacity Edition · v0.8.0**): **17 full-bleed Animated WebP presets plus 15 static power-saving variants**, featuring upgraded `30 fps` Kling 4.5 Preview takes for `01`/`02`, ghost-free looping 2.5D Live2D / continuous optical-flow Home wallpapers (`03b`/`05–16`), **150-frame `30 fps` transparent sitting typing pets** in Chat (with `prefers-reduced-motion` static fallback), and unobstructed WCAG AA high-contrast code views.
+An open-source animated UI theme plugin for Google Antigravity (**32 / 32 Full-Capacity Edition · v0.8.1**): **17 full-bleed Animated WebP presets plus 15 static power-saving variants**, featuring upgraded `30 fps` Kling 4.5 Preview takes for `01`/`02`, ghost-free looping 2.5D Live2D / continuous optical-flow Home wallpapers (`03b`/`05–16`), **150-frame `30 fps` transparent sitting typing pets** in Chat (with `prefers-reduced-motion` static fallback), and unobstructed WCAG AA high-contrast code views.
 
 > Tested with: Antigravity desktop app `2.42.0` / `agy` CLI `1.5.30` · 🌐 [Try all 32 presets live](https://thorzhu.github.io/antigravity-gemini-chan-universe/) · 📖 [Authoring Guide (EN)](docs/GUIDE.md) / [中文](docs/GUIDE.zh-CN.md)
 
@@ -91,7 +91,7 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 > - macOS / Linux: `curl -fsSL https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.sh | bash -s -- --uninstall`
 > - Windows PowerShell: `& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.ps1'))) -Uninstall`
 
-> To pin a release tag (for example `v0.8.0`), pass `--ref v0.8.0` (Windows: `-Ref v0.8.0`) or download the runtime-only ZIP from [Releases](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest).
+> To pin a release tag (for example `v0.8.1`), pass `--ref v0.8.1` (Windows: `-Ref v0.8.1`) or download the runtime-only ZIP from [Releases](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest).
 
 ## Activate a preset (3 steps)
 
@@ -105,8 +105,8 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 
 | Preset ID | Mode | Home wallpaper | Chat & composer-top companion | Reduced motion / battery |
 | --- | --- | --- | --- | --- |
-| `01-gemini-hologram-dark` | Dark | `1280×800` `6.0s` full-body star-cradling Animated WebP (`3.92 MiB`, 180f @ 30 fps, Kling 4.5 + RIFE 4.6) | Clean corner + 150-frame `30 fps` transparent typing pet & holo snow | Pet freezes via `prefers-reduced-motion`; WebP Home loops |
-| `02-gemini-twin-theater-dark` | Dark | `1280×800` `6.0s` twin star-toss relay Animated WebP (`3.54 MiB`, 180f @ 30 fps, Kling 4.5 + RIFE 4.6) | Clean corner + 150-frame `30 fps` transparent typing pet & pixel snow | Pet freezes via `prefers-reduced-motion`; WebP Home loops |
+| `01-gemini-hologram-dark` | Dark | `1280×800` `6.0s` full-body star-cradling Animated WebP (`3.92 MiB`, 180f @ 30 fps, Kling 4.5 + RIFE 4.6) | Full-bleed WebP (`opacity: 0.24`) + 150-frame `30 fps` transparent typing pet & holo snow | Pet freezes via `prefers-reduced-motion`; WebP Home loops |
+| `02-gemini-twin-theater-dark` | Dark | `1280×800` `6.0s` twin star-toss relay Animated WebP (`3.54 MiB`, 180f @ 30 fps, Kling 4.5 + RIFE 4.6) | Full-bleed WebP (`opacity: 0.24`) + 150-frame `30 fps` transparent typing pet & pixel snow | Pet freezes via `prefers-reduced-motion`; WebP Home loops |
 | `03a-gemini-day-terrace-light` | Light | `1280×800` daylight terrace Animated WebP (`1.55 MiB`, 108f @ 16 fps, ping-pong) | Full-bleed WebP (`opacity: 0.3`) + 150-frame `30 fps` typing pet & sakura petals | Use `-static` variant below |
 | `03a-gemini-day-terrace-light-static` | Light | Frame-1 still WebP (`52.8 KiB`) | Static corner SVG (`16%`) + prism rail (no composer pet) | Static Home + reduced-motion Chat |
 | `03b-gemini-night-observatory-dark` | Dark | `1280×800` `11.0s` continuous optical-flow loop (`3.50 MiB`, 176f @ 16 fps): gentle blink, stargaze + Meteor #1, coffee sip nod, blissful `^_^` blush + toe-tap + Meteor #2, live mug steam | Full-bleed WebP (`opacity: 0.3`) + 150-frame `30 fps` typing pet & winter snow | Use `-static` variant below |

@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.1] - 2026-12-27
+
+### Fixed
+- **Added full-bleed low-opacity `chat` wallpapers to `01` & `02`** — `01-gemini-hologram-dark` and `02-gemini-twin-theater-dark` historically omitted `wallpapers.chat` from their pre-`v0.8.0` SVG era; added `"chat"` referencing `assets/01-hologram-home.webp` and `assets/02-twin-theater-home.webp` at `opacity: 0.24` (0 extra bytes, 68 runtime assets unchanged), synced `scripts/build_theme.py`, refreshed `docs/preview-chat.png`, and aligned docs/guides across all 17 dynamic presets (`01`–`16`).
+
 ## [0.8.0] - 2026-12-27
 
 ### Changed

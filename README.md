@@ -7,7 +7,7 @@
 [![Code License: MIT](https://img.shields.io/badge/code-MIT-5561E0.svg)](LICENSE)
 [![Assets License: CC BY-NC 4.0](https://img.shields.io/badge/assets-CC%20BY--NC%204.0-FF66A8.svg)](ASSETS-LICENSE.md)
 
-Google Antigravity 的开源自定义动态主题插件（**`32 / 32` 满额典藏版 · `v0.8.0`**）：内置 **17 套全量 Animated WebP 动态预设 + 15 套静态省电预设（共 32 套）**——含 `01`/`02` 全新 `30 fps` 精修镜头、`03b`/`05–16` 无重影闭环 2.5D Live2D / 连续光流动态壁纸；全部 17 套动态预设聊天区均搭载 **150 帧 `30 fps` 透明坐姿打字桌宠伴侣**（支持系统减少动画自动切静态首帧），全量通过 WCAG AA 高对比度护眼校验、不挡代码。
+Google Antigravity 的开源自定义动态主题插件（**`32 / 32` 满额典藏版 · `v0.8.1`**）：内置 **17 套全量 Animated WebP 动态预设 + 15 套静态省电预设（共 32 套）**——含 `01`/`02` 全新 `30 fps` 精修镜头、`03b`/`05–16` 无重影闭环 2.5D Live2D / 连续光流动态壁纸；全部 17 套动态预设聊天区均搭载 **150 帧 `30 fps` 透明坐姿打字桌宠伴侣**（支持系统减少动画自动切静态首帧），全量通过 WCAG AA 高对比度护眼校验、不挡代码。
 
 > 已测试版本：Antigravity 桌面端 `2.42.0` / `agy` CLI `1.5.30` · 🌐 [在线试穿全部 32 套主题](https://thorzhu.github.io/antigravity-gemini-chan-universe/) · 📖 [中文制作指南](docs/GUIDE.zh-CN.md)
 
@@ -91,7 +91,7 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 > - macOS / Linux：`curl -fsSL https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.sh | bash -s -- --uninstall`
 > - Windows PowerShell：`& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.ps1'))) -Uninstall`
 
-> 如需锁定某个发布版本（如 `v0.8.0`），可加 `--ref v0.8.0`（Windows 加 `-Ref v0.8.0`）或直接到 [Releases 页面](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest)下载纯净运行时 ZIP。
+> 如需锁定某个发布版本（如 `v0.8.1`），可加 `--ref v0.8.1`（Windows 加 `-Ref v0.8.1`）或直接到 [Releases 页面](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest)下载纯净运行时 ZIP。
 
 ## 装完怎么切换主题（3 步）
 
@@ -105,8 +105,8 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 
 | 主题名称 | 深/浅色 | 首页效果 | 聊天区效果 |
 | --- | --- | --- | --- |
-| **全息星穹指挥舱** | 深色 | `6.0s` 全身托星动态壁纸（`1280×800`，180f @ 30 fps，`3.92 MiB`）：可灵 4.5 + RIFE 4.6 精修，发丝/宽袖/飘带随动作自然回落（首页不随系统减少动画自动停止） | 干净无角标背景 + 输入框上方 150 帧 `30 fps` 透明坐姿打字桌宠（减少动画切静态首帧）与全息飘雪 |
-| **双子剧场微缩生态** | 深色 | `6.0s` 双人抛星接力动态壁纸（`1280×800`，180f @ 30 fps，`3.54 MiB`）：站姿抛星、坐姿接弹与起跳接星（首页不随系统减少动画自动停止） | 干净无角标背景 + 输入框上方 150 帧 `30 fps` 透明坐姿打字桌宠（减少动画切静态首帧）与像素雪花 |
+| **全息星穹指挥舱** | 深色 | `6.0s` 全身托星动态壁纸（`1280×800`，180f @ 30 fps，`3.92 MiB`）：可灵 4.5 + RIFE 4.6 精修，发丝/宽袖/飘带随动作自然回落（首页不随系统减少动画自动停止） | 低透明度全屏动态背景（`0.24`）+ 输入框上方 150 帧 `30 fps` 透明坐姿打字桌宠（减少动画切静态首帧）与全息飘雪 |
+| **双子剧场微缩生态** | 深色 | `6.0s` 双人抛星接力动态壁纸（`1280×800`，180f @ 30 fps，`3.54 MiB`）：站姿抛星、坐姿接弹与起跳接星（首页不随系统减少动画自动停止） | 低透明度全屏动态背景（`0.24`）+ 输入框上方 150 帧 `30 fps` 透明坐姿打字桌宠（减少动画切静态首帧）与像素雪花 |
 | **彩虹晴空露台** | 浅色 | 晴空露台完整坐姿眨眼饮茶动态壁纸（`1280×800`，108f @ 16 fps，`1.55 MiB`） | 低透明度全屏动态背景（`0.3`）+ 150 帧 `30 fps` 坐姿桌宠与樱花花瓣 |
 | **彩虹晴空露台 · 静态省电** | 浅色 | 晴空露台静态帧（`52.8 KiB`，省电/防晕动） | 低透明度角落立绘（`16%`）+ 棱镜细光边轨（SVG 跟随减少动画设置） |
 | **星穹观测站** | 深色 | `11.0s` 连续光流丝滑壁纸（`1280×800`，176f @ 16 fps，`3.50 MiB`）：柔和眨眼 → 转头观星 + 流星 #1 + 抖猫耳 → 端杯轻啜 → 闭眼腮红 `^_^` 微笑 + 脚尖打节拍 + 流星 #2 + 实时热气 | 低透明度全屏动态背景（`0.3`）+ 150 帧 `30 fps` 坐姿桌宠与冬日飘雪 |
@@ -252,7 +252,7 @@ uv run --with pillow --with numpy --with scipy --with opencv-python-headless \
 
 ```text
 antigravity-gemini-chan-universe/
-  plugin.json                 # Antigravity 插件清单 (v0.8.0)
+  plugin.json                 # Antigravity 插件清单 (v0.8.1)
   themes/                     # 32/32 套预设 JSON（17 动态 + 15 静态）
   assets/
     logo.svg                  # 插件图标

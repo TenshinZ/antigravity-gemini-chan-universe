@@ -48,6 +48,11 @@
       "rendering": "auto",
       "opacity": 1
     },
+    "chat": {
+      "src": "assets/02-twin-theater-home.webp",
+      "rendering": "auto",
+      "opacity": 0.24
+    },
     "chatColumn": {
       "src": "assets/02-twin-theater-column-pet.svg",
       "rendering": "auto",
