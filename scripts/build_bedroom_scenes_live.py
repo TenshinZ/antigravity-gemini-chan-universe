@@ -71,7 +71,7 @@ CHAR_CONFIGS = {
         "kf1": "10_shy_fluster",
         "kf2": "10_bashful_squeeze",
         "blink_kf": "10_velvet_smile",
-        "eyes": [(814, 204, 874, 272), (888, 190, 952, 254)],
+        "eyes": [(814, 198, 874, 272), (888, 190, 952, 254)],
         "face_oval": (804, 174, 962, 294),
         "zoom": (760, 990, 48, 325),
         "prop_zoom": (720, 1020, 430, 680),
@@ -427,68 +427,31 @@ def build_morning_state(base: np.ndarray, build_rig: bool = True) -> dict:
         [(394, 88), (452, 88), (452, 168), (394, 168)],
         [(442, 156), (522, 156), (522, 260), (442, 260)],
         [(565, 305), (710, 305), (725, 445), (565, 465)],
-        # Front raised leg (foot left ~736,92 down-right to knee ~886,320)
-        [(740, 94), (766, 94), (782, 152), (866, 288), (898, 320), (856, 336), (776, 198)],
-        # Back raised leg (foot right ~872,116 down-left to knee ~730,295)
-        [(882, 118), (898, 132), (854, 174), (768, 266), (744, 240), (826, 156)],
+        [(296, 72), (354, 72), (350, 140), (296, 140)],
+        # Front raised leg & toes (foot left ~732,88 down-right to knee ~898,322)
+        [(732, 88), (770, 88), (788, 152), (898, 322), (850, 336), (748, 178)],
+        # Back raised leg & toes (foot right ~858,108 down-left to knee ~736,250)
+        [(858, 108), (902, 128), (874, 176), (766, 272), (736, 250)],
     ]
     force_bg = [
         [(540, 60), (720, 60), (720, 225), (540, 225)],
         [(915, 80), (1180, 80), (1180, 360), (915, 360)],
+        [(786, 80), (856, 80), (830, 148), (790, 156)],
     ]
     fg_alpha, bg_clean, fg_base = v2.extract_fg_bg(
         base, char_poly, force_fg_polys=force_fg, force_bg_polys=force_bg,
-        erode_px=4, dilate_px=5, inpaint_dilate_px=6, soften_interior_sigma=1.6,
+        erode_px=4, dilate_px=5, inpaint_dilate_px=3, soften_interior_sigma=1.6,
     )
 
-    # Extract two independent rigid raised calves with exact parallel-edge back-calf crossing bridge!
-    leg_back_poly = [(716, 326), (722, 272), (766, 210), (800, 166), (860, 108), (904, 128), (878, 174), (836, 198), (794, 240), (764, 326)]
-    leg_front_poly = [(732, 92), (768, 86), (788, 146), (812, 206), (874, 304), (888, 328), (824, 328), (786, 232), (748, 178), (728, 168)]
-    leg_back_rgb, leg_back_a = v2.extract_sublayer_rgba(fg_base, fg_alpha, leg_back_poly, feather=1.8)
-    leg_front_rgb, leg_front_a = v2.extract_sublayer_rgba(fg_base, fg_alpha, leg_front_poly, feather=1.8)
-
-    # Synthesize C0-continuous back-calf stocking bridge from real 32-sample RGB cross-sections
-    # at upper edge (y=166, x=799..834) and lower edge (y=266, x=730..776)
-    yy_g, xx_g = np.mgrid[0:H, 0:W].astype(np.float32)
-    bridge_quad = [(799, 166), (834, 166), (776, 266), (730, 266)]
-    bridge_m = v2.poly_mask(bridge_quad, blur=1.0)
-    xs_prof = np.arange(32, dtype=np.float32)
-    x_top_s = np.linspace(799.0, 834.0, 32, dtype=np.float32)
-    x_bot_s = np.linspace(730.0, 776.0, 32, dtype=np.float32)
-    prof_top = np.stack([np.interp(x_top_s, np.arange(W, dtype=np.float32), fg_base[166, :, c]) for c in range(3)], axis=1)
-    prof_bot = np.stack([np.interp(x_bot_s, np.arange(W, dtype=np.float32), fg_base[266, :, c]) for c in range(3)], axis=1)
-
-    patch_rgb = leg_back_rgb.copy()
-    for py in range(166, 267):
-        u_y = (py - 166.0) / 100.0
-        xl = 799.0 + (730.0 - 799.0) * u_y
-        xr = 834.0 + (776.0 - 834.0) * u_y
-        ix0, ix1 = max(0, int(math.floor(xl)) - 2), min(W, int(math.ceil(xr)) + 3)
-        u_x = np.clip((xx_g[py, ix0:ix1] - xl) / max(1.0, xr - xl), 0.0, 1.0) * 31.0
-        top_c = np.stack([np.interp(u_x, xs_prof, prof_top[:, c]) for c in range(3)], axis=1)
-        bot_c = np.stack([np.interp(u_x, xs_prof, prof_bot[:, c]) for c in range(3)], axis=1)
-        patch_rgb[py, ix0:ix1] = (1.0 - u_y) * top_c + u_y * bot_c
-
-    # Apply synthesized bridge strictly inside the exact crossing occlusion zone
-    occl = bridge_m * np.clip(leg_front_a * 1.15, 0.0, 1.0)
-    leg_back_rgb = leg_back_rgb * (1.0 - occl[..., None]) + patch_rgb * occl[..., None]
-    leg_back_a = np.maximum(leg_back_a, bridge_m * (leg_front_a > 0.05).astype(np.float32))
-    # Subtract front leg strictly outside the exact bridge quad so zero stray front pixels rotate with back leg
-    leg_back_a = np.clip(leg_back_a * (1.0 - leg_front_a * (1.0 - bridge_m)), 0.0, 1.0)
-
-    # Full 1.0 cut cleanly above the pink skirt hem (zero static calf ghost underneath!)
-    leg_cut = np.clip(
-        v2.poly_mask([(716, 84), (912, 84), (912, 326), (716, 326)], blur=2.2),
-        0.0, 1.0,
-    )
-    body_alpha = np.clip(fg_alpha * (1.0 - leg_cut), 0.0, 1.0)
+    # Zero-guillotine rig: keep body_alpha == fg_alpha; keep 100% of frilly shorts ruffle & crossed ankles!
+    body_alpha = fg_alpha
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    bed_shadow_mask = v2.poly_mask([(620, 220), (1040, 220), (1040, 560), (620, 560)], blur=10.0)
     upper_w = np.clip((580.0 - yy) / 60.0, 0.0, 1.0)
     torso_w = v2.poly_mask([(190, 560), (225, 180), (540, 180), (595, 560)], blur=22.0) * upper_w
     wrist_excl = v2.poly_mask([(262, 352), (336, 352), (344, 465), (250, 465)], blur=12.0)
     head_w = v2.make_cranium_mask((190, 52, 542, 404), neck_y_top=364.0, neck_y_bot=404.0, blur=14.0, exclude_mask=wrist_excl)
+    legs_w = v2.make_plateau_poly_mask([(716, 82), (912, 82), (912, 328), (716, 328)], inner_erode=2, blur=16.0)
     hair_r = v2.poly_mask([(420, 266), (610, 266), (600, 515), (415, 515)], blur=18.0) * upper_w * (1.0 - head_w)
     hair_l = v2.poly_mask([(180, 250), (275, 250), (275, 500), (175, 500)], blur=14.0) * upper_w * (1.0 - head_w)
 
@@ -509,9 +472,7 @@ def build_morning_state(base: np.ndarray, build_rig: bool = True) -> dict:
         "fg_alpha": fg_alpha,
         "body_alpha": body_alpha,
         "face_micro": build_face_micro_data("09", fg_base),
-        "leg_back": (leg_back_rgb, leg_back_a),
-        "leg_front": (leg_front_rgb, leg_front_a),
-        "bed_shadow_mask": bed_shadow_mask,
+        "legs_w": legs_w,
         "rig": build_char_rig("09", fg_base) if build_rig else None,
         "torso_w": torso_w,
         "head_w": head_w,
@@ -524,18 +485,26 @@ def build_morning_state(base: np.ndarray, build_rig: bool = True) -> dict:
 
 
 def draw_sleep_z(draw: ImageDraw.ImageDraw, cx: float, cy: float, size: float, rgba: tuple[int, int, int, int], width: int = 3) -> None:
-    """Crisp vector pastel 'Z' letter (zero font dependency)."""
-    h = size * 0.52
-    w = size * 0.44
+    """Soft painterly rounded pastel 'z' letter (drawn on 4x supersampled canvas)."""
+    h = size * 0.50
+    w = size * 0.42
     pts = [(cx - w, cy - h), (cx + w, cy - h), (cx - w, cy + h), (cx + w, cy + h)]
     draw.line(pts, fill=rgba, width=width, joint="curve")
+    rr = width * 0.48
+    for vx, vy in pts:
+        draw.ellipse([vx - rr, vy - rr, vx + rr, vy + rr], fill=rgba)
 
 
-def draw_blush_lines(draw: ImageDraw.ImageDraw, cx: float, cy: float, size: float, rgba: tuple[int, int, int, int]) -> None:
+def draw_blush_lines(draw: ImageDraw.ImageDraw, cx: float, cy: float, size: float, rgba: tuple[int, int, int, int], width: int = 2) -> None:
     """Delicate anime '//' bashful blush-steam lines."""
+    rr = width * 0.46
     for i in range(3):
         ox = (i - 1) * (size * 0.44)
-        draw.line([(cx + ox - size * 0.16, cy + size * 0.38), (cx + ox + size * 0.18, cy - size * 0.38)], fill=rgba, width=2)
+        p0 = (cx + ox - size * 0.16, cy + size * 0.38)
+        p1 = (cx + ox + size * 0.18, cy - size * 0.38)
+        draw.line([p0, p1], fill=rgba, width=width)
+        for vx, vy in (p0, p1):
+            draw.ellipse([vx - rr, vy - rr, vx + rr, vy + rr], fill=rgba)
 
 
 def render_morning_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -> np.ndarray:
@@ -593,28 +562,13 @@ def render_morning_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float)
     dx += st["hair_r"] * v2.silky_wave(yy, ang, 268.0, 260.0, 7.5 + 2.4 * yawn_env, secondary_amp=0.22)
     dx += st["hair_l"] * v2.silky_wave(yy, ang + 0.8, 250.0, 230.0, 4.4, secondary_amp=0.18)
 
+    # Smooth tear-free sleepy stretch-and-curl on crossed raised calves around (795, 332)
+    leg_deg = max(-2.2, min(2.2, 1.6 * yawn_env - 0.7 * doze_env + 0.85 * math.sin(ang)))
+    ldx, ldy = v2.rot_disp(xx, yy, 795.0, 332.0, leg_deg, st["legs_w"])
+    dx += ldx
+    dy += ldy
+
     buf = v2.warp_and_composite(buf, fg_rgb, st["body_alpha"], xx, yy, dx, dy)
-
-    # Cozy gentle stretch-and-curl anchored right at skirt-hem knees (740, 326) & (848, 326)
-    leg_amp = 1.25 * (1.0 - doze_env) + 1.85 * yawn_env + 0.45 * doze_env
-    th = ang
-    back_deg = (math.sin(th + math.pi) * leg_amp) - 0.9 * yawn_env
-    front_deg = (math.sin(th) * leg_amp) + 1.1 * yawn_env
-
-    lb_tx, lb_ty = v2.child_joint_offset((740.0, 326.0), (360.0, 480.0), torso_deg, torso_dy, st["torso_w"])
-    lf_tx, lf_ty = v2.child_joint_offset((848.0, 326.0), (360.0, 480.0), torso_deg, torso_dy, st["torso_w"])
-    lb_rgb, lb_a = st["leg_back"]
-    lf_rgb, lf_a = st["leg_front"]
-    buf = v2.render_rigid_sublayer(
-        buf, lb_rgb, lb_a, 740.0, 326.0, back_deg, tx=lb_tx, ty=lb_ty,
-        shadow_offset=(14.0, 22.0), shadow_mask=st["bed_shadow_mask"],
-        shadow_color=(168, 134, 118), shadow_strength=0.14,
-    )
-    buf = v2.render_rigid_sublayer(
-        buf, lf_rgb, lf_a, 848.0, 326.0, front_deg, tx=lf_tx, ty=lf_ty,
-        shadow_offset=(12.0, 18.0), shadow_mask=st["bed_shadow_mask"],
-        shadow_color=(168, 134, 118), shadow_strength=0.16,
-    )
 
     # Warm golden morning sunbeam breathing + floating dust motes (masked to right window corridor)
     beam_str = 6.5 + 8.5 * (0.5 + 0.5 * math.sin(ang)) + 3.0 * doze_env
@@ -622,29 +576,28 @@ def render_morning_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float)
     buf[..., 1] += st["sunbeams"] * beam_str * 0.90
     buf[..., 2] += st["sunbeams"] * beam_str * 0.68
 
-    ov_fg = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    fd = ImageDraw.Draw(ov_fg)
+    ov_fg, fd, ss = v2.new_ss_overlay(4)
     for mx, my, mr, mph, amp in st["motes"]:
         px = mx + math.sin(ang + mph) * amp
         py = my - math.cos(ang + mph * 0.7) * amp * 0.45
         al = int(122 * (0.35 + 0.65 * (0.5 + 0.5 * math.sin(2.0 * ang + mph))))
-        fd.ellipse([px - mr, py - mr, px + mr, py + mr], fill=(255, 246, 214, al))
+        fd.ellipse([(px - mr) * ss, (py - mr) * ss, (px + mr) * ss, (py + mr) * ss], fill=(255, 246, 214, al))
 
-    # Soft pastel lavender-gold "z Z" floating sleep letters rising above ahoge during drowsy doze
+    # Soft painterly pastel lavender-gold "z z" sleep wisps floating above ahoge during drowsy doze
     if 3.95 <= t <= 6.80:
         for idx, (ox, sz, off, col) in enumerate([
-            (356.0, 14.0, 0.00, (176, 152, 232)),
-            (380.0, 20.0, 0.32, (238, 186, 112)),
-            (404.0, 16.0, 0.64, (196, 164, 240)),
+            (356.0, 13.0, 0.00, (176, 152, 232)),
+            (380.0, 18.0, 0.32, (238, 186, 112)),
+            (404.0, 15.0, 0.64, (196, 164, 240)),
         ]):
             u = ((t - 3.95) / 2.85 + off) % 1.0
             px = ox + math.sin(u * 2.0 * math.pi + idx) * 8.0
             py = 114.0 - u * 66.0
             fade = v2.smoothstep(u / 0.22) * (1.0 - v2.smoothstep((u - 0.68) / 0.32)) * doze_env
             if fade > 0.04:
-                draw_sleep_z(fd, px, py, sz * (0.85 + 0.25 * u), (*col, int(218 * fade)), width=3 if sz >= 18 else 2)
+                draw_sleep_z(fd, px * ss, py * ss, sz * (0.85 + 0.25 * u) * ss, (*col, int(196 * fade)), width=(10 if sz >= 17 else 8))
 
-    fg_arr = np.array(ov_fg, dtype=np.float32)
+    fg_arr = v2.resolve_ss_overlay(ov_fg, ss, blur_px=0.55)
     fa = fg_arr[..., 3:4] / 255.0
     buf = buf * (1.0 - fa) + fg_arr[..., :3] * fa
 
@@ -670,6 +623,9 @@ def build_velvet_state(base: np.ndarray, build_rig: bool = True) -> dict:
         [(898, 32), (966, 32), (966, 132), (898, 132)],
         [(960, 106), (1040, 106), (1040, 210), (960, 210)],
         [(858, 560), (948, 560), (948, 638), (858, 638)],
+        [(826, 34), (882, 34), (878, 98), (828, 98)],
+        [(646, 592), (748, 588), (750, 748), (644, 748)],
+        [(1026, 668), (1166, 682), (1166, 738), (1020, 748)],
     ]
     force_bg = [
         [(180, 30), (590, 30), (590, 430), (180, 430)],
@@ -677,7 +633,7 @@ def build_velvet_state(base: np.ndarray, build_rig: bool = True) -> dict:
     ]
     fg_alpha, bg_clean, fg_base = v2.extract_fg_bg(
         base, char_poly, force_fg_polys=force_fg, force_bg_polys=force_bg,
-        erode_px=4, dilate_px=5, inpaint_dilate_px=5, soften_interior_sigma=1.5,
+        erode_px=4, dilate_px=5, inpaint_dilate_px=3, soften_interior_sigma=1.5,
     )
 
     # Keep body_alpha intact (zero hole punch through thigh!); animate ribbon-tugging forearm via flat-core warp!
@@ -689,11 +645,11 @@ def build_velvet_state(base: np.ndarray, build_rig: bool = True) -> dict:
     hair_r = v2.poly_mask([(952, 222), (1120, 225), (1128, 560), (955, 560)], blur=18.0) * (1.0 - head_w)
     plush_w = v2.make_plateau_poly_mask(
         [(734, 360), (838, 356), (888, 412), (886, 514), (846, 550), (748, 542), (732, 464)],
-        inner_erode=2, blur=12.0,
+        inner_erode=2, blur=16.0,
     )
     arm_tug_w = v2.make_plateau_poly_mask(
         [(872, 554), (938, 534), (990, 496), (1012, 524), (968, 588), (882, 628)],
-        inner_erode=2, blur=8.0,
+        inner_erode=2, blur=13.0,
     ) * np.clip(1.0 - plush_w, 0.0, 1.0)
 
     # Auto-detect exact warm fairy-light bulbs across upper headboard/wall
@@ -770,14 +726,14 @@ def render_velvet_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         max_torso_deg=1.8, max_head_deg=3.4,
     )
 
-    # Rigid soft-edge plushie cuddle lift (gentle so slip-dress neckline never stretches!)
+    # Rigid soft-edge plushie cuddle lift (gentle translation so slip-dress neckline never stretches!)
     shy_hold = max(fluster_env, squeeze_env)
-    dx += st["plush_w"] * (1.5 * shy_hold)
-    dy += st["plush_w"] * (-2.8 * shy_hold)
+    dx += st["plush_w"] * (1.0 * shy_hold)
+    dy += st["plush_w"] * (-2.0 * shy_hold)
 
-    # Smooth articulated flat-core stocking-ribbon fidget forearm warp (+/-3.0 deg around elbow, zero thigh hole!)
-    tug_deg = 1.2 * math.sin(ang) + 2.8 * fluster_env * math.sin(3.0 * ang) + 1.6 * squeeze_env * math.sin(2.0 * ang)
-    tug_deg = max(-3.0, min(3.0, tug_deg))
+    # Smooth articulated flat-core stocking-ribbon fidget forearm warp (+/-1.5 deg around elbow)
+    tug_deg = 0.7 * math.sin(ang) + 1.4 * fluster_env * math.sin(3.0 * ang) + 0.9 * squeeze_env * math.sin(2.0 * ang)
+    tug_deg = max(-1.5, min(1.5, tug_deg))
     adx, ady = v2.rot_disp(xx, yy, 992.0, 502.0, tug_deg, st["arm_tug_w"])
     dx += adx
     dy += ady
@@ -794,21 +750,20 @@ def render_velvet_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
 
     buf = v2.warp_and_composite(buf, fg_rgb, st["body_alpha"], xx, yy, dx, dy)
 
-    # Delicate anime "//" bashful blush-steam lines near upper-left temple during > < squeeze (no hearts)
+    # Delicate soft airbrushed anime "//" bashful blush-steam lines (4x supersampled AA)
     if 4.10 <= t <= 6.70:
         u = (t - 4.10) / 2.60
         fade = v2.smoothstep(u / 0.16) * (1.0 - v2.smoothstep((u - 0.72) / 0.28)) * squeeze_env
-        ov_bl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        bd_bl = ImageDraw.Draw(ov_bl)
-        draw_blush_lines(bd_bl, 742.0, 128.0 - 8.0 * math.sin(u * math.pi * 2.0), 22.0, (255, 134, 166, int(196 * fade)))
+        ov_bl, bd_bl, ss = v2.new_ss_overlay(4)
+        draw_blush_lines(bd_bl, 742.0 * ss, (128.0 - 8.0 * math.sin(u * math.pi * 2.0)) * ss, 22.0 * ss, (255, 134, 166, int(172 * fade)), width=8)
         if 4.45 <= t <= 6.45:
             puff_u = ((t - 4.45) / 1.00) % 1.0
             px = 736.0 - puff_u * 26.0
             py = 166.0 - puff_u * 34.0
             pf = v2.smoothstep(puff_u / 0.25) * (1.0 - v2.smoothstep((puff_u - 0.55) / 0.45)) * fade
             r_p = 6.0 + 7.0 * puff_u
-            bd_bl.ellipse([px - r_p, py - r_p, px + r_p, py + r_p], fill=(255, 206, 222, int(125 * pf)))
-        bl_arr = np.array(ov_bl.filter(ImageFilter.GaussianBlur(radius=0.8)), dtype=np.float32)
+            bd_bl.ellipse([(px - r_p) * ss, (py - r_p) * ss, (px + r_p) * ss, (py + r_p) * ss], fill=(255, 206, 222, int(115 * pf)))
+        bl_arr = v2.resolve_ss_overlay(ov_bl, ss, blur_px=0.85)
         ba_bl = bl_arr[..., 3:4] / 255.0
         buf = buf * (1.0 - ba_bl) + bl_arr[..., :3] * ba_bl
 
@@ -833,6 +788,7 @@ def build_vanity_state(base: np.ndarray, build_rig: bool = True) -> dict:
         [(906, 74), (980, 74), (980, 170), (906, 170)],
         [(954, 150), (1036, 150), (1036, 256), (954, 256)],
         [(670, 282), (736, 282), (736, 512), (670, 512)],
+        [(828, 54), (890, 54), (886, 126), (830, 126)],
     ]
     force_bg = [
         [(160, 70), (540, 70), (540, 550), (160, 550)],
@@ -840,7 +796,7 @@ def build_vanity_state(base: np.ndarray, build_rig: bool = True) -> dict:
     ]
     fg_alpha, bg_clean, fg_base = v2.extract_fg_bg(
         base, char_poly, force_fg_polys=force_fg, force_bg_polys=force_bg,
-        erode_px=4, dilate_px=5, inpaint_dilate_px=5, soften_interior_sigma=1.5,
+        erode_px=4, dilate_px=5, inpaint_dilate_px=3, soften_interior_sigma=1.5,
     )
 
     # Keep body_alpha intact (zero hole punch through long hair!); animate forearm via flat-core warp!
@@ -850,7 +806,7 @@ def build_vanity_state(base: np.ndarray, build_rig: bool = True) -> dict:
     torso_w = v2.poly_mask([(640, 720), (710, 290), (1010, 290), (1055, 720)], blur=22.0)
     arm_l_w = v2.make_plateau_poly_mask(
         [(658, 286), (736, 282), (738, 405), (718, 504), (664, 500), (654, 392)],
-        inner_erode=2, blur=13.0,
+        inner_erode=2, blur=18.0,
     )
     head_w = v2.make_cranium_mask((712, 32, 1056, 358), neck_y_top=318.0, neck_y_bot=358.0, blur=14.0, exclude_mask=arm_l_w)
     arm_l_w = arm_l_w * (1.0 - head_w)
@@ -902,13 +858,12 @@ def render_vanity_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         tw = 0.04 + 0.13 * (0.5 + 0.5 * math.sin(ang - (idx / n_b) * 2.0 * math.pi))
         v2.add_radial_glow(buf, xx, yy, bx, by, br_r * 1.15, br_r * 1.15, (255, 214, 138), tw)
 
-    # Crystal perfume bottle sparkle glints + drifting champagne perfume-mist cluster + window bokeh
-    ov_bg = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(ov_bg)
+    # Crystal perfume bottle sparkle glints + drifting champagne perfume-mist cluster + window bokeh (2x supersampled AA)
+    ov_bg, bd, ss = v2.new_ss_overlay(2)
     for gx, gy, gph in st["glints"]:
         sp = max(0.0, math.sin(2.0 * ang + gph)) ** 3
         if sp > 0.12:
-            v2.draw_star4(bd, gx, gy, 3.0 + 3.2 * sp, (255, 240, 206, int(215 * sp)))
+            v2.draw_star4(bd, gx * ss, gy * ss, (3.0 + 3.2 * sp) * ss, (255, 240, 206, int(215 * sp)))
     for idx, (px0, py0, off, sz) in enumerate([
         (256.0, 526.0, 0.00, 3.6),
         (288.0, 514.0, 0.25, 2.8),
@@ -920,13 +875,13 @@ def render_vanity_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         px = px0 + math.sin(u * 2.0 * math.pi + idx) * 16.0
         py = py0 - u * 112.0
         fade = v2.smoothstep(u / 0.18) * (1.0 - v2.smoothstep((u - 0.65) / 0.35))
-        v2.draw_star4(bd, px, py, sz * (0.7 + 0.5 * math.sin(u * math.pi)), (255, 232, 178, int(205 * fade)))
+        v2.draw_star4(bd, px * ss, py * ss, sz * (0.7 + 0.5 * math.sin(u * math.pi)) * ss, (255, 232, 178, int(205 * fade)))
     for mx, my, mr, mph in st["motes"]:
         px = mx + math.sin(ang + mph) * 10.0
         py = my - math.cos(ang + mph * 0.8) * 12.0
         al = int(96 * (0.35 + 0.65 * (0.5 + 0.5 * math.sin(2.0 * ang + mph))))
-        bd.ellipse([px - mr, py - mr, px + mr, py + mr], fill=(255, 224, 168, al))
-    bg_arr = np.array(ov_bg, dtype=np.float32)
+        bd.ellipse([(px - mr) * ss, (py - mr) * ss, (px + mr) * ss, (py + mr) * ss], fill=(255, 224, 168, al))
+    bg_arr = v2.resolve_ss_overlay(ov_bg, ss, blur_px=0.35)
     ba = bg_arr[..., 3:4] / 255.0
     buf = buf * (1.0 - ba) + bg_arr[..., :3] * ba
 
@@ -951,8 +906,8 @@ def render_vanity_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         max_torso_deg=1.8, max_head_deg=3.0,
     )
 
-    # Articulated soft-edge hair-tucking forearm warp (<=2.8 deg around elbow, zero hair hole!)
-    arm_deg = max(-2.8, min(2.8, 2.8 * alluring_env - 1.0 * serene_env + 0.9 * math.sin(ang)))
+    # Articulated soft-edge hair-tucking forearm warp (<=1.4 deg around elbow, zero hair shear!)
+    arm_deg = max(-1.4, min(1.4, 1.3 * alluring_env - 0.5 * serene_env + 0.45 * math.sin(ang)))
     adx, ady = v2.rot_disp(xx, yy, 690.0, 496.0, arm_deg, st["arm_l_w"])
     dx += adx
     dy += ady
@@ -1012,6 +967,9 @@ def build_canopy_state(base: np.ndarray, build_rig: bool = True) -> dict:
     force_fg = [
         [(396, 256), (586, 256), (606, 470), (576, 670), (320, 670), (336, 420)],
         [(526, 536), (696, 504), (728, 570), (692, 622), (546, 636)],
+        [(486, 174), (546, 174), (542, 234), (488, 234)],
+        [(44, 332), (96, 346), (118, 416), (110, 492), (82, 470)],
+        [(138, 318), (170, 296), (188, 356), (168, 456), (154, 514), (124, 492)],
     ]
     force_bg = [
         [(622, 108), (812, 108), (812, 326), (622, 326)],
@@ -1021,7 +979,7 @@ def build_canopy_state(base: np.ndarray, build_rig: bool = True) -> dict:
     ]
     fg_alpha, bg_clean, fg_base = v2.extract_fg_bg(
         base, char_poly, force_fg_polys=force_fg, force_bg_polys=force_bg,
-        erode_px=4, dilate_px=5, inpaint_dilate_px=5, soften_interior_sigma=1.5,
+        erode_px=4, dilate_px=5, inpaint_dilate_px=3, soften_interior_sigma=1.5,
     )
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -1031,9 +989,9 @@ def build_canopy_state(base: np.ndarray, build_rig: bool = True) -> dict:
     hair_r = v2.poly_mask([(574, 368), (646, 368), (644, 512), (570, 512)], blur=14.0) * (1.0 - head_w)
     console_w = v2.make_plateau_poly_mask(
         [(546, 546), (694, 508), (728, 566), (696, 616), (564, 636), (518, 608)],
-        inner_erode=4, blur=6.0,
+        inner_erode=0, blur=12.0,
     ) * (1.0 - head_w)
-    legs_w = v2.poly_mask([(30, 286), (196, 286), (202, 546), (146, 636), (34, 636)], blur=16.0) * (1.0 - torso_w)
+    legs_w = v2.poly_mask([(30, 286), (196, 286), (202, 546), (146, 636), (34, 636)], blur=18.0) * (1.0 - torso_w)
 
     # Sheer gauze canopy curtains on left arch & far-right tie-back drape (window city stays byte-locked!)
     canopy_l = v2.poly_mask([(0, 0), (620, 0), (620, 148), (298, 168), (138, 224), (82, 534), (0, 648)], blur=22.0)
@@ -1112,12 +1070,11 @@ def render_canopy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
     v2.add_radial_glow(buf, xx, yy, 876.0, 442.0, 74.0, 74.0, (255, 224, 132), 0.08 + 0.09 * lamp_p)
     v2.add_radial_glow(buf, xx, yy, 972.0, 496.0, 40.0, 54.0, (164, 218, 255), 0.04 + 0.05 * lamp_p)
 
-    # Twinkling stars + 2 sleek diagonal shooting stars masked cleanly to sky_mask above buildings!
-    ov_sky = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(ov_sky)
+    # Twinkling stars + 2 sleek diagonal shooting stars masked cleanly to sky_mask (2x supersampled AA)
+    ov_sky, sd, ss = v2.new_ss_overlay(2)
     for sx, sy, sr, sph in st["twinkles"]:
         sp = 0.25 + 0.75 * (0.5 + 0.5 * math.sin(2.0 * ang + sph))
-        v2.draw_star4(sd, sx, sy, sr * (0.65 + 0.52 * sp), (218, 240, 255, int(205 * sp)))
+        v2.draw_star4(sd, sx * ss, sy * ss, sr * (0.65 + 0.52 * sp) * ss, (218, 240, 255, int(205 * sp)))
     for t0, t1, x0, y0, dx_m, dy_m, tail_col, core_col in [
         (1.55, 2.85, 1188.0, 86.0, -322.0, 146.0, (150, 236, 255), (255, 255, 255)),
         (4.20, 5.75, 1146.0, 108.0, -268.0, 142.0, (255, 162, 220), (255, 244, 198)),
@@ -1127,9 +1084,9 @@ def render_canopy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
             mx0 = x0 + u * dx_m
             my0 = y0 + u * dy_m
             al = v2.smoothstep(u / 0.16) * (1.0 - v2.smoothstep((u - 0.62) / 0.38))
-            sd.line([(mx0, my0), (mx0 - dx_m * 0.24, my0 - dy_m * 0.24)], fill=(*tail_col, int(215 * al)), width=3)
-            sd.ellipse([mx0 - 3, my0 - 3, mx0 + 3, my0 + 3], fill=(*core_col, int(242 * al)))
-    sky_arr = np.array(ov_sky, dtype=np.float32)
+            sd.line([(mx0 * ss, my0 * ss), ((mx0 - dx_m * 0.24) * ss, (my0 - dy_m * 0.24) * ss)], fill=(*tail_col, int(215 * al)), width=5)
+            sd.ellipse([(mx0 - 3) * ss, (my0 - 3) * ss, (mx0 + 3) * ss, (my0 + 3) * ss], fill=(*core_col, int(242 * al)))
+    sky_arr = v2.resolve_ss_overlay(ov_sky, ss, blur_px=0.35)
     sa = (sky_arr[..., 3:4] / 255.0) * st["sky_mask"][..., None]
     buf = buf * (1.0 - sa) + sky_arr[..., :3] * sa
 
@@ -1155,14 +1112,14 @@ def render_canopy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         max_torso_deg=1.6, max_head_deg=3.4,
     )
 
-    # Rigid flat-core 2-handed console plateau (+/-1.8 deg, 4x mash recoil, victory lift!)
-    c_deg = max(-1.8, min(1.8, 1.8 * focus_env * math.sin(4.0 * ang) + 1.2 * blep_env * math.sin(2.0 * ang)))
+    # Rigid flat-core 2-handed console plateau (+/-1.1 deg, gentle recoil & victory lift!)
+    c_deg = max(-1.1, min(1.1, 1.1 * focus_env * math.sin(4.0 * ang) + 0.8 * blep_env * math.sin(2.0 * ang)))
     cdx, cdy = v2.rot_disp(xx, yy, 626.0, 568.0, c_deg, st["console_w"])
     dx += cdx
-    dy += cdy - st["console_w"] * (2.2 * focus_env * (0.5 + 0.5 * math.sin(4.0 * ang)) + 3.6 * blep_env)
+    dy += cdy - st["console_w"] * (1.3 * focus_env * (0.5 + 0.5 * math.sin(4.0 * ang)) + 2.1 * blep_env)
 
-    # Playful curled-legs sway/cushion bob pivoting cleanly at hip/thigh
-    leg_deg = math.sin(ang * 2.0) * (1.5 + 1.8 * blep_env) + 0.9 * focus_env * math.sin(4.0 * ang)
+    # Playful curled-legs sway/cushion bob pivoting cleanly at hip/thigh (clamped <=1.3 deg)
+    leg_deg = max(-1.3, min(1.3, math.sin(ang * 2.0) * (0.75 + 0.5 * blep_env) + 0.45 * focus_env * math.sin(4.0 * ang)))
     ldx, ldy = v2.rot_disp(xx, yy, 184.0, 608.0, leg_deg, st["legs_w"])
     dx += ldx
     dy += ldy
@@ -1190,10 +1147,9 @@ def render_canopy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
     # Soft neon-sign rim kiss on viewer's right edge of her lavender hair & right cat ear
     v2.add_radial_glow(buf, xx, yy, 608.0, 286.0, 56.0, 86.0, (255, 118, 212), 0.04 + 0.06 * sign_p)
 
-    # 6 crisp cyan/gold/pink 4-point pixel stars rising from console during impish blep victory
+    # 6 crisp cyan/gold/pink 4-point stars rising from console during impish blep victory (2x supersampled AA)
     if 3.92 <= t <= 6.85:
-        ov_p = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        pd = ImageDraw.Draw(ov_p)
+        ov_p, pd, ps = v2.new_ss_overlay(2)
         specs = [
             (580.0, 514.0, 0.00, (130, 234, 255), 5.8),
             (632.0, 504.0, 0.17, (255, 224, 132), 5.2),
@@ -1209,8 +1165,8 @@ def render_canopy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
             fade = v2.smoothstep(u / 0.14) * (1.0 - v2.smoothstep((u - 0.65) / 0.35)) * blep_env
             al = int(228 * fade)
             if al >= 8:
-                v2.draw_star4(pd, px, py, sz * (0.85 + 0.35 * u), (*col, al))
-        p_arr = np.array(ov_p, dtype=np.float32)
+                v2.draw_star4(pd, px * ps, py * ps, sz * (0.85 + 0.35 * u) * ps, (*col, al))
+        p_arr = v2.resolve_ss_overlay(ov_p, ps, blur_px=0.35)
         pa = p_arr[..., 3:4] / 255.0
         buf = buf * (1.0 - pa) + p_arr[..., :3] * pa
 

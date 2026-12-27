@@ -92,7 +92,7 @@ CHAR_CONFIGS = {
         "roi": (210, 760, 40, 605),
         "kf1": "05_window_gaze",
         "kf2": "05_cozy_smile",
-        "eyes": [(380, 230, 444, 294), (458, 210, 534, 272)],
+        "eyes": [(380, 226, 444, 294), (458, 206, 534, 272)],
         "face_oval": (368, 198, 538, 324),
         "zoom": (335, 570, 52, 336),
         "prop_zoom": (195, 530, 415, 705),
@@ -101,7 +101,7 @@ CHAR_CONFIGS = {
         "roi": (660, 1070, 110, 640),
         "kf1": "06_sea_gaze",
         "kf2": "06_music_smile",
-        "eyes": [(715, 243, 767, 293), (775, 252, 838, 300)],
+        "eyes": [(715, 239, 767, 293), (775, 246, 838, 300)],
         "face_oval": (708, 224, 842, 326),
         "zoom": (695, 905, 118, 355),
         "prop_zoom": (760, 1010, 150, 360),
@@ -110,7 +110,7 @@ CHAR_CONFIGS = {
         "roi": (610, 1010, 180, 620),
         "kf1": "07_petal_look",
         "kf2": "07_spring_smile",
-        "eyes": [(760, 296, 799, 336), (803, 294, 850, 334)],
+        "eyes": [(760, 292, 799, 336), (803, 290, 850, 334)],
         "face_oval": (752, 276, 852, 356),
         "zoom": (735, 890, 192, 365),
         "prop_zoom": (575, 780, 280, 485),
@@ -119,7 +119,7 @@ CHAR_CONFIGS = {
         "roi": (200, 756, 120, 580),
         "kf1": "08_star_tap",
         "kf2": "08_rain_smile",
-        "eyes": [(454, 245, 511, 293), (518, 265, 568, 319)],
+        "eyes": [(454, 240, 511, 293), (518, 260, 568, 319)],
         "face_oval": (446, 226, 574, 336),
         "zoom": (418, 608, 126, 345),
         "prop_zoom": (585, 845, 175, 485),
@@ -415,20 +415,33 @@ def make_geometric_half_eye(
     rx0: float,
     ry0: float,
     close_frac: float = 0.50,
+    blend_to_closed_img: bool = True,
 ) -> np.ndarray:
-    """Aperture-gated 3-Layer Live2D Half-Blink:
+    """Head-tilt-aligned Aperture-gated 3-Layer Live2D Half-Blink:
+    - Levels tilted eye crops by theta_deg = atan2(cy1-cy0, cx1-cx0) before fitting upper/lower lids,
+      so eyelids close parallel to tilted heads instead of horizontal bars.
     - Extracts the EXACT true eye aperture (open upper lash + iris + sclera) via connected component
-      around the eye center where |roi_open - roi_closed| > 24 (automatically excluding eyebrows above
-      AND stationary front bangs strands of ANY color overlapping the eye!).
-    - Slides a smooth bangs-free skin+lash eyelid curtain downward across ONLY the true open-eye aperture,
-      so front bangs stay 100% razor-sharp on top, eyebrows never move, and irises never melt or double-expose."""
+      where |roi_open - roi_closed| > 24 (excluding eyebrows & stationary front bangs strands).
+    - Rotates the shaded eyelid & aperture back by -theta_deg so zero pixels outside the eye resample."""
     if close_frac <= 0.01:
         return roi_open.copy()
-    if close_frac >= 0.99:
+    if close_frac >= 0.99 and blend_to_closed_img:
         return roi_closed.copy()
 
     out = roi_open.copy().astype(np.float32)
     rh, rw = out.shape[:2]
+
+    theta_deg = 0.0
+    if len(eye_boxes) >= 2:
+        centers = sorted(
+            [(0.5 * (b[0] + b[2]), 0.5 * (b[1] + b[3])) for b in eye_boxes[:2]],
+            key=lambda p: p[0],
+        )
+        theta_deg = max(
+            -28.0,
+            min(28.0, math.degrees(math.atan2(centers[1][1] - centers[0][1], max(1.0, centers[1][0] - centers[0][0])))),
+        )
+    use_rot = abs(theta_deg) > 2.0
 
     for ex0_f, ey0_f, ex1_f, ey1_f in eye_boxes:
         x0 = max(0, int(round(ex0_f - rx0)))
@@ -439,8 +452,27 @@ def make_geometric_half_eye(
         if bw < 8 or bh < 8:
             continue
 
-        sub_o = roi_open[y0:y1, x0:x1].astype(np.float32)
-        sub_c = roi_closed[y0:y1, x0:x1].astype(np.float32)
+        pad = 12 if use_rot else 0
+        px0, px1 = max(0, x0 - pad), min(rw, x1 + pad)
+        py0, py1 = max(0, y0 - pad), min(rh, y1 + pad)
+        pw, ph = px1 - px0, py1 - py0
+        ix0, ix1 = x0 - px0, x1 - px0
+        iy0, iy1 = y0 - py0, y1 - py0
+        piv = (0.5 * (ix0 + ix1), 0.5 * (iy0 + iy1))
+
+        pad_o = roi_open[py0:py1, px0:px1].astype(np.float32)
+        pad_c = roi_closed[py0:py1, px0:px1].astype(np.float32)
+        if use_rot:
+            m_fwd = cv2.getRotationMatrix2D(piv, theta_deg, 1.0)
+            m_inv = cv2.getRotationMatrix2D(piv, -theta_deg, 1.0)
+            lev_o = cv2.warpAffine(pad_o, m_fwd, (pw, ph), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            lev_c = cv2.warpAffine(pad_c, m_fwd, (pw, ph), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            sub_o = lev_o[iy0:iy1, ix0:ix1]
+            sub_c = lev_c[iy0:iy1, ix0:ix1]
+        else:
+            sub_o = pad_o
+            sub_c = pad_c
+
         diff_max = np.abs(sub_o - sub_c).max(axis=2)
         luma_o = 0.299 * sub_o[..., 0] + 0.587 * sub_o[..., 1] + 0.114 * sub_o[..., 2]
         luma_c = 0.299 * sub_c[..., 0] + 0.587 * sub_c[..., 1] + 0.114 * sub_c[..., 2]
@@ -521,8 +553,13 @@ def make_geometric_half_eye(
         ux = np.clip((np.arange(bw, dtype=np.float32) - xl0) / max(4.0, xl1 - xl0), 0.0, 1.0)
         arch_w = np.maximum(0.0, np.sin(ux * np.pi)) ** 0.45
 
-        y_u = (yt_arr + close_frac * 0.74 * span * arch_w)[None, :]
-        y_l = (yb_arr - close_frac * 0.22 * span * arch_w)[None, :]
+        if not blend_to_closed_img:
+            y_close_line = yb_arr - 0.16 * span * arch_w
+            y_u = (yt_arr + close_frac * (y_close_line - yt_arr))[None, :]
+            y_l = (yb_arr - close_frac * (yb_arr - y_close_line))[None, :]
+        else:
+            y_u = (yt_arr + close_frac * 0.74 * span * arch_w)[None, :]
+            y_l = (yb_arr - close_frac * 0.22 * span * arch_w)[None, :]
         lash_h = np.maximum(2.5, 0.095 * span)[None, :] * (0.45 + 0.55 * arch_w[None, :])
 
         ys = np.arange(bh, dtype=np.float32)[:, None]
@@ -551,12 +588,22 @@ def make_geometric_half_eye(
         w_lash = np.clip(w_lash, 0.0, 0.94)[..., None]
         comp = comp * (1.0 - w_lash) + lash_col[None, None, :] * w_lash
 
-        if close_frac > 0.76:
-            u_cl = smoothstep((close_frac - 0.76) / 0.22)
+        if blend_to_closed_img and close_frac > 0.78:
+            u_cl = smoothstep((close_frac - 0.78) / 0.20)
             comp = comp * (1.0 - u_cl) + sub_c * u_cl
 
-        ap3 = aperture[..., None]
-        out[y0:y1, x0:x1] = sub_o * (1.0 - ap3) + comp * ap3
+        if use_rot:
+            comp_full = lev_o.copy()
+            comp_full[iy0:iy1, ix0:ix1] = comp
+            ap_full = np.zeros((ph, pw), dtype=np.float32)
+            ap_full[iy0:iy1, ix0:ix1] = aperture
+            comp_back = cv2.warpAffine(comp_full, m_inv, (pw, ph), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+            ap_back = cv2.warpAffine(ap_full, m_inv, (pw, ph), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0.0)
+            ap3 = np.clip(ap_back, 0.0, 1.0)[..., None]
+            out[py0:py1, px0:px1] = pad_o * (1.0 - ap3) + comp_back * ap3
+        else:
+            ap3 = aperture[..., None]
+            out[y0:y1, x0:x1] = sub_o * (1.0 - ap3) + comp * ap3
 
     return np.clip(out, 0.0, 255.0).astype(np.float32)
 
@@ -816,12 +863,13 @@ def extract_fg_bg(
     force_bg_polys: list[list[tuple[float, float]]] | None = None,
     erode_px: int = 5,
     dilate_px: int = 7,
-    inpaint_dilate_px: int = 5,
+    inpaint_dilate_px: int = 3,
     inpaint_extra_fn=None,
-    soften_interior_sigma: float = 3.0,
+    soften_interior_sigma: float = 2.0,
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     poly_u8 = polys_mask_u8(char_polys)
-    k_er = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * erode_px + 1, 2 * erode_px + 1))
+    eff_erode = max(erode_px, 22)
+    k_er = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * eff_erode + 1, 2 * eff_erode + 1))
     k_di = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * dilate_px + 1, 2 * dilate_px + 1))
 
     core = cv2.erode(poly_u8, k_er)
@@ -850,28 +898,34 @@ def extract_fg_bg(
     if force_bg_polys:
         fg_bin[polys_mask_u8(force_bg_polys) > 127] = 0
 
+    n_cc, cc_labels, cc_stats, _ = cv2.connectedComponentsWithStats(fg_bin)
+    if n_cc > 1:
+        cleaned = np.zeros_like(fg_bin)
+        for ci in range(1, n_cc):
+            if int(cc_stats[ci, cv2.CC_STAT_AREA]) >= 40:
+                cleaned[cc_labels == ci] = 1
+        fg_bin = cleaned
+
     alpha = guided_filter_alpha(base_rgb, fg_bin.astype(np.float32), radius=3, eps=1.5e-3)
-    alpha = cv2.GaussianBlur(alpha, (0, 0), 0.7)
-    alpha = np.clip((alpha - 0.10) / 0.80, 0.0, 1.0)
+    alpha = cv2.GaussianBlur(alpha, (0, 0), 0.65)
+    alpha = np.clip((alpha - 0.08) / 0.84, 0.0, 1.0)
     if force_bg_polys:
-        bg_f = cv2.GaussianBlur((polys_mask_u8(force_bg_polys) > 127).astype(np.float32), (0, 0), 0.9)
+        bg_f = cv2.GaussianBlur((polys_mask_u8(force_bg_polys) > 127).astype(np.float32), (0, 0), 0.8)
         alpha = alpha * (1.0 - bg_f)
 
-    # Union GrabCut alpha with full char_polys (minus explicit force_bg eroded by 3px) so ear tips & twin buns are ALWAYS erased from bg_clean!
-    base_inp = ((alpha > 0.02) | (poly_u8 > 127)).astype(np.uint8) * 255
-    if force_bg_polys:
-        fbg_u8 = polys_mask_u8(force_bg_polys)
-        fbg_core = cv2.erode(fbg_u8, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
-        base_inp[fbg_core > 127] = 0
-    eff_dil = max(inpaint_dilate_px, 13)
+    # Conservation-of-Texture: ONLY inpaint tightly behind actual fg_alpha > 0.35 (never loose char_poly!)
+    base_inp = (alpha > 0.35).astype(np.uint8) * 255
+    eff_dil = min(max(inpaint_dilate_px, 2), 3)
     k_inp = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * eff_dil + 1, 2 * eff_dil + 1))
     inp_mask = cv2.dilate(base_inp, k_inp)
-    bg_bgr = cv2.inpaint(bgr, inp_mask, 11, cv2.INPAINT_TELEA)
+    if force_bg_polys:
+        inp_mask[polys_mask_u8(force_bg_polys) > 127] = 0
+    bg_bgr = cv2.inpaint(bgr, inp_mask, 7, cv2.INPAINT_TELEA)
     bg_clean = bg_bgr[..., ::-1].astype(np.float32)
 
-    eff_sig = max(soften_interior_sigma, 5.5)
+    eff_sig = min(soften_interior_sigma, 2.5)
     inp_inner = cv2.erode(inp_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
-    inp_f = cv2.GaussianBlur((inp_inner > 127).astype(np.float32), (0, 0), 4.0)[..., None]
+    inp_f = cv2.GaussianBlur((inp_inner > 127).astype(np.float32), (0, 0), 3.0)[..., None]
     bg_soft = cv2.GaussianBlur(bg_clean, (0, 0), eff_sig)
     bg_clean = bg_clean * (1.0 - inp_f) + bg_soft * inp_f
 
@@ -947,6 +1001,20 @@ def warp_and_composite(
     a_w = cv2.remap(fg_alpha, map_x, map_y, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0.0)
     a_w = np.clip(a_w, 0.0, 1.0)[..., None]
     return bg_frame * (1.0 - a_w) + fg_w * a_w
+
+
+def new_ss_overlay(scale: int = 2) -> tuple[Image.Image, ImageDraw.ImageDraw, int]:
+    """Create a supersampled RGBA overlay for Lanczos anti-aliased diegetic FX."""
+    ov = Image.new("RGBA", (W * scale, H * scale), (0, 0, 0, 0))
+    return ov, ImageDraw.Draw(ov), scale
+
+
+def resolve_ss_overlay(ov: Image.Image, scale: int = 2, blur_px: float = 0.0) -> np.ndarray:
+    """Downsample supersampled RGBA overlay with Lanczos AA and optional soft bloom blur."""
+    im = ov if scale == 1 else ov.resize((W, H), Image.Resampling.LANCZOS)
+    if blur_px > 0.05:
+        im = im.filter(ImageFilter.GaussianBlur(radius=blur_px))
+    return np.array(im, dtype=np.float32)
 
 
 def add_radial_glow(
@@ -1206,19 +1274,19 @@ def _eval_timeline_raw(timeline: list, t: float) -> tuple[str, str, str, float]:
 
 
 def eval_face_patch(rig: dict, t: float, timeline: list, pose_openness: dict[str, float]) -> tuple[np.ndarray, float]:
-    """Evaluate analytical 3-layer eyelid blinks & blink-masked closed-eye expression transitions.
+    """Evaluate analytical 3-layer eyelid blinks & snappy blink-masked closed-eye expression transitions.
     Mathematically guarantees zero double-iris or double-eyelash ghosts at every single frame."""
     kind, pa, pb, u_raw = _eval_timeline_raw(timeline, t)
     rx0, _, ry0, _ = rig["roi"]
     eyes = rig["eyes"]
+    btc = bool(rig.get("blend_to_closed", True))
 
     if kind == "hold":
         return rig["poses"][pa], pose_openness[pa]
 
     if kind == "blink":
-        # Smooth cosine bell 0 -> 1 -> 0 over window
         c = 0.5 - 0.5 * math.cos(2.0 * math.pi * max(0.0, min(1.0, u_raw)))
-        patch = make_geometric_half_eye(rig["poses"][pa], rig["closed_poses"][pa], eyes, rx0, ry0, close_frac=c)
+        patch = make_geometric_half_eye(rig["poses"][pa], rig["closed_poses"][pa], eyes, rx0, ry0, close_frac=c, blend_to_closed_img=btc)
         return patch, pose_openness[pa] * (1.0 - c)
 
     if kind == "trans":
@@ -1228,29 +1296,28 @@ def eval_face_patch(rig: dict, t: float, timeline: list, pose_openness: dict[str
         pb_cl = rig["closed_poses"][pb]
         f_ab, f_ba = rig["flows"][(pa, pb)]
         if oa and ob:
-            if u_raw < 0.38:
-                c = smoothstep(u_raw / 0.38)
-                return make_geometric_half_eye(rig["poses"][pa], pa_cl, eyes, rx0, ry0, close_frac=c), pose_openness[pa] * (1.0 - c)
-            if u_raw < 0.62:
-                um = (u_raw - 0.38) / 0.24
+            if u_raw < 0.24:
+                c = smoothstep(u_raw / 0.24)
+                return make_geometric_half_eye(rig["poses"][pa], pa_cl, eyes, rx0, ry0, close_frac=c, blend_to_closed_img=btc), pose_openness[pa] * (1.0 - c)
+            if u_raw < 0.76:
+                um = (u_raw - 0.24) / 0.52
                 return morph_roi(pa_cl, pb_cl, f_ab, f_ba, rig["gx"], rig["gy"], um, sharpness=1.6), 0.0
-            c = 1.0 - smoothstep((u_raw - 0.62) / 0.38)
-            return make_geometric_half_eye(rig["poses"][pb], pb_cl, eyes, rx0, ry0, close_frac=c), pose_openness[pb] * (1.0 - c)
+            c = 1.0 - smoothstep((u_raw - 0.76) / 0.24)
+            return make_geometric_half_eye(rig["poses"][pb], pb_cl, eyes, rx0, ry0, close_frac=c, blend_to_closed_img=btc), pose_openness[pb] * (1.0 - c)
         if oa and not ob:
-            if u_raw < 0.44:
-                c = smoothstep(u_raw / 0.44)
-                return make_geometric_half_eye(rig["poses"][pa], pa_cl, eyes, rx0, ry0, close_frac=c), pose_openness[pa] * (1.0 - c)
-            um = (u_raw - 0.44) / 0.56
+            if u_raw < 0.28:
+                c = smoothstep(u_raw / 0.28)
+                return make_geometric_half_eye(rig["poses"][pa], pa_cl, eyes, rx0, ry0, close_frac=c, blend_to_closed_img=btc), pose_openness[pa] * (1.0 - c)
+            um = (u_raw - 0.28) / 0.72
             return morph_roi(pa_cl, pb_cl, f_ab, f_ba, rig["gx"], rig["gy"], um, sharpness=1.6), 0.0
         if not oa and ob:
-            if u_raw < 0.56:
-                um = u_raw / 0.56
+            if u_raw < 0.72:
+                um = u_raw / 0.72
                 return morph_roi(pa_cl, pb_cl, f_ab, f_ba, rig["gx"], rig["gy"], um, sharpness=1.6), 0.0
-            c = 1.0 - smoothstep((u_raw - 0.56) / 0.44)
-            return make_geometric_half_eye(rig["poses"][pb], pb_cl, eyes, rx0, ry0, close_frac=c), pose_openness[pb] * (1.0 - c)
+            c = 1.0 - smoothstep((u_raw - 0.72) / 0.28)
+            return make_geometric_half_eye(rig["poses"][pb], pb_cl, eyes, rx0, ry0, close_frac=c, blend_to_closed_img=btc), pose_openness[pb] * (1.0 - c)
         return morph_roi(pa_cl, pb_cl, f_ab, f_ba, rig["gx"], rig["gy"], u_raw, sharpness=1.6), 0.0
 
-    # Legacy morph fallback
     f_ab, f_ba = rig["flows"][(pa, pb)]
     return morph_roi(rig["poses"][pa], rig["poses"][pb], f_ab, f_ba, rig["gx"], rig["gy"], u_raw), pose_openness[pa] * (1.0 - u_raw) + pose_openness[pb] * u_raw
 
@@ -1410,6 +1477,8 @@ def build_cafe_state(base: np.ndarray, build_rig: bool = True) -> dict:
         [(544, 120), (624, 120), (624, 218), (544, 218)],
         [(406, 52), (444, 52), (438, 92), (408, 92)],
         [(340, 512), (395, 512), (395, 546), (340, 546)],
+        [(580, 230), (696, 340), (744, 468), (742, 518), (690, 540), (585, 420)],
+        [(346, 215), (382, 215), (376, 420), (346, 420)],
     ]
     force_bg = [
         [(235, 220), (328, 220), (328, 446), (235, 446)],
@@ -1510,27 +1579,25 @@ def render_cafe_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) ->
 
     bg_buf += sweep_band[..., None] * np.array([28.0, 20.0, 10.0], dtype=np.float32)
 
-    r_ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    rd = ImageDraw.Draw(r_ov)
+    r_ov, rd, ss = new_ss_overlay(2)
     for rx, off, cyc, rad, tlen in st["left_drops"]:
         u = (phase * cyc + off) % 1.0
         ry = -30.0 + u * 560.0
         dx_p = rx + math.sin(u * 14.0 + off * 9.0) * 1.9
         for s in range(6):
             f0 = s / 6.0
-            rd.line([(dx_p, ry - tlen * f0), (dx_p, ry - tlen * (f0 + 0.17))], fill=(215, 228, 245, int(92 * (1.0 - f0))), width=1)
-        rd.ellipse([dx_p - rad * 0.72, ry - rad * 1.15, dx_p + rad * 0.72, ry + rad * 0.9], fill=(228, 238, 250, 160))
-        rd.ellipse([dx_p - rad * 0.35, ry - rad * 0.65, dx_p + rad * 0.1, ry - rad * 0.15], fill=(255, 255, 255, 225))
-    rr_ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    rrd = ImageDraw.Draw(rr_ov)
+            rd.line([(dx_p * ss, (ry - tlen * f0) * ss), (dx_p * ss, (ry - tlen * (f0 + 0.17)) * ss)], fill=(215, 228, 245, int(92 * (1.0 - f0))), width=2)
+        rd.ellipse([(dx_p - rad * 0.72) * ss, (ry - rad * 1.15) * ss, (dx_p + rad * 0.72) * ss, (ry + rad * 0.9) * ss], fill=(228, 238, 250, 160))
+        rd.ellipse([(dx_p - rad * 0.35) * ss, (ry - rad * 0.65) * ss, (dx_p + rad * 0.1) * ss, (ry - rad * 0.15) * ss], fill=(255, 255, 255, 225))
+    rr_ov, rrd, _ = new_ss_overlay(2)
     for rx, y_base, off, cyc, slen in st["right_streaks"]:
         u = (phase * cyc + off) % 1.0
         ry = y_base - 90.0 + u * 320.0
-        rrd.line([(rx, ry), (rx - slen * 0.18, ry + slen)], fill=(235, 215, 225, 84), width=1)
-    l_arr = np.array(r_ov, dtype=np.float32)
+        rrd.line([(rx * ss, ry * ss), ((rx - slen * 0.18) * ss, (ry + slen) * ss)], fill=(235, 215, 225, 84), width=2)
+    l_arr = resolve_ss_overlay(r_ov, ss, blur_px=0.25)
     la = (l_arr[..., 3:4] / 255.0) * st["left_glass"][..., None]
     bg_buf = bg_buf * (1.0 - la) + l_arr[..., :3] * la
-    r_arr = np.array(rr_ov, dtype=np.float32)
+    r_arr = resolve_ss_overlay(rr_ov, ss, blur_px=0.25)
     ra = (r_arr[..., 3:4] / 255.0) * st["right_glass"][..., None]
     bg_buf = bg_buf * (1.0 - ra) + r_arr[..., :3] * ra
 
@@ -1574,10 +1641,7 @@ def render_cafe_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) ->
     fg_tint = sweep_band[..., None] * np.array([18.0, 12.5, 6.0], dtype=np.float32)
     buf = warp_and_composite(bg_buf, fg_rgb, st["fg_alpha"], xx, yy, dx, dy, fg_color_tint=fg_tint)
 
-    # 3. Act I: 3D curved open book page turn
-    buf = draw_book_page_flip(buf, t)
-
-    # 4. Rich multi-wisp curling hot cocoa steam + Act III delicate rising steam-heart!
+    # 3. Rich multi-wisp curling hot cocoa steam + Act III delicate rising steam-heart!
     st_ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sd = ImageDraw.Draw(st_ov)
     for wi in range(6):
@@ -1604,14 +1668,13 @@ def render_cafe_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) ->
         hsize = 11.0 + hu * 11.5
         draw_steam_heart(buf, hx, hy, hsize, math.sin(hu * math.pi * 2.0) * 0.12, h_alpha)
 
-    m_ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    md = ImageDraw.Draw(m_ov)
+    m_ov, md, ms = new_ss_overlay(2)
     for mx, my, mr, mph, amp in st["motes"]:
         px = mx + math.sin(ang + mph) * amp * 0.65
         py = my - math.cos(ang + mph * 0.8) * amp * 0.5
         ma = int(122 * (0.35 + 0.65 * (0.5 + 0.5 * math.sin(2.0 * ang + mph))))
-        md.ellipse([px - mr, py - mr, px + mr, py + mr], fill=(255, 224, 160, ma))
-    m_arr = np.array(m_ov, dtype=np.float32)
+        md.ellipse([(px - mr) * ms, (py - mr) * ms, (px + mr) * ms, (py + mr) * ms], fill=(255, 224, 160, ma))
+    m_arr = resolve_ss_overlay(m_ov, ms, blur_px=0.45)
     ma_f = m_arr[..., 3:4] / 255.0
     buf = buf * (1.0 - ma_f) + m_arr[..., :3] * ma_f
 
@@ -1650,9 +1713,12 @@ def build_train_state(base: np.ndarray, build_rig: bool = True) -> dict:
         [(878, 184), (926, 186), (926, 258), (878, 258)],
         [(802, 124), (826, 124), (824, 152), (802, 152)],
         [(928, 212), (960, 212), (948, 272), (922, 272)],
+        [(774, 108), (810, 108), (808, 154), (774, 154)],
+        [(696, 240), (724, 240), (720, 350), (696, 350)],
+        [(850, 268), (948, 340), (1024, 505), (952, 588), (850, 550)],
     ]
     force_bg = [
-        [(898, 110), (998, 110), (998, 178), (932, 178)],
+        [(898, 110), (998, 110), (998, 206), (924, 206)],
         [(956, 260), (1048, 260), (1048, 398), (956, 398)],
         [(600, 320), (700, 320), (700, 425), (600, 425)],
         [(590, 560), (678, 560), (642, 690), (590, 690)],
@@ -1784,18 +1850,17 @@ def render_train_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
     pm = (p_arr[..., 3:4] / 255.0) * st["side_win"][..., None]
     bg_buf = bg_buf * (1.0 - pm) + p_arr[..., :3] * pm
 
-    g_ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    gd = ImageDraw.Draw(g_ov)
+    g_ov, gd, gs = new_ss_overlay(2)
     for side, gy, glen, off, cyc in st["side_glints"]:
         u = (phase * cyc + off) % 1.0
         fade = smoothstep(u / 0.14) * (1.0 - smoothstep((u - 0.84) / 0.16))
         gx = (278.0 - u * 305.0) if side == 0 else (1028.0 + u * 280.0)
-        gd.line([(gx - glen * 0.5, gy), (gx + glen * 0.5, gy)], fill=(255, 236, 196, int(205 * fade)), width=2)
+        gd.line([((gx - glen * 0.5) * gs, gy * gs), ((gx + glen * 0.5) * gs, gy * gs)], fill=(255, 236, 196, int(205 * fade)), width=4)
     for gx, gy, glen, gph in st["cab_glints"]:
         pulse = 0.5 + 0.5 * math.sin(ang * 2.0 + gph)
         if pulse > 0.22:
-            gd.line([(gx - glen * 0.5, gy), (gx + glen * 0.5, gy)], fill=(255, 232, 182, int(158 * (pulse - 0.22) / 0.78)), width=2)
-    g_arr = np.array(g_ov, dtype=np.float32)
+            gd.line([((gx - glen * 0.5) * gs, gy * gs), ((gx + glen * 0.5) * gs, gy * gs)], fill=(255, 232, 182, int(158 * (pulse - 0.22) / 0.78)), width=4)
+    g_arr = resolve_ss_overlay(g_ov, gs, blur_px=0.35)
     ga = (g_arr[..., 3:4] / 255.0) * st["ocean_mask"][..., None]
     bg_buf = bg_buf * (1.0 - ga) + g_arr[..., :3] * ga
 
@@ -1845,10 +1910,9 @@ def render_train_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
     fg_tint = (pole_band[..., None] * np.array([15.0, 9.2, 3.0], dtype=np.float32)) - pole_dip * np.array([14.0, 12.0, 8.0], dtype=np.float32)
     buf = warp_and_composite(bg_buf, fg_rgb, st["fg_alpha"], xx, yy, dx, dy, fg_color_tint=fg_tint)
 
-    # 3. Delicate floating warm-gold / pink ♪ ♫ notes drifting from white headphones (878, 288)
+    # 3. Delicate floating warm-gold / pink ♪ ♫ notes drifting from white headphones (878, 288) (2x supersampled AA)
     if 4.20 <= t <= 6.90:
-        n_ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        nd = ImageDraw.Draw(n_ov)
+        n_ov, nd, ns = new_ss_overlay(2)
         for ni, (t0_n, dur_n, is_dbl, col_rgb, x_drift) in enumerate([
             (4.20, 2.05, False, (255, 224, 146), 18.0),
             (4.85, 2.00, True, (255, 168, 198), 32.0),
@@ -1858,24 +1922,22 @@ def render_train_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
                 nf = smoothstep(nu / 0.18) * (1.0 - smoothstep((nu - 0.72) / 0.28))
                 nx = 878.0 + nu * x_drift + math.sin(nu * 2.0 * math.pi) * 10.0
                 ny = 284.0 - nu * 74.0
-                draw_music_note(nd, nx, ny, 0.92 + 0.18 * nu, is_dbl, (*col_rgb, int(142 * nf)))
-        n_glow = n_ov.filter(ImageFilter.GaussianBlur(radius=3.5))
-        ng_arr = np.array(n_glow, dtype=np.float32)
+                draw_music_note(nd, nx * ns, ny * ns, (0.92 + 0.18 * nu) * ns, is_dbl, (*col_rgb, int(162 * nf)))
+        n_arr = resolve_ss_overlay(n_ov, ns, blur_px=0.25)
+        ng_arr = resolve_ss_overlay(n_ov, ns, blur_px=3.2)
         nga = (ng_arr[..., 3:4] / 255.0) * 0.55
         buf = buf * (1.0 - nga) + ng_arr[..., :3] * nga
-        n_arr = np.array(n_ov, dtype=np.float32)
         na = n_arr[..., 3:4] / 255.0
         buf = buf * (1.0 - na) + n_arr[..., :3] * na
 
-    m_ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    md = ImageDraw.Draw(m_ov)
+    m_ov, md, ms = new_ss_overlay(2)
     for mx, my, mr, mph, amp in st["motes"]:
         px = mx + math.sin(ang + mph) * amp
         py = my + math.cos(ang + mph * 0.7) * amp * 0.45
         ma = int(128 * (0.3 + 0.7 * (0.5 + 0.5 * math.sin(2.0 * ang + mph))))
         col = (255, 224, 165) if mph < 3.14 else (255, 178, 198)
-        md.ellipse([px - mr, py - mr, px + mr, py + mr], fill=(*col, ma))
-    m_arr = np.array(m_ov, dtype=np.float32)
+        md.ellipse([(px - mr) * ms, (py - mr) * ms, (px + mr) * ms, (py + mr) * ms], fill=(*col, ma))
+    m_arr = resolve_ss_overlay(m_ov, ms, blur_px=0.45)
     ma_f = m_arr[..., 3:4] / 255.0
     buf = buf * (1.0 - ma_f) + m_arr[..., :3] * ma_f
 
@@ -1894,10 +1956,9 @@ def inpaint_sakura_wall(bg_clean: np.ndarray, base_rgb: np.ndarray, alpha: np.nd
     right_ref = base_rgb[y_wall:y_end, 845:905].mean(axis=1, keepdims=True)
     u = np.linspace(0.0, 1.0, x1 - x0, dtype=np.float32)[None, :, None]
     wall = ndimage.gaussian_filter(left_ref * (1.0 - u) + right_ref * u, sigma=(1.2, 1.0, 0.0))
-    vx = np.ones((1, x1 - x0, 1), dtype=np.float32)
-    vx[0, :10, 0] = np.linspace(0.0, 1.0, 10, dtype=np.float32)
-    vx[0, -14:, 0] = np.linspace(1.0, 0.0, 14, dtype=np.float32)
-    out[y_wall:y_end, x0:x1] = out[y_wall:y_end, x0:x1] * (1.0 - vx) + wall * vx
+    m_wall = (alpha[y_wall:y_end, x0:x1] > 0.30).astype(np.float32)
+    m_wall = cv2.GaussianBlur(cv2.dilate(m_wall, np.ones((5, 5), np.uint8)), (0, 0), 1.8)[..., None]
+    out[y_wall:y_end, x0:x1] = out[y_wall:y_end, x0:x1] * (1.0 - m_wall) + wall * m_wall
 
     ys0, ys1 = 602, 649
     xs0, xs1 = 560, 760
@@ -1905,13 +1966,13 @@ def inpaint_sakura_wall(bg_clean: np.ndarray, base_rgb: np.ndarray, alpha: np.nd
     sill_right = base_rgb[ys0:ys1, 972:998].mean(axis=1, keepdims=True)
     us = np.linspace(0.0, 1.0, xs1 - xs0, dtype=np.float32)[None, :, None]
     sill = ndimage.gaussian_filter(sill_left * (1.0 - us) + sill_right * us, sigma=(0.8, 1.0, 0.0))
-    m_sill = (alpha[ys0:ys1, xs0:xs1] > 0.05).astype(np.float32)
-    m_sill = cv2.GaussianBlur(cv2.dilate(m_sill, np.ones((9, 9), np.uint8)), (0, 0), 2.5)[..., None]
+    m_sill = (alpha[ys0:ys1, xs0:xs1] > 0.30).astype(np.float32)
+    m_sill = cv2.GaussianBlur(cv2.dilate(m_sill, np.ones((5, 5), np.uint8)), (0, 0), 1.8)[..., None]
     out[ys0:ys1, xs0:xs1] = out[ys0:ys1, xs0:xs1] * (1.0 - m_sill) + sill * m_sill
 
     m_up = np.zeros((H, W), dtype=np.float32)
-    m_up[195:555, 595:920] = (alpha[195:555, 595:920] > 0.05).astype(np.float32)
-    m_up = cv2.GaussianBlur(cv2.dilate(m_up, np.ones((11, 11), np.uint8)), (0, 0), 4.0)[..., None]
+    m_up[195:555, 595:920] = (alpha[195:555, 595:920] > 0.30).astype(np.float32)
+    m_up = cv2.GaussianBlur(cv2.dilate(m_up, np.ones((5, 5), np.uint8)), (0, 0), 2.5)[..., None]
     sky_prof = ndimage.gaussian_filter(base_rgb[:, 570:606].mean(axis=1, keepdims=True), sigma=(14.0, 1.0, 0.0))
     sky_col = np.broadcast_to(sky_prof, (H, W, 3))
     out = out * (1.0 - m_up * 0.88) + sky_col * (m_up * 0.88)
@@ -1932,50 +1993,31 @@ def build_sakura_state(base: np.ndarray, build_rig: bool = True) -> dict:
     ]]
     force_fg = [
         [(762, 236), (856, 236), (882, 410), (846, 608), (748, 580), (736, 390)],
-        [(618, 604), (658, 604), (636, 675), (566, 799), (518, 799), (586, 675)],
-        [(664, 604), (698, 604), (682, 680), (634, 799), (584, 799), (630, 690)],
+        [(622, 578), (740, 578), (712, 648), (602, 632)],
+        [(602, 624), (648, 644), (618, 704), (592, 760), (592, 776), (560, 799), (516, 799), (548, 750), (576, 688)],
+        [(650, 636), (698, 650), (674, 710), (645, 768), (648, 799), (582, 799), (598, 760), (624, 700)],
         [(794, 198), (820, 198), (812, 230), (796, 230)],
-        [(626, 376), (670, 376), (670, 408), (626, 408)],
+        [(610, 370), (652, 368), (688, 388), (754, 412), (752, 488), (674, 488), (636, 416)],
     ]
     force_bg = [
-        [(605, 315), (685, 315), (685, 360), (605, 360)],
+        [(600, 315), (722, 315), (722, 380), (686, 384), (650, 365), (600, 368)],
+        [(600, 418), (634, 418), (668, 492), (600, 492)],
         [(430, 648), (545, 648), (506, 799), (430, 799)],
-        [(712, 668), (860, 668), (860, 799), (656, 799)],
-        [(626, 718), (634, 718), (598, 766), (592, 766)],
+        [(710, 662), (860, 662), (860, 799), (660, 799)],
+        [(648, 646), (651, 646), (596, 762), (592, 762)],
         [(870, 305), (960, 305), (960, 360), (890, 360)],
         [(876, 190), (960, 190), (960, 248), (876, 248)],
     ]
     fg_alpha, bg_clean, fg_base = extract_fg_bg(
         base, char_poly, force_fg_polys=force_fg, force_bg_polys=force_bg,
-        erode_px=4, dilate_px=6, inpaint_dilate_px=5,
+        erode_px=4, dilate_px=6, inpaint_dilate_px=3,
         inpaint_extra_fn=inpaint_sakura_wall, soften_interior_sigma=1.5,
     )
 
-    leg_l_poly = [(618, 598), (662, 600), (648, 650), (618, 704), (596, 756), (592, 799), (506, 799), (550, 744), (572, 696), (598, 646)]
-    leg_r_poly = [(662, 598), (704, 600), (696, 652), (674, 702), (650, 754), (648, 799), (576, 799), (604, 748), (626, 698), (646, 648)]
-    arm_r_poly = [(602, 360), (678, 364), (762, 410), (758, 502), (668, 492), (626, 428), (600, 396)]
-
-    leg_l_rgb, leg_l_a = extract_sublayer_rgba(fg_base, fg_alpha, leg_l_poly, feather=2.0)
-    leg_r_rgb, leg_r_a = extract_sublayer_rgba(fg_base, fg_alpha, leg_r_poly, feather=2.0)
-    arm_r_rgb, arm_r_a = extract_sublayer_rgba(fg_base, fg_alpha, arm_r_poly, feather=7.5)
-
-    # Attenuate faint pale-blue/white sky halo around outstretched catching hand (600..690, 358..420)
-    hx0, hx1, hy0, hy1 = 600, 690, 358, 420
-    hpatch = base[hy0:hy1, hx0:hx1]
-    h_luma = 0.299 * hpatch[..., 0] + 0.587 * hpatch[..., 1] + 0.114 * hpatch[..., 2]
-    h_br = hpatch[..., 2] - hpatch[..., 0]
-    sky_halo = ((h_luma > 236.0) & (h_br > -4.0)).astype(np.float32)
-    sky_halo = np.clip(cv2.GaussianBlur(sky_halo, (0, 0), 1.5), 0.0, 1.0)
-    arm_r_a[hy0:hy1, hx0:hx1] = arm_r_a[hy0:hy1, hx0:hx1] * (1.0 - sky_halo)
+    # Zero-guillotine rig: keep body_alpha == fg_alpha; animate catching arm & dangling lower legs via smooth plateaus!
+    body_alpha = fg_alpha
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    limbs_cut = np.clip(
-        poly_mask([(490, 602), (748, 602), (720, 799), (490, 799)], blur=4.0)
-        + poly_mask([(598, 358), (752, 378), (752, 496), (598, 496)], blur=6.5),
-        0.0, 1.0,
-    )
-    body_alpha = np.clip(fg_alpha * (1.0 - limbs_cut), 0.0, 1.0)
-    wall_shadow_mask = poly_mask([(440, 648), (850, 648), (850, 774), (440, 774)], blur=2.0)
 
     cx, cy, r_inner = 640.0, 357.0, 300.0
     circle = np.clip((r_inner - np.hypot(xx - cx, yy - cy)) / 4.0, 0.0, 1.0)
@@ -1986,6 +2028,17 @@ def build_sakura_state(base: np.ndarray, build_rig: bool = True) -> dict:
     upper_w = np.clip((596.0 - yy) / 42.0, 0.0, 1.0)
     torso_w = poly_mask([(665, 588), (722, 200), (928, 200), (975, 588)], blur=18.0) * upper_w
     head_w = make_cranium_mask((712, 180, 932, 374), neck_y_top=338.0, neck_y_bot=374.0, blur=14.0)
+    arm_r_w = make_plateau_poly_mask(
+        [(602, 362), (690, 366), (760, 410), (756, 496), (666, 492), (600, 404)],
+        inner_erode=2, blur=13.0,
+    ) * (1.0 - head_w)
+    legs_w = make_plateau_poly_mask(
+        [(506, 634), (710, 646), (664, 799), (502, 799)],
+        inner_erode=2, blur=14.0,
+    )
+    shoe_l_w = make_plateau_poly_mask([(508, 742), (590, 742), (576, 799), (504, 799)], inner_erode=0, blur=10.0)
+    shoe_r_w = make_plateau_poly_mask([(582, 748), (656, 748), (650, 799), (576, 799)], inner_erode=0, blur=10.0)
+    face_petal_guard = ellipse_mask((735, 210, 880, 370), blur=14.0)
     hair_r = poly_mask([(856, 306), (994, 315), (998, 545), (882, 545)], blur=15.0) * upper_w * (1.0 - head_w)
 
     rng = np.random.default_rng(7070)
@@ -2005,10 +2058,11 @@ def build_sakura_state(base: np.ndarray, build_rig: bool = True) -> dict:
         "fg_alpha": fg_alpha,
         "body_alpha": body_alpha,
         "face_micro": build_face_micro_data("07", fg_base),
-        "leg_l": (leg_l_rgb, leg_l_a),
-        "leg_r": (leg_r_rgb, leg_r_a),
-        "arm_r": (arm_r_rgb, arm_r_a),
-        "wall_shadow_mask": wall_shadow_mask,
+        "arm_r_w": arm_r_w,
+        "legs_w": legs_w,
+        "shoe_l_w": shoe_l_w,
+        "shoe_r_w": shoe_r_w,
+        "face_petal_guard": face_petal_guard,
         "rig": build_char_rig("07", fg_base) if build_rig else None,
         "bg_sakura": bg_sakura,
         "torso_w": torso_w,
@@ -2034,15 +2088,14 @@ def render_sakura_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
     bg_dy = st["bg_sakura"] * (np.cos(ang + xx / 150.0) * 3.8)
     bg_buf = apply_warp(st["bg_clean"], xx, yy, bg_dx, bg_dy)
 
-    bg_ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(bg_ov)
+    bg_ov, bd, ss = new_ss_overlay(2)
     for x0, y0, off, sz, a0, cyc, col in st["petals_bg"]:
         u = (phase * cyc + off) % 1.0
         px = x0 - u * 225.0 + math.sin(u * 2.0 * math.pi + a0) * 26.0
         py = y0 + u * 405.0
         fade = smoothstep(u / 0.14) * (1.0 - smoothstep((u - 0.80) / 0.20))
-        draw_sakura_petal(bd, px, py, sz, a0 + u * 3.0 * math.pi, 0.45 + 0.55 * abs(math.cos(u * 4.0 * math.pi + a0)), col, int(230 * fade))
-    bg_arr = np.array(bg_ov, dtype=np.float32)
+        draw_sakura_petal(bd, px * ss, py * ss, sz * ss, a0 + u * 3.0 * math.pi, 0.45 + 0.55 * abs(math.cos(u * 4.0 * math.pi + a0)), col, int(208 * fade))
+    bg_arr = resolve_ss_overlay(bg_ov, ss, blur_px=0.55)
     ba = (bg_arr[..., 3:4] / 255.0) * st["bg_sakura"][..., None]
     bg_buf = bg_buf * (1.0 - ba) + bg_arr[..., :3] * ba
 
@@ -2068,6 +2121,22 @@ def render_sakura_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         max_torso_deg=1.8, max_head_deg=3.5,
     )
 
+    # Smooth zero-guillotine catching arm warp around (752, 446)
+    arm_deg = max(-1.5, min(3.4, 2.8 * catch_env + 0.6 * cradle_env + 0.5 * math.sin(ang)))
+    adx, ady = rot_disp(xx, yy, 752.0, 446.0, arm_deg, st["arm_r_w"])
+    dx += adx
+    dy += ady
+
+    # Smooth tear-free knee-below dangling legs + gentle alternating shoe-tip flex (zero y=602 thigh tear!)
+    focus_pause = window_env(t, 1.28, 3.30, 0.38, 0.38)
+    joy_kick = spring_pose(t, 3.30, 6.90, 0.45, 0.55, overshoot=0.05)
+    leg_amp = 1.3 * (1.0 - focus_pause) + 0.5 * focus_pause + 0.5 * joy_kick
+    leg_deg = max(-1.8, min(1.8, (math.sin(2.0 * ang) + 0.12 * math.sin(4.0 * ang)) * leg_amp))
+    ldx, ldy = rot_disp(xx, yy, 650.0, 628.0, leg_deg, st["legs_w"])
+    dx += ldx
+    dy += ldy
+    dy += (st["shoe_l_w"] - st["shoe_r_w"]) * (1.4 * math.sin(2.0 * ang + 0.4))
+
     # Root-pivoted kemonomimi cat ears (piku left ear twitch at petal arrival, petan happy droop in Act III!) + ahoge wag
     tw_l = piku_ear_twitch(t, 1.52)
     ear_l_deg = -7.2 * tw_l - 6.4 * spring_env
@@ -2080,52 +2149,22 @@ def render_sakura_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
 
     buf = warp_and_composite(bg_buf, fg_rgb, st["body_alpha"], xx, yy, dx, dy)
 
-    # 3. Natural feminine dangling-leg rhythm: gentle Act I -> attentive pause while catching -> joyful kicks!
-    focus_pause = window_env(t, 1.28, 3.30, 0.38, 0.38)
-    joy_kick = spring_pose(t, 3.30, 6.90, 0.45, 0.55, overshoot=0.05)
-    leg_amp = 3.6 * (1.0 - focus_pause) + 1.2 * focus_pause + 1.8 * joy_kick
-    theta = 2.0 * ang
-    cush_l = math.sin(theta) + 0.15 * math.sin(2.0 * theta)
-    cush_r = math.sin(theta + math.pi) + 0.15 * math.sin(2.0 * (theta + math.pi))
-    leg_l_deg = cush_l * leg_amp
-    leg_r_deg = cush_r * leg_amp
-
-    lr_tx, lr_ty = child_joint_offset((682.0, 602.0), (825.0, 595.0), torso_deg, torso_dy, st["torso_w"])
-    ll_tx, ll_ty = child_joint_offset((640.0, 602.0), (825.0, 595.0), torso_deg, torso_dy, st["torso_w"])
-    lr_rgb, lr_a = st["leg_r"]
-    ll_rgb, ll_a = st["leg_l"]
-    buf = render_rigid_sublayer(
-        buf, lr_rgb, lr_a, 682.0, 602.0, leg_r_deg, tx=lr_tx, ty=lr_ty,
-        shadow_offset=(18.0, 8.0), shadow_mask=st["wall_shadow_mask"],
-        shadow_color=(118.0, 96.0, 74.0), shadow_strength=0.17,
-    )
-    buf = render_rigid_sublayer(
-        buf, ll_rgb, ll_a, 640.0, 602.0, leg_l_deg, tx=ll_tx, ty=ll_ty,
-        shadow_offset=(16.0, 7.0), shadow_mask=st["wall_shadow_mask"],
-        shadow_color=(118.0, 96.0, 74.0), shadow_strength=0.19,
-    )
-
-    arm_tx, arm_ty = child_joint_offset((748.0, 442.0), (825.0, 595.0), torso_deg, torso_dy, st["torso_w"])
-    arm_deg = torso_deg + 6.4 * catch_env + 1.2 * cradle_env + math.sin(ang) * 1.0
-    ar_rgb, ar_a = st["arm_r"]
-    buf = render_rigid_sublayer(buf, ar_rgb, ar_a, 748.0, 442.0, arm_deg, tx=arm_tx, ty=arm_ty)
-
-    # 4. Sunbeams + foreground petals + hero petal catch & swirling 6-petal breeze release
+    # 3. Sunbeams + 2x supersampled depth-softened foreground petals (attenuated over face!)
     beam_str = 6.0 + 9.5 * (0.5 + 0.5 * math.sin(ang)) + 4.5 * spring_env
     buf[..., 0] += st["sunbeams"] * beam_str * 1.0
     buf[..., 1] += st["sunbeams"] * beam_str * 0.94
     buf[..., 2] += st["sunbeams"] * beam_str * 0.78
 
-    fg_ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    fd = ImageDraw.Draw(fg_ov)
+    fg_ov, fd, _ = new_ss_overlay(2)
     for x0, y0, off, sz, a0, cyc, col in st["petals_fg"]:
         u = (phase * cyc + off) % 1.0
         px = x0 - u * 285.0 + math.sin(u * 3.0 * math.pi + a0) * 32.0
         py = y0 + u * 500.0
         fade = smoothstep(u / 0.12) * (1.0 - smoothstep((u - 0.78) / 0.22))
-        draw_sakura_petal(fd, px, py, sz, a0 - u * 4.0 * math.pi, 0.42 + 0.58 * abs(math.cos(u * 4.0 * math.pi + a0 * 0.7)), col, int(234 * fade))
+        draw_sakura_petal(fd, px * ss, py * ss, sz * ss, a0 - u * 4.0 * math.pi, 0.42 + 0.58 * abs(math.cos(u * 4.0 * math.pi + a0 * 0.7)), col, int(202 * fade))
 
-    palm_x, palm_y = rot_point(642.0 + arm_tx, 386.0 + arm_ty, 748.0 + arm_tx, 442.0 + arm_ty, arm_deg)
+    arm_tx, arm_ty = child_joint_offset((752.0, 446.0), (825.0, 595.0), torso_deg, torso_dy, st["torso_w"])
+    palm_x, palm_y = rot_point(642.0 + arm_tx, 386.0 + arm_ty, 752.0 + arm_tx, 446.0 + arm_ty, arm_deg)
     if 1.25 <= t <= 4.30:
         if t < 2.30:
             u = smoothstep((t - 1.25) / 1.05)
@@ -2150,17 +2189,17 @@ def render_sakura_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
                 dist = 10.0 + u * (58.0 + (bi % 2) * 28.0)
                 bx = palm_x - u * 85.0 + math.cos(ba_ang) * dist
                 by = palm_y - u * 48.0 + math.sin(ba_ang) * dist * 0.65
-                draw_sakura_petal(fd, bx, by, 7.2, ba_ang, 0.72, (255, 198, 218), int(218 * ha))
-        draw_sakura_petal(fd, hx, hy, 11.8, hang, 0.72, (255, 186, 208), int(244 * ha))
+                draw_sakura_petal(fd, bx * ss, by * ss, 7.2 * ss, ba_ang, 0.72, (255, 198, 218), int(196 * ha))
+        draw_sakura_petal(fd, hx * ss, hy * ss, 11.8 * ss, hang, 0.72, (255, 186, 208), int(228 * ha))
         if ha > 0.25:
             add_radial_glow(buf, xx, yy, hx, hy, 28, 28, (255, 220, 234), 0.10 * ha)
 
     for mx, my, mr, mph, amp in st["motes"]:
         px = mx + math.sin(ang + mph) * amp
         py = my - math.cos(ang + mph * 0.8) * amp * 0.4
-        fd.ellipse([px - mr, py - mr, px + mr, py + mr], fill=(255, 248, 224, int(124 * (0.3 + 0.7 * (0.5 + 0.5 * math.sin(2.0 * ang + mph))))))
-    fg_arr = np.array(fg_ov, dtype=np.float32)
-    fa = fg_arr[..., 3:4] / 255.0
+        fd.ellipse([(px - mr) * ss, (py - mr) * ss, (px + mr) * ss, (py + mr) * ss], fill=(255, 248, 224, int(124 * (0.3 + 0.7 * (0.5 + 0.5 * math.sin(2.0 * ang + mph))))))
+    fg_arr = resolve_ss_overlay(fg_ov, ss, blur_px=0.55)
+    fa = (fg_arr[..., 3:4] / 255.0) * (1.0 - 0.65 * st["face_petal_guard"][..., None])
     buf = buf * (1.0 - fa) + fg_arr[..., :3] * fa
 
     return np.clip(buf, 0, 255).astype(np.uint8)
@@ -2173,8 +2212,8 @@ def build_cyber_state(base: np.ndarray, build_rig: bool = True) -> dict:
     char_poly = [[
         (456, 136), (484, 166), (512, 168), (522, 134), (534, 148), (534, 174),
         (562, 164), (604, 160), (606, 200), (614, 230), (616, 286), (586, 332),
-        (600, 355), (618, 368), (642, 344), (664, 304), (696, 298), (702, 348),
-        (686, 378), (674, 428), (656, 468), (696, 515), (718, 560), (748, 635),
+        (600, 355), (618, 368), (642, 344), (664, 304), (702, 314), (706, 366),
+        (704, 442), (716, 492), (716, 540), (748, 635),
         (766, 718), (736, 799), (185, 799), (142, 745), (176, 668), (222, 588),
         (274, 520), (242, 488), (200, 442), (206, 385), (275, 340), (350, 286),
         (382, 240), (382, 186), (438, 178),
@@ -2183,8 +2222,11 @@ def build_cyber_state(base: np.ndarray, build_rig: bool = True) -> dict:
         [(432, 185), (568, 185), (580, 415), (665, 799), (332, 799), (378, 380)],
         [(382, 186), (444, 186), (444, 260), (382, 260)],
         [(574, 166), (616, 166), (616, 286), (574, 286)],
-        [(648, 302), (700, 302), (688, 382), (628, 455), (614, 405)],
-        [(512, 132), (538, 132), (534, 172), (512, 172)],
+        [(656, 350), (676, 336), (694, 318), (700, 324), (688, 350), (702, 362), (696, 392), (678, 408), (656, 390)],
+        [(616, 404), (656, 378), (698, 412), (700, 438), (688, 472), (668, 502), (608, 502)],
+        [(678, 456), (714, 488), (714, 514), (672, 500)],
+        [(204, 380), (368, 286), (368, 510), (218, 470)],
+        [(508, 132), (542, 132), (538, 174), (508, 174)],
     ]
     force_bg = [
         [(10, 10), (240, 10), (240, 320), (10, 320)],
@@ -2192,17 +2234,16 @@ def build_cyber_state(base: np.ndarray, build_rig: bool = True) -> dict:
         [(260, 80), (446, 80), (446, 174), (260, 174)],
         [(480, 60), (568, 60), (568, 146), (480, 146)],
         [(618, 150), (678, 150), (678, 290), (618, 290)],
+        [(636, 312), (684, 312), (668, 340), (652, 356), (650, 378), (624, 388), (622, 334)],
+        [(684, 260), (730, 260), (730, 314), (684, 314)],
     ]
     fg_alpha, bg_clean, fg_base = extract_fg_bg(
         base, char_poly, force_fg_polys=force_fg, force_bg_polys=force_bg,
-        erode_px=5, dilate_px=7, inpaint_dilate_px=5, soften_interior_sigma=3.0,
+        erode_px=5, dilate_px=7, inpaint_dilate_px=3, soften_interior_sigma=2.0,
     )
 
-    arm_r_poly = [(608, 425), (642, 336), (664, 296), (704, 294), (706, 356), (684, 394), (664, 464), (612, 474)]
-    arm_r_rgb, arm_r_a = extract_sublayer_rgba(fg_base, fg_alpha, arm_r_poly, feather=4.5)
-    # Match arm_cut down to forearm cuff boundary so zero old wrist sliver remains behind rotated hand
-    arm_cut = poly_mask([(612, 294), (710, 294), (710, 418), (672, 466), (614, 466)], blur=6.0)
-    body_alpha = np.clip(fg_alpha * (1.0 - arm_cut), 0.0, 1.0)
+    # Zero-guillotine rig: keep body_alpha == fg_alpha; animate pointing arm/sleeve via hair-excluding plateau!
+    body_alpha = fg_alpha
 
     char_head = poly_mask([(436, 138), (576, 146), (592, 232), (582, 345), (434, 345), (392, 212)], blur=6.0)
     canopy_raw = poly_mask([
@@ -2219,6 +2260,11 @@ def build_cyber_state(base: np.ndarray, build_rig: bool = True) -> dict:
     thigh_anchor = np.clip((792.0 - yy) / 92.0, 0.25, 1.0)
     body_w = poly_mask([(310, 140), (664, 140), (664, 795), (295, 795)], blur=18.0) * thigh_anchor
     head_w = make_cranium_mask((364, 114, 632, 364), neck_y_top=326.0, neck_y_bot=364.0, blur=14.0)
+    hair_l_col = poly_mask([(550, 250), (624, 250), (620, 430), (550, 430)], blur=6.0)
+    arm_r_w = make_plateau_poly_mask(
+        [(646, 312), (710, 312), (710, 452), (686, 488), (620, 466), (622, 396)],
+        inner_erode=2, blur=13.0,
+    ) * (1.0 - head_w) * (1.0 - hair_l_col)
 
     hair_l = poly_mask([(178, 295), (376, 255), (368, 560), (176, 565)], blur=16.0) * (1.0 - head_w)
     hair_r = poly_mask([(650, 445), (735, 445), (742, 575), (648, 575)], blur=12.0) * (1.0 - head_w)
@@ -2243,7 +2289,7 @@ def build_cyber_state(base: np.ndarray, build_rig: bool = True) -> dict:
         "fg_alpha": fg_alpha,
         "body_alpha": body_alpha,
         "face_micro": build_face_micro_data("08", fg_base),
-        "arm_r": (arm_r_rgb, arm_r_a),
+        "arm_r_w": arm_r_w,
         "rig": build_char_rig("08", fg_base) if build_rig else None,
         "canopy_mask": canopy_mask,
         "rain_bg": rain_bg,
@@ -2266,8 +2312,11 @@ def render_cyber_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
     br = organic_breath(phase)
     tap_env, smile_env = dual_act_envs(t, 1.25, 1.92, 3.78, 4.05, 6.55, 6.90)
 
-    canopy_deg = math.sin(ang) * 2.2 + math.sin(2.0 * ang) * 0.8
-    cdx, cdy = rot_disp(xx, yy, 505.0, 595.0, canopy_deg, st["canopy_mask"])
+    # Sync canopy sway directly to torso pivot (505, 725) so shaft, grip & canopy never misalign!
+    torso_deg = math.sin(ang) * 1.0 + 0.9 * smile_env
+    torso_dy = -1.9 * br
+    canopy_deg = torso_deg + math.sin(ang) * 0.45
+    cdx, cdy = rot_disp(xx, yy, 505.0, 725.0, canopy_deg, st["canopy_mask"])
     bg_buf = apply_warp(st["bg_clean"], xx, yy, cdx, cdy)
 
     for idx, (bx, by, col) in enumerate([
@@ -2276,20 +2325,18 @@ def render_cyber_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
     ]):
         add_radial_glow(bg_buf, xx, yy, bx, by, 28, 32, col, 0.045 + 0.08 * (0.5 + 0.5 * math.sin(2.0 * ang + idx * 1.25)) + 0.02 * smile_env)
 
-    rain_ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    rd = ImageDraw.Draw(rain_ov)
+    rain_ov, rd, ss = new_ss_overlay(2)
     for rx0, off, cyc, slen, alpha_b in st["rain_streaks"]:
         u = (phase * cyc + off) % 1.0
         y_top = -90.0 + u * (H + 170.0)
         x_top = rx0 - u * 130.0
         col = (152, 236, 255, alpha_b) if alpha_b < 96 else (222, 248, 255, alpha_b)
-        rd.line([(x_top, y_top), (x_top - slen * 0.17, y_top + slen)], fill=col, width=1)
-    r_arr = np.array(rain_ov, dtype=np.float32)
+        rd.line([(x_top * ss, y_top * ss), ((x_top - slen * 0.17) * ss, (y_top + slen) * ss)], fill=col, width=2)
+    r_arr = resolve_ss_overlay(rain_ov, ss, blur_px=0.25)
     ra = (r_arr[..., 3:4] / 255.0) * st["rain_bg"][..., None]
     bg_buf = bg_buf * (1.0 - ra) + r_arr[..., :3] * ra
 
-    rip_ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    rpd = ImageDraw.Draw(rip_ov)
+    rip_ov, rpd, _ = new_ss_overlay(2)
     for cx, cy, max_rx, max_ry, off, cyc in st["ripples"]:
         u = (phase * cyc + off) % 1.0
         fade = smoothstep(u / 0.15) * (1.0 - smoothstep((u - 0.55) / 0.45))
@@ -2297,11 +2344,11 @@ def render_cyber_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
             continue
         rx = 4.0 + u * max_rx
         ry = 2.5 + u * max_ry
-        a = int(205 * fade)
-        rpd.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], outline=(118, 242, 255, a), width=2)
+        a = int(172 * fade)
+        rpd.ellipse([(cx - rx) * ss, (cy - ry) * ss, (cx + rx) * ss, (cy + ry) * ss], outline=(118, 242, 255, a), width=3)
         if u > 0.22:
-            rpd.ellipse([cx - rx * 0.56, cy - ry * 0.56, cx + rx * 0.56, cy + ry * 0.56], outline=(224, 252, 255, int(a * 0.7)), width=1)
-    rp_arr = np.array(rip_ov, dtype=np.float32)
+            rpd.ellipse([(cx - rx * 0.56) * ss, (cy - ry * 0.56) * ss, (cx + rx * 0.56) * ss, (cy + ry * 0.56) * ss], outline=(224, 252, 255, int(a * 0.65)), width=2)
+    rp_arr = resolve_ss_overlay(rip_ov, ss, blur_px=0.45)
     rpa = (rp_arr[..., 3:4] / 255.0) * st["canopy_mask"][..., None]
     bg_buf = bg_buf * (1.0 - rpa) + rp_arr[..., :3] * rpa
 
@@ -2318,14 +2365,18 @@ def render_cyber_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
         blush_str=0.05 * tap_env + 0.16 * smile_env,
     )
 
-    torso_deg = math.sin(ang) * 1.0 + 0.9 * smile_env
-    torso_dy = -1.9 * br
     head_rel_deg = math.sin(ang + 0.3) * 1.1 - 3.0 * tap_env + 3.2 * smile_env
     dx, dy, _, _ = hierarchical_body_head_disp(
         xx, yy, (505.0, 725.0), torso_deg, torso_dy, st["body_w"],
         (508.0, 345.0), head_rel_deg, st["head_w"],
         max_torso_deg=1.8, max_head_deg=3.5,
     )
+
+    # Hair-safe smooth articulated pointing forearm warp around (628, 476) (zero sleeve/hair guillotine!)
+    arm_deg = max(-3.6, min(1.8, -3.2 * tap_env + math.sin(ang) * 0.7))
+    adx, ady = rot_disp(xx, yy, 628.0, 476.0, arm_deg, st["arm_r_w"])
+    dx += adx
+    dy += ady
 
     # Root-pivoted kemonomimi cat ears (piku twitch on star spark, petan happy droop on ^_^) + ahoge wag
     tw_r = piku_ear_twitch(t, 1.62)
@@ -2343,27 +2394,20 @@ def render_cyber_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
 
     buf = warp_and_composite(bg_buf, fg_rgb, st["body_alpha"], xx, yy, dx, dy)
 
-    # 3. Clean-elbow graceful rigid sweeping right forearm tracking parent torso joint seamlessly
-    arm_tx, arm_ty = child_joint_offset((628.0, 446.0), (505.0, 725.0), torso_deg, torso_dy, st["body_w"])
-    arm_deg = torso_deg - 5.8 * tap_env + math.sin(ang) * 1.3
-    ar_rgb, ar_a = st["arm_r"]
-    buf = render_rigid_sublayer(buf, ar_rgb, ar_a, 628.0, 446.0, arm_deg, tx=arm_tx, ty=arm_ty)
-
-    # 4. Synced fingertip star + Gemini constellation ribbon blooming right out of rotated fingertip!
-    star_x, star_y = rot_point(696.0 + arm_tx, 276.0 + arm_ty, 628.0 + arm_tx, 446.0 + arm_ty, arm_deg)
+    # 3. Synced fingertip star + 2x supersampled bloomed Gemini constellation ribbon & astrolabe HUD
+    star_x, star_y = rot_point(698.0, 282.0, 628.0, 476.0, arm_deg * 0.85)
     star_p = 0.5 + 0.5 * math.sin(2.0 * ang + 0.3)
     add_radial_glow(buf, xx, yy, star_x, star_y, 44 + 28 * tap_env, 44 + 28 * tap_env, (92, 236, 255), 0.11 + 0.13 * star_p + 0.18 * tap_env)
 
-    fg_ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    fd = ImageDraw.Draw(fg_ov)
+    fg_ov, fd, _ = new_ss_overlay(2)
     for dx0, dy0, off, cyc in st["drips"]:
         u = (phase * cyc + off) % 1.0
         py = dy0 + (u ** 1.35) * 195.0
         px = dx0 - u * 16.0
         da = int(185 * (1.0 - smoothstep((u - 0.65) / 0.35)))
         if da > 4:
-            fd.line([(px + 1.5, py - 9.0), (px, py)], fill=(155, 240, 255, int(da * 0.72)), width=1)
-            fd.ellipse([px - 1.9, py - 2.5, px + 1.9, py + 2.5], fill=(224, 252, 255, da))
+            fd.line([((px + 1.5) * ss, (py - 9.0) * ss), (px * ss, py * ss)], fill=(155, 240, 255, int(da * 0.72)), width=2)
+            fd.ellipse([(px - 1.9) * ss, (py - 2.5) * ss, (px + 1.9) * ss, (py + 2.5) * ss], fill=(224, 252, 255, da))
 
     if 1.40 <= t <= 4.30:
         draw_u = smoothstep((t - 1.40) / 1.50)
@@ -2383,35 +2427,38 @@ def render_cyber_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
             ey = p0[1] + (p1[1] - p0[1]) * seg_u
             c_mix = si / max(1, n_segs - 1)
             col = (int(92 + 163 * c_mix), int(236 - 120 * c_mix), int(255 - 70 * c_mix), int(210 * hud_fade))
-            fd.line([p0, (ex, ey)], fill=col, width=2)
+            fd.line([(p0[0] * ss, p0[1] * ss), (ex * ss, ey * ss)], fill=col, width=3)
         for ni, (nx, ny) in enumerate(nodes):
             if draw_u * n_segs >= ni - 0.15:
                 na = int(238 * hud_fade)
                 add_radial_glow(buf, xx, yy, nx, ny, 16, 16, (118, 244, 255), 0.11 * hud_fade)
-                draw_star4(fd, nx, ny, 3.6 + 1.4 * math.sin(ang * 4.0 + ni), (228, 252, 255, na))
+                draw_star4(fd, nx * ss, ny * ss, (3.6 + 1.4 * math.sin(ang * 4.0 + ni)) * ss, (228, 252, 255, na))
 
         if t >= 1.80:
             hud_cx, hud_cy = 752.0, 226.0
             hud_r = 76.0 + 9.0 * math.sin(ang * 2.0)
-            hud_a = int(175 * hud_fade * smoothstep((t - 1.80) / 0.35))
-            fd.ellipse([hud_cx - hud_r, hud_cy - hud_r, hud_cx + hud_r, hud_cy + hud_r], outline=(118, 246, 255, hud_a), width=1)
-            fd.ellipse([hud_cx - hud_r * 0.72, hud_cy - hud_r * 0.72, hud_cx + hud_r * 0.72, hud_cy + hud_r * 0.72], outline=(255, 118, 196, int(hud_a * 0.85)), width=1)
+            hud_a = int(162 * hud_fade * smoothstep((t - 1.80) / 0.35))
+            fd.ellipse([(hud_cx - hud_r) * ss, (hud_cy - hud_r) * ss, (hud_cx + hud_r) * ss, (hud_cy + hud_r) * ss], outline=(118, 246, 255, hud_a), width=2)
+            fd.ellipse([(hud_cx - hud_r * 0.72) * ss, (hud_cy - hud_r * 0.72) * ss, (hud_cx + hud_r * 0.72) * ss, (hud_cy + hud_r * 0.72) * ss], outline=(255, 118, 196, int(hud_a * 0.85)), width=2)
             for ti in range(6):
                 ta = ti * (math.pi / 3.0) + (t - 1.80) * 1.45
                 tx = hud_cx + math.cos(ta) * hud_r
                 ty = hud_cy + math.sin(ta) * hud_r
-                fd.ellipse([tx - 2.8, ty - 2.8, tx + 2.8, ty + 2.8], fill=(224, 252, 255, hud_a))
+                fd.ellipse([(tx - 2.8) * ss, (ty - 2.8) * ss, (tx + 2.8) * ss, (ty + 2.8) * ss], fill=(224, 252, 255, hud_a))
 
-    draw_star4(fd, star_x, star_y, 4.8 + 2.6 * star_p + 2.4 * tap_env, (232, 252, 255, int(135 + 115 * star_p)))
+    draw_star4(fd, star_x * ss, star_y * ss, (4.8 + 2.6 * star_p + 2.4 * tap_env) * ss, (232, 252, 255, int(135 + 115 * star_p)))
 
     for mx, my, mr, mph, amp in st["motes"]:
         px = mx + math.sin(ang + mph) * amp
         py = my - math.cos(ang + mph * 0.7) * amp * 0.45
         ma = int(112 * (0.3 + 0.7 * (0.5 + 0.5 * math.sin(2.0 * ang + mph))))
         col = (92, 228, 255) if mph < 3.6 else (255, 118, 186)
-        fd.ellipse([px - mr, py - mr, px + mr, py + mr], fill=(*col, ma))
+        fd.ellipse([(px - mr) * ss, (py - mr) * ss, (px + mr) * ss, (py + mr) * ss], fill=(*col, ma))
 
-    fg_arr = np.array(fg_ov, dtype=np.float32)
+    fg_glow = resolve_ss_overlay(fg_ov, ss, blur_px=2.2)
+    ga = (fg_glow[..., 3:4] / 255.0) * 0.35
+    buf = buf * (1.0 - ga) + fg_glow[..., :3] * ga
+    fg_arr = resolve_ss_overlay(fg_ov, ss, blur_px=0.45)
     fa = fg_arr[..., 3:4] / 255.0
     buf = buf * (1.0 - fa) + fg_arr[..., :3] * fa
 

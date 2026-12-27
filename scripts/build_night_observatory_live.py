@@ -30,7 +30,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from build_v2_scenes_live import make_geometric_half_eye, rot_disp  # noqa: E402
+from build_v2_scenes_live import make_geometric_half_eye, new_ss_overlay, resolve_ss_overlay, rot_disp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS_DIR = ROOT / "assets"
@@ -523,25 +523,24 @@ def render_frame(
     sx = np.clip(xx - dx, 0.0, W - 1.001)
     frame = cv2.remap(src, sx, sy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
 
-    # 3. Twinkling stars + 2 shooting stars strictly behind mullions, plant & girl
-    sky_ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    sd = ImageDraw.Draw(sky_ov)
+    # 3. Twinkling stars + 2 shooting stars strictly behind mullions, plant & girl (2x supersampled AA)
+    sky_ov, sd, ss = new_ss_overlay(2)
     for nx, ny, nr, nphase in star_nodes:
         tw = 0.5 + 0.5 * math.sin(omega * 2.0 + nphase)
         gr = nr * (0.85 + 0.55 * tw)
-        sd.ellipse([nx - gr, ny - gr, nx + gr, ny + gr], fill=(196, 224, 255, int(34 + 72 * tw)))
+        sd.ellipse([(nx - gr) * ss, (ny - gr) * ss, (nx + gr) * ss, (ny + gr) * ss], fill=(196, 224, 255, int(34 + 72 * tw)))
     for x, y, r, col, sp, freq in sparkles:
         tw = (0.5 + 0.5 * math.sin(omega * freq + sp)) ** 2.6
         if tw < 0.06:
             continue
-        draw_star4(sd, x, y, r * (0.45 + 0.72 * tw), (*col, int(235 * tw)))
+        draw_star4(sd, x * ss, y * ss, r * (0.45 + 0.72 * tw) * ss, (*col, int(235 * tw)))
 
     # Meteor #1 cyan (t=2.35..3.55s) while she gazes fondly at the stars
-    draw_shooting_star(sd, t, 2.35, 3.55, (920.0, 26.0), (495.0, 238.0), (145, 225, 255), length=160.0)
+    draw_shooting_star(sd, t, 2.35, 3.55, (920.0 * ss, 26.0 * ss), (495.0 * ss, 238.0 * ss), (145, 225, 255), length=160.0 * ss)
     # Meteor #2 warm gold (t=9.05..10.25s) during blissful ^_^ smile
-    draw_shooting_star(sd, t, 9.05, 10.25, (785.0, 20.0), (415.0, 188.0), (248, 208, 165), length=120.0)
+    draw_shooting_star(sd, t, 9.05, 10.25, (785.0 * ss, 20.0 * ss), (415.0 * ss, 188.0 * ss), (248, 208, 165), length=120.0 * ss)
 
-    sky_arr = np.array(sky_ov.filter(ImageFilter.GaussianBlur(radius=0.75)), dtype=np.float32)
+    sky_arr = resolve_ss_overlay(sky_ov, ss, blur_px=0.55)
     sa = (sky_arr[..., 3] / 255.0 * sky_mask)[..., None]
     frame = 255.0 - (255.0 - frame) * (255.0 - sky_arr[..., :3] * sa) / 255.0
 
@@ -551,15 +550,14 @@ def render_frame(
     sta = (steam_arr[..., 3] / 255.0)[..., None]
     frame = 255.0 - (255.0 - frame) * (255.0 - steam_arr[..., :3] * sta) / 255.0
 
-    # 5. Subtle drifting interior dust motes + gentle moonlight breath
-    mote_ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    md = ImageDraw.Draw(mote_ov)
+    # 5. Subtle drifting interior dust motes + gentle moonlight breath (2x supersampled AA)
+    mote_ov, md, ms = new_ss_overlay(2)
     for x0, y0, r, mp, amp, col in motes:
         mx = x0 + math.sin(omega + mp) * amp
         my = y0 + math.cos(omega + mp * 1.3) * (amp * 0.55)
         tw = 0.25 + 0.75 * (0.5 + 0.5 * math.sin(omega * 2.0 + mp))
-        md.ellipse([mx - r, my - r, mx + r, my + r], fill=(*col, int(105 * tw)))
-    m_arr = np.array(mote_ov.filter(ImageFilter.GaussianBlur(radius=0.8)), dtype=np.float32)
+        md.ellipse([(mx - r) * ms, (my - r) * ms, (mx + r) * ms, (my + r) * ms], fill=(*col, int(105 * tw)))
+    m_arr = resolve_ss_overlay(mote_ov, ms, blur_px=0.65)
     ma = (m_arr[..., 3] / 255.0)[..., None]
     frame = frame * (1.0 - ma) + m_arr[..., :3] * ma
     frame *= 1.0 + 0.020 * math.sin(omega)
