@@ -35,7 +35,7 @@ Use SVG when you need razor-sharp geometry, small file sizes (`2 KiB` to `180 Ki
 | Crisp 3D vector lines and rails | Native | Rasterized |
 | `prefers-reduced-motion` control | Native CSS media query | Not controlled by CSS inside WebP |
 
-This repository combines both formats. Presets `03a`, `03b`, and `05–16` (`05–08` breakthrough scenes, `09–12` Bedroom Series, and `13–16` Bathroom Series) all use full-bleed `1280×800` (16:10) Animated WebPs on `home` (`03b` and `05–16` run continuous bidirectional DIS optical-flow character + scene animations, reaching the **`32 / 32` per-plugin preset cap: `17` animated + `15` static**), preset `04` uses a `1280×720` cosmic-stage Animated WebP on `home`, and presets `01` and `02` use full-effect SVG on `home`. In Chat, dynamic `03a`/`03b`/`04`/`05–16` reuse those full-bleed WebPs at low opacity (`0.22–0.30`) while all 17 dynamic presets mount an 11-frame composer-top Q-chibi pet with seasonal snow/petals/bokeh/holo particles in `chatColumn` (`*-column-pet.svg`, no side rails). The 15 `-static` presets pair still WebPs with reduced-motion static/corner backgrounds and `*-column.svg` rails.
+This repository uses Animated WebPs across all 17 dynamic presets: `01` and `02` run `1280×800` `6.0s @ 30 fps` Kling 4.5 Preview + RIFE 4.6 loops on `home`; `03a`, `03b`, and `05–16` (`05–08` breakthrough scenes, `09–12` Bedroom Series, and `13–16` Bathroom Series) run `1280×800` loops on `home` (`03b` and `05–16` use continuous bidirectional DIS optical-flow character + scene animations, reaching the **`32 / 32` per-plugin preset cap: `17` animated + `15` static**); and `04` uses a `1280×720` cosmic-stage Animated WebP on `home`. In Chat, dynamic `03a`/`03b`/`04`/`05–16` reuse those full-bleed WebPs at low opacity (`0.22–0.30`) while all 17 dynamic presets mount a **150-frame `30 fps` transparent sitting typing pet** (`assets/chibi-frames/pet.webp` + `pet-still.webp` fallback under `prefers-reduced-motion`) with seasonal snow/petals/bokeh/holo particles in `chatColumn` (`*-column-pet.svg`, no side rails). The 15 `-static` presets pair still WebPs with reduced-motion static/corner backgrounds and `*-column.svg` rails.
 
 ## How to build pure SVG effects safely
 
@@ -85,7 +85,7 @@ Use a root `<svg>` with no `viewBox`, and place two narrow nested `<svg>` strips
 
 At `900x500` (wide), each rail scales to `24px` wide on the extreme outer edges. At `450x800` (narrow portrait), each rail scales to `38.4px` wide. Neither case touches the text inside the `48px` outer margin.
 
-All 17 dynamic presets additionally use the **composer-top 11-frame Q-chibi companion layout** (`scripts/build_column_pets.py`): a root `<svg>` with no `viewBox` wraps `<svg x="4%" y="0" width="92%" height="100%" viewBox="0 0 780 260" preserveAspectRatio="xMidYMax meet">` so the pet and ground sheen sit flush above the single-line composer top border, paired with an ambient snow/petal/bokeh layer governed by `prefers-reduced-motion`.
+All 17 dynamic presets additionally use the **composer-top 150-frame `30 fps` transparent sitting typing pet layout** (`scripts/build_column_pets.py`): a root `<svg>` with no `viewBox` wraps `<svg x="4%" y="0" width="92%" height="100%" viewBox="0 0 780 260" preserveAspectRatio="xMidYMax meet">` so the pet and ground sheen sit flush above the single-line composer top border, paired with an ambient snow/petal/bokeh layer (dimmed over the center code column) and `pet-still.webp` fallback governed by `prefers-reduced-motion`.
 
 ## How to convert a video clip into an Animated WebP wallpaper
 

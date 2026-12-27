@@ -44,7 +44,7 @@
   },
   "wallpapers": {
     "home": {
-      "src": "assets/01-hologram-home.svg",
+      "src": "assets/01-hologram-home.webp",
       "rendering": "auto",
       "opacity": 1
     },

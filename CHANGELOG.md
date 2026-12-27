@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.0] - 2026-12-27
+
+### Changed
+- **Three-Scene Kling 4.5 Preview + RIFE 4.6 Character Animation Upgrade (`01`, `02`, & all 17 composer pets)** — Merged the refined upstream three-scene patch onto `v0.7.5` while keeping all 30 existing `03a`/`03b`/`04`/`05`–`16` WebPs byte-identical:
+  - Replaced `01-hologram-home.svg` and `02-twin-theater-home.svg` with full-bleed `1280×800`, `6.0s @ 30 fps` (`180` frames, `Loop Count: 0`) Animated WebPs (`01`: `3.92 MiB`, `02`: `3.54 MiB`), built from locked Gemini-Chan character takes via Kling 4.5 Preview and RIFE 4.6 interpolation.
+  - Rebuilt all 17 `assets/*-column-pet.svg` composer companions (`476.3–476.8 KiB`, `<= 512 KiB`) from the new transparent `96×96`, `5.0s @ 30 fps` (`150` frames) sitting typing WebP (`assets/chibi-frames/pet.webp`) with matching `pet-still.webp` fallback for `@media (prefers-reduced-motion: reduce)`, lowered central code-column particle contrast (`0.42` opacity / `0.68×` scale), and responsive narrow-pane positioning (`<=420px` / `<=320px`).
+  - Note: `01`/`02` Home WebPs do not auto-freeze under CSS `prefers-reduced-motion` (15 paired `-static` presets remain available under the `32/32` theme cap); all 17 composer pets freeze cleanly to their static first frame.
+  - Synced `site/index.html` (`01`/`02` `kind: "webp"`), refreshed `docs/preview-webp-frames.png` (`17×4`, `1140×3043`), `docs/preview-home.png`, `docs/preview-chat.png`, `ASSETS-LICENSE.md`, `plugin.json`, `marketplace/marketplace.json`, `README.md`, `README.en.md`, `docs/GUIDE.md`, and `docs/GUIDE.zh-CN.md`.
+  - Credits: original art `Gemini-Chan Universe by thorzhu` (`CC BY-NC 4.0`); motion assistance via Kling 4.5 Preview & RIFE 4.6.
+
 ## [0.7.5] - 2026-12-27
 
 ### Fixed

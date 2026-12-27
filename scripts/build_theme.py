@@ -2683,6 +2683,11 @@ def main() -> None:
     CHIBI_FRAMES_DIR.mkdir(parents=True, exist_ok=True)
     THEMES_DIR.mkdir(parents=True, exist_ok=True)
 
+    # The two licensed character films are maintained as complete WebPs.
+    for film in ("01-hologram-home.webp", "02-twin-theater-home.webp"):
+        source = ASSETS_DIR / film
+        assert source.is_file() and 0 < source.stat().st_size <= 4 * 1024 * 1024, film
+
     for old_json in THEMES_DIR.glob("*.json"):
         old_json.unlink()
     for old_svg in ASSETS_DIR.glob("*.svg"):
@@ -2711,8 +2716,6 @@ def main() -> None:
     # Write logo + active SVG wallpapers (03a/03b/04 Home use Animated WebP assets built by build_video_wallpapers.py)
     svg_outputs = {
         "logo.svg": (make_logo_svg(), False),
-        "01-hologram-home.svg": (make_01_hologram_home(b64["night_home"]), True),
-        "02-twin-theater-home.svg": (make_02_twin_theater_home(b64["chibi_strip_4"]), True),
         "03a-day-terrace-chat.svg": (make_03a_day_terrace_chat(b64["day_chat"]), True),
         "03a-day-terrace-column.svg": (make_03a_day_terrace_column(), True),
         "03b-night-observatory-chat.svg": (make_03b_night_observatory_chat(b64["night_chat"]), True),
@@ -2747,7 +2750,7 @@ def main() -> None:
             "seeds": {**DARK_SEEDS_BASE, "homeGlow": "#5561E033"},
             "syntax": DARK_SYNTAX,
             "wallpapers": {
-                "home": {"src": "assets/01-hologram-home.svg", "rendering": "auto", "opacity": 1},
+                "home": {"src": "assets/01-hologram-home.webp", "rendering": "auto", "opacity": 1},
                 "chatColumn": {"src": "assets/01-hologram-column-pet.svg", "rendering": "auto", "opacity": 1},
             },
         },
@@ -2758,7 +2761,7 @@ def main() -> None:
             "seeds": {**DARK_SEEDS_BASE, "homeGlow": "#8294FF2E"},
             "syntax": DARK_SYNTAX,
             "wallpapers": {
-                "home": {"src": "assets/02-twin-theater-home.svg", "rendering": "auto", "opacity": 1},
+                "home": {"src": "assets/02-twin-theater-home.webp", "rendering": "auto", "opacity": 1},
                 "chatColumn": {"src": "assets/02-twin-theater-column-pet.svg", "rendering": "auto", "opacity": 1},
             },
         },

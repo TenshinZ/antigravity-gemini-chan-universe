@@ -580,7 +580,7 @@
               <div class="composer">
                 <div class="composer-placeholder" id="composer-ph">输入任务或粘贴代码，Gemini 娘随时待命…</div>
                 <div class="composer-footer">
-                  <span id="composer-meta">Antigravity · v0.7.5</span>
+                  <span id="composer-meta">Antigravity · v0.8.0</span>
                   <span class="send-pill" id="composer-send">发送</span>
                 </div>
               </div>
@@ -648,8 +648,8 @@
 
   <script>
     const PRESET_IDS = [
-      { id: "01-gemini-hologram-dark", kind: "svg" },
-      { id: "02-gemini-twin-theater-dark", kind: "svg" },
+      { id: "01-gemini-hologram-dark", kind: "webp" },
+      { id: "02-gemini-twin-theater-dark", kind: "webp" },
       { id: "03a-gemini-day-terrace-light", kind: "webp" },
       { id: "03a-gemini-day-terrace-light-static", kind: "static" },
       { id: "03b-gemini-night-observatory-dark", kind: "webp" },
@@ -706,7 +706,7 @@
         badgeText: "正文",
         badgeBtn: "按钮",
         badgeCmt: "注释",
-        kindLabel: { svg: "SVG 动态", webp: "WebP 动态", static: "静态省电" },
+        kindLabel: { webp: "WebP 动态", static: "静态省电" },
         modeLabel: { dark: "深色", light: "浅色" },
         aiPrompt: `请帮我安装 Antigravity 主题插件 ${REPO_URL} ：按仓库 README 的标准安装指令把插件装好（仅安装 plugin.json、themes/、assets/*.svg 与 *.webp、README.md、LICENSE、ASSETS-LICENSE.md），安装完成后检查文件完整，并告诉我怎么在插件页面点「应用」。`
       },
@@ -730,7 +730,7 @@
         badgeText: "Text",
         badgeBtn: "Button",
         badgeCmt: "Comment",
-        kindLabel: { svg: "SVG Anim", webp: "WebP Anim", static: "Static" },
+        kindLabel: { webp: "WebP Anim", static: "Static" },
         modeLabel: { dark: "Dark", light: "Light" },
         aiPrompt: `Please install the Antigravity theme plugin from ${REPO_URL} : follow the repository README's standard install instructions (install only plugin.json, themes/, assets/*.svg and *.webp, README.md, LICENSE, and ASSETS-LICENSE.md), verify the installed files, and tell me how to apply a preset on the plugin page.`
       }

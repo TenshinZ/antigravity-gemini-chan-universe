@@ -5,7 +5,7 @@
 - **代码、脚本、主题 JSON 配置与 SVG 结构代码**（含 `scripts/`、`themes/`、`install.sh`、`install.ps1` 及 SVG 的布局与 CSS/SMIL 动画代码）使用根目录 [LICENSE](LICENSE) 中的 **MIT License**。
 - **以下视觉与角色素材**使用 **Creative Commons Attribution-NonCommercial 4.0 International（CC BY-NC 4.0）**：
   - `assets/*.png`
-  - `assets/chibi-frames/*.png`
+  - `assets/chibi-frames/*.png`, `assets/chibi-frames/*.webp`
   - `assets/*.webp`（含动态与静态省电版）
   - 内嵌于 `assets/*.svg` 中的角色位图画面
   - `docs/preview-*.png`、`docs/social-preview.png`
@@ -29,7 +29,7 @@
 ## English summary
 
 - **Code, scripts, theme JSONs, and SVG structure/animation code** are licensed under the **MIT License** (see [LICENSE](LICENSE)).
-- **Character artwork and video-derived visual assets** (`assets/*.png`, `assets/chibi-frames/*.png`, `assets/*.webp`, raster art embedded inside `assets/*.svg`, `docs/preview-*.png`, and `docs/social-preview.png`) are licensed under **CC BY-NC 4.0** (<https://creativecommons.org/licenses/by-nc/4.0/>).
+- **Character artwork and video-derived visual assets** (`assets/*.png`, `assets/chibi-frames/*.png`, `assets/chibi-frames/*.webp`, `assets/*.webp`, raster art embedded inside `assets/*.svg`, `docs/preview-*.png`, and `docs/social-preview.png`) are licensed under **CC BY-NC 4.0** (<https://creativecommons.org/licenses/by-nc/4.0/>).
   - Attribution: `Gemini-Chan Universe by thorzhu` with a link to `https://github.com/thorzhu/antigravity-gemini-chan-universe`.
   - Non-commercial use only unless otherwise permitted by the author.
 - **Origin:** Character illustrations and animated video assets were created by the project author or generated with AI tools.

@@ -35,7 +35,7 @@ Antigravity 将壁纸渲染在被动的 `<img>` 元素中，设计效果前请�
 | 锐利 3D 矢量线与边轨 | 原生矢量 | 光栅化 |
 | `prefers-reduced-motion` 控制 | 原生 CSS 媒体查询 | 不受 WebP 内 CSS 控制 |
 
-本仓库混合使用两种格式：`03a`、`03b` 与 `05–16`（`05–08` 突破构图、`09–12` 卧室特辑与 `13–16` 浴室特辑）首页均使用 `1280×800`（16:10）满屏 Animated WebP（其中 `03b`/`05–16` 均为双向 DIS 光流多姿态人物+场景连续动画，达单插件上限 **`32 / 32` 预设 = `17` 动态 + `15` 静态**），`04` 首页使用 `1280×720` 全幅宇宙舞台 Animated WebP，同时各配了单帧 `-static` 静态省电预设；`01`、`02` 首页用纯 SVG 动画；动态预设的 `chat` 在 `03a`/`03b`/`04`/`05–16` 复用满屏低透明度 WebP（`0.22–0.30`），`chatColumn` 挂载 11 帧输入框上方 Q 版桌宠与飘雪/樱花/咖啡馆/全息微粒 SVG（`*-column-pet.svg`），`-static` 预设使用轻量角落/低透明度静态背景与不变形双轨边轨（`*-column.svg`）。
+本仓库全部 17 套动态预设首页均已采用 Animated WebP：`01`/`02` 为 `1280×800` `6.0s @ 30 fps` 可灵 4.5 Preview + RIFE 4.6 精修动态镜头；`03a`、`03b` 与 `05–16`（`05–08` 突破构图、`09–12` 卧室特辑与 `13–16` 浴室特辑）使用 `1280×800`（16:10）满屏 Animated WebP（其中 `03b`/`05–16` 均为双向 DIS 光流多姿态人物+场景连续动画，达单插件上限 **`32 / 32` 预设 = `17` 动态 + `15` 静态**）；`04` 使用 `1280×720` 全幅宇宙舞台 Animated WebP，`03a`–`16` 各配了单帧 `-static` 静态省电预设。动态预设的 `chat` 在 `03a`/`03b`/`04`/`05–16` 复用满屏低透明度 WebP（`0.22–0.30`），`chatColumn` 挂载 **150 帧 `30 fps` 透明坐姿打字桌宠**（`assets/chibi-frames/pet.webp` + `pet-still.webp` 静态降级）与飘雪/樱花/咖啡馆/全息微粒 SVG（`*-column-pet.svg`），`-static` 预设使用轻量角落/低透明度静态背景与不变形双轨边轨（`*-column.svg`）。
 
 ## 纯 SVG 特效的安全写法
 
@@ -85,7 +85,7 @@ Antigravity 将 `wallpapers.chatColumn` 贴合阅读列两侧（比正文左右�
 
 在 `900×500` 宽窗口下每侧轨道缩至约 `24px`，在 `450×800` 窄窗口下约为 `38.4px`，均停留在最外侧边距内不干扰正文。
 
-此外，17 套动态预设的 `chatColumn` 均使用**输入框上方 11 帧 Q 版桌宠伴侣模式**（见 `scripts/build_column_pets.py`）：根节点同样不写 `viewBox`，通过嵌套 `<svg x="4%" y="0" width="92%" height="100%" viewBox="0 0 780 260" preserveAspectRatio="xMidYMax meet">` 将桌宠与地面微光精确贴合在默认单行输入框上沿，同时在外侧叠加遵循 `prefers-reduced-motion` 的飘雪、樱花或散景微粒层。
+此外，17 套动态预设的 `chatColumn` 均使用**输入框上方 150 帧 `30 fps` 透明坐姿打字桌宠伴侣模式**（见 `scripts/build_column_pets.py`）：根节点同样不写 `viewBox`，通过嵌套 `<svg x="4%" y="0" width="92%" height="100%" viewBox="0 0 780 260" preserveAspectRatio="xMidYMax meet">` 将桌宠与地面微光精确贴合在默认单行输入框上沿，同时在外侧叠加中央低对比度、遵循 `prefers-reduced-motion`（自动切回 `pet-still.webp`）的飘雪、樱花或散景微粒层。
 
 ## 将视频转为 `<= 4 MiB` Animated WebP
 

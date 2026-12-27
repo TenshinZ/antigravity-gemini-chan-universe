@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build 11-frame fluid composer-top Q-chibi + ambient particle chatColumn SVGs for dynamic themes."""
+"""Build theme-coloured composer companions from the complete 5-second typing take."""
 
 import base64
 import re
@@ -648,6 +648,9 @@ def render_particles(cfg: dict) -> str:
     colors = cfg["particle_colors"]
     elems = []
     for idx, (x, sy, dur, delay, sc, var) in enumerate(PARTICLE_SPECS):
+        if 225 < x < 675:
+            # Lower contrast over the center of the code column.
+            sc *= .68
         col = colors[idx % len(colors)]
         style = f"animation-duration:{dur}s;animation-delay:{delay}s;"
         if kind == "sakura":
@@ -707,7 +710,7 @@ def render_particles(cfg: dict) -> str:
                 shape = f'<circle cx="0" cy="0" r="{r}" fill="{col}"/>'
         elems.append(
             f'    <g transform="translate({x} {sy - 260})">'
-            f'<g class="amb-p amb-{var}" style="{style}">{shape}</g></g>'
+            f'<g opacity="{0.42 if 225 < x < 675 else 1}"><g class="amb-p amb-{var}" style="{style}">{shape}</g></g></g>'
         )
     return (
         f'  <svg class="amb-layer" x="0" y="0" width="100%" height="100%" '
@@ -895,10 +898,87 @@ def build_one_svg(cfg: dict, strip_b64: str) -> Path:
     return out_path
 
 
+AMBIENT = """
+    @keyframes pet-drift {
+      0% { transform: translate(0,-60px); opacity: 0; }
+      16% { opacity: .72; }
+      47% { transform: translate(14px,527px); opacity: .88; }
+      76% { transform: translate(-12px,933px); opacity: .68; }
+      100% { transform: translate(8px,1320px); opacity: 0; }
+    }
+    .amb-p { animation: pet-drift 12s linear infinite; }
+    .pin-a { animation: pet-glint 4.8s ease-in-out infinite; }
+    .pin-b { animation: pet-glint 6.4s ease-in-out -2.1s infinite; }
+    .pet-still { display: none; }"""
+
+
+def _film_seat(cfg: dict, media: dict[str, bytes], still: bool = False) -> bytes:
+    """Bottom-registered 96-unit cell. The art's 96% line lands at y=163."""
+    def image(key, name):
+        encoded = base64.b64encode(media[key]).decode("ascii")
+        return (f'<image class="{name}" x="-48" y="-92.16" width="96" height="96" '
+                f'preserveAspectRatio="xMidYMid meet" href="data:image/webp;base64,{encoded}"/>')
+
+    a, b, c = cfg["rim_colors"]
+    live = "" if still else image("pet", "pet-live")
+    particles = "" if still else render_particles(cfg)
+    r = cfg["rim_opacity"]
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <style>
+    @keyframes pet-glint {{
+      0%,100% {{ opacity: .17; transform: scale(.72); }}
+      45% {{ opacity: .87; transform: scale(1.08); }}
+    }}
+{'' if still else AMBIENT}
+    @media (max-width:420px) {{
+      .pet-track {{ transform: translate(390px,152px); }}
+    }}
+    @media (max-width:320px) {{
+      .pet-track {{ transform: translate(390px,144px); }}
+    }}
+    @media (prefers-reduced-motion: reduce) {{
+      * {{ animation: none !important; }}
+      .pet-live, .amb-layer {{ display: none; }}
+      .pet-still {{ display: inline; }}
+    }}
+    </style>
+    <radialGradient id="seat-shade">
+      <stop stop-color="{cfg['shadow_color']}" stop-opacity="{cfg['shadow_opacity']}"/>
+      <stop offset="1" stop-color="{cfg['shadow_color']}" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="seat-light">
+      <stop stop-color="{b}" stop-opacity="{r}"/>
+      <stop offset="1" stop-color="{a}" stop-opacity="0"/>
+    </radialGradient>
+    <path id="glint" d="M0-4 Q.6-.5 3.6 0 Q.6.5 0 4 Q-.6.5 -3.6 0 Q-.6-.5 0-4Z"/>
+  </defs>
+  {particles}
+  <svg x="4%" y="0" width="92%" height="100%" viewBox="0 0 780 260" preserveAspectRatio="xMidYMax meet">
+    <g class="pet-track" transform="translate(390 163)">
+      <ellipse rx="38" ry="3.2" cy="-2" fill="url(#seat-light)"/>
+      <ellipse rx="29" ry="1.6" cy="0" fill="url(#seat-shade)"/>
+      <g transform="translate(-52 -42)"><use class="pin-a" href="#glint" fill="{a}" opacity=".58"/></g>
+      <g transform="translate(51 -31) scale(.76)"><use class="pin-b" href="#glint" fill="{c}" opacity=".53"/></g>
+      {live}
+      {image("pet-still", "pet-still")}
+    </g>
+  </svg>
+</svg>
+""".encode("utf8")
+
+
 def main() -> int:
-    strip_b64 = build_chibi_strip_b64()
-    for cfg in THEME_CONFIGS:
-        p = build_one_svg(cfg, strip_b64)
+    media = {name: (CHIBI_DIR / f"{name}.webp").read_bytes() for name in ("pet", "pet-still")}
+    outputs = {cfg["out_svg"]: _film_seat(cfg, media) for cfg in THEME_CONFIGS}
+    for name, svg in outputs.items():
+        if len(svg) > MAX_SVG_BYTES:
+            raise ValueError(f"{name} exceeds the 512 KiB limit")
+        ET.fromstring(svg)
+    for name, svg in outputs.items():
+        p = ASSETS_DIR / name
+        p.write_bytes(svg)
+        verify_svg_rules(p)
         print(f"Wrote {p.name}: {p.stat().st_size / 1024:.1f} KiB")
     return 0
 
