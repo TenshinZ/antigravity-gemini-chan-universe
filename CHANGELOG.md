@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-27
+
+### Added
+- **Bedroom Series (`09`–`12`, 8 new presets: `16 → 24/32`)** — 4 distinct camera angles & outfits (1 Warm Light + 3 Dark), all rendered as `1280×800`, `128f @ 16 fps` (`q=76`), `8.0s` KyoAni 3-act 2.5D Live2D + independent rigid child-limb + root-pivoted kemonomimi + `FACE_RIGS` micro-acting WebPs (`Loop Count: 0`, all `< 3.5 MiB`) plus `-static` power-saving variants, `*-column.svg` rails, and 11-frame Q-chibi `*-column-pet.svg` composer pets:
+  - `assets/09-morning-bed-home.webp` (`3.16 MiB`, `1280×800 @ 16 fps`, `q=76`, `seam=0.64`, `med=0.50 / max=1.88`, static `71.5 KiB`, `flow p95=16.0 / max=36.0 px`): 35° overhead peach-cream bed with raised white-stockinged calves kicking playfully (cast duvet shadows), winking `kf1`, `^_^` rosy cheek-nuzzle `kf2`, `petan` ears, teacup steam & floating rose heart `♡`.
+  - `assets/10-velvet-boudoir-home.webp` (`2.94 MiB`, `1280×800 @ 16 fps`, `q=76`, `seam=0.44`, `med=0.40 / max=1.56`, static `61.4 KiB`, `flow p95=24.6 / max=28.0 px`): moonlit plum-rose boudoir with lace-ribbon fidget forearm, cat-plushie cuddle squeeze, teasing cat-smile `kf1`, `^_^` blush `kashige` `kf2`, auto-detected amber fairy-light breathing & crescent moon glow.
+  - `assets/11-vanity-mirror-home.webp` (`3.38 MiB`, `1280×800 @ 16 fps`, `q=76`, `seam=0.54`, `med=0.45 / max=1.95`, static `78.9 KiB`, `flow p95=26.4 / max=33.1 px`): champagne-dusk vanity table (face-free mirror) with raised hair-tuck forearm synced to silky hair/chiffon robe wave, shy sidelong glance `kf1`, `^_^` blush `kf2`, chasing brass vanity bulb shimmer & perfume glints.
+  - `assets/12-gamer-canopy-home.webp` (`3.49 MiB`, `1280×800 @ 16 fps`, `q=76`, `seam=0.47`, `med=0.42 / max=1.41`, static `65.8 KiB`, `flow p95=22.9 / max=27.5 px`): wide-angle starry canopy bay-window alcove with handheld console glow bounce, rising pixel-stars & hearts `♡`, cheeky wink `kf1`, `^_^` triumphant smile `kf2`, canopy fairy-light shimmer & shooting star.
+- Added `assets/09..12-*-base.jpg`, `assets/v3-keyframes/*.webp` (8 ECC affine-aligned ROI pose WebPs, `cc = 0.99297–0.99884`), and reproducible generator `scripts/build_bedroom_scenes_live.py` reusing shared helpers from `scripts/build_v2_scenes_live.py`.
+
+### Changed
+- Updated `scripts/build_theme.py` (24 presets, 4 new WCAG AA palettes, 4 new column rails, 4 new static WebP pairs), `scripts/build_column_pets.py` (13 composer-top pet SVGs), `.github/workflows/ci.yml` (`theme_count == 24`), `site/index.html` (24 presets), `docs/preview-home.png`, `docs/preview-chat.png`, `docs/preview-webp-frames.png`, `plugin.json` (`0.4.0`), `marketplace/marketplace.json` (`0.4.0`), `README.md`, `README.en.md`, `docs/GUIDE.zh-CN.md`, and `docs/GUIDE.md`.
+
 ## [0.3.3] - 2026-12-26
 
 ### Changed

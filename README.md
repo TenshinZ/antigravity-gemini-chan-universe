@@ -7,13 +7,13 @@
 [![Code License: MIT](https://img.shields.io/badge/code-MIT-5561E0.svg)](LICENSE)
 [![Assets License: CC BY-NC 4.0](https://img.shields.io/badge/assets-CC%20BY--NC%204.0-FF66A8.svg)](ASSETS-LICENSE.md)
 
-Google Antigravity 的开源自定义动态主题插件：内置 **9 套动态预设 + 7 套静态省电预设（共 16 套）**——含 7 套满屏无重影闭环动态壁纸（其中 **`05` / `06` / `07` / `08` 升级为 `8.0s` 三幕剧 KyoAni 弹性缓动 2.5D Live2D + 独立刚体子肢体 + 颅骨根部旋转猫耳/呆毛 + 眼眸微动/腮红 + 交互道具/视差动画**，`03b` 为 `11.0s` 连续光流动画，涵盖 30° 俯视咖啡馆、一点透视海滨电车、居中圆形丸窓樱花、20° 低角仰拍赛博霓虹雨夜天台与星穹观测站）与 2 套纯 SVG 星轨/剧场动画首页，动态预设聊天区均搭载 **11 帧输入框上方 Q 版桌宠伴侣**，护眼高对比度、不挡代码。
+Google Antigravity 的开源自定义动态主题插件：内置 **13 套动态预设 + 11 套静态省电预设（共 24 套 / 上限 32）**——含 11 套满屏无重影闭环动态壁纸（其中 **`05–08` 突破构图与 `09–12` 卧室特辑均为 `8.0s` 三幕剧 KyoAni 弹性缓动 2.5D Live2D + 独立刚体子肢体 + 颅骨根部旋转猫耳/呆毛 + 眼眸微动/腮红 + 交互道具/视差动画**，`03b` 为 `11.0s` 连续光流动画）与 2 套纯 SVG 星轨/剧场动画首页，动态预设聊天区均搭载 **11 帧输入框上方 Q 版桌宠伴侣**，护眼高对比度、不挡代码。
 
-> 已测试版本：Antigravity 桌面端 `2.42.0` / `agy` CLI `1.5.30` · 🌐 [在线试穿全部 16 套主题](https://thorzhu.github.io/antigravity-gemini-chan-universe/) · 📖 [中文制作指南](docs/GUIDE.zh-CN.md)
+> 已测试版本：Antigravity 桌面端 `2.42.0` / `agy` CLI `1.5.30` · 🌐 [在线试穿全部 24 套主题](https://thorzhu.github.io/antigravity-gemini-chan-universe/) · 📖 [中文制作指南](docs/GUIDE.zh-CN.md)
 
 ## 效果预览
 
-以下 7 张无重影闭环动态壁纸可在 GitHub 页面直接播放：
+以下 11 张无重影闭环动态壁纸可在 GitHub 页面直接播放：
 
 | 超频律动舱（深色） | 彩虹晴空露台（浅色） | 星穹观测站（深色） |
 | --- | --- | --- |
@@ -23,9 +23,13 @@ Google Antigravity 的开源自定义动态主题插件：内置 **9 套动态�
 | --- | --- | --- |
 | ![暮色雨窗咖啡馆动态壁纸](assets/05-rainy-cafe-home.webp) | ![落日海滨电车动态壁纸](assets/06-sunset-train-home.webp) | ![樱吹雪和风书斋动态壁纸](assets/07-sakura-study-home.webp) |
 
-| 赛博霓虹雨夜天台（赛博深色） |
-| --- |
-| ![赛博霓虹雨夜天台动态壁纸](assets/08-cyber-rain-home.webp) |
+| 赛博霓虹雨夜天台（赛博深色） | 蜜桃晨光赖床（暖浅色） | 微醺丝绒床畔（暗紫深色） |
+| --- | --- | --- |
+| ![赛博霓虹雨夜天台动态壁纸](assets/08-cyber-rain-home.webp) | ![蜜桃晨光赖床动态壁纸](assets/09-morning-bed-home.webp) | ![微醺丝绒床畔动态壁纸](assets/10-velvet-boudoir-home.webp) |
+
+| 香槟暮夜梳妆镜（琥珀深色） | 霓虹纱帐夜猫窝（星纱深色） |
+| --- | --- |
+| ![香槟暮夜梳妆镜动态壁纸](assets/11-vanity-mirror-home.webp) | ![霓虹纱帐夜猫窝动态壁纸](assets/12-gamer-canopy-home.webp) |
 
 ## 安装（小白直接看这里）
 
@@ -56,7 +60,7 @@ When installing `https://github.com/thorzhu/antigravity-gemini-chan-universe` fo
      irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.ps1 | iex
      ```
 2. If copying files manually instead of running the script, copy **only** `plugin.json`, `themes/`, `assets/`, `README.md`, `LICENSE`, and `ASSETS-LICENSE.md` into `~/.gemini/config/plugins/antigravity-gemini-chan-universe` (Windows: `%USERPROFILE%\.gemini\config\plugins\antigravity-gemini-chan-universe`). Do **not** copy `docs/`, `scripts/`, `marketplace/`, or `.git/` into the plugin directory.
-3. Verify `plugin.json`, `themes/` (16 `.json` files), and `assets/` exist in the target directory. If `agy` is available, `agy plugin list` should show `antigravity-gemini-chan-universe`.
+3. Verify `plugin.json`, `themes/` (24 `.json` files), and `assets/` exist in the target directory. If `agy` is available, `agy plugin list` should show `antigravity-gemini-chan-universe`.
 4. Reply with the clickable plugin link `[Gemini娘 · 全套星穹宇宙 (Gemini-Chan Universe)](customization://antigravity-gemini-chan-universe)` and tell the user to open **Themes**, click **Apply** on any preset, and refresh or restart Antigravity if the plugin does not appear immediately.
 
 </details>
@@ -79,7 +83,7 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 > - macOS / Linux：`curl -fsSL https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.sh | bash -s -- --uninstall`
 > - Windows PowerShell：`& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.ps1'))) -Uninstall`
 
-> 如需锁定某个发布版本（如 `v0.3.3`），可加 `--ref v0.3.3` 或直接到 [Releases 页面](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest)下载纯净运行时 ZIP。
+> 如需锁定某个发布版本（如 `v0.4.0`），可加 `--ref v0.4.0` 或直接到 [Releases 页面](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest)下载纯净运行时 ZIP。
 
 ## 装完怎么切换主题（3 步）
 
@@ -89,7 +93,7 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 
 > 如果刚装完插件列表里还没看到，刷新或重启一次 Antigravity 即可。
 
-## 16 套主题一览（9 动态 + 7 静态省电）
+## 24 套主题一览（13 动态 + 11 静态省电）
 
 | 主题名称 | 深/浅色 | 首页效果 | 聊天区效果 |
 | --- | --- | --- | --- |
@@ -109,12 +113,20 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 | **樱吹雪和风书斋 · 静态省电** | 暖浅色 | 和风书斋静态帧（`54.9 KiB`，省电/防晕动） | 低透明度静态背景（`0.16`）+ 障子樱瓣细轨（SVG 跟随减少动画设置） |
 | **赛博霓虹雨夜天台** | 赛博深色 | **20° 低角仰拍左侧全息透明伞 · `8.0s` 柔顺风暴 + 划星轨**（`1024×640`，112f @ 14 fps，`3.10 MiB`）：**顺滑袖口独立右臂指尖绘出青粉双子座星轨与旋转星盘 HUD** + 仰望闪烁瞳光 + 柔顺发丝风衣波纹 + **`^_^` 腮红歪头微笑**（等效 `p95=33.4 px`） | 全屏低透明度青黑动态背景（`0.26`）+ 输入框上方 **11 帧 Q 版桌宠与全息微粒**（无侧边轨） |
 | **赛博霓虹雨夜天台 · 静态省电** | 赛博深色 | 赛博雨夜天台静态帧（`77.6 KiB`，省电/防晕动） | 低透明度静态背景（`0.16`）+ 青粉霓虹细轨（SVG 跟随减少动画设置） |
+| **蜜桃晨光赖床** | 暖浅色 | **35° 斜俯拍云朵床 · `8.0s` 俏皮眨眼 + 翘白丝踢腿 + 蒸汽爱心**（`1280×800`，128f @ 16 fps，`3.16 MiB`，`seam=0.64, max=36.0 px`） | 全屏低透明度暖浅动态背景（`0.24`）+ 输入框上方 **11 帧 Q 版桌宠与樱花暖尘** |
+| **蜜桃晨光赖床 · 静态省电** | 暖浅色 | 蜜桃晨光静态帧（`71.5 KiB`，省电/防晕动） | 低透明度静态背景（`0.16`）+ 桃粉晨光细轨（SVG 跟随减少动画设置） |
+| **微醺丝绒床畔** | 暗紫深色 | **微仰仙女灯床沿景深 · `8.0s` 抱猫提袜边 + 弯月暖灯呼吸**（`1280×800`，128f @ 16 fps，`2.94 MiB`，`seam=0.44, max=28.0 px`） | 全屏低透明度暗紫动态背景（`0.26`）+ 输入框上方 **11 帧 Q 版桌宠与星光微粒** |
+| **微醺丝绒床畔 · 静态省电** | 暗紫深色 | 微醺丝绒静态帧（`61.4 KiB`，省电/防晕动） | 低透明度静态背景（`0.16`）+ 粉紫仙女灯细轨（SVG 跟随减少动画设置） |
+| **香槟暮夜梳妆镜** | 琥珀深色 | **暖灯圆镜双焦构图 · `8.0s` 抬手轻抚发丝 + 追逐镜灯流光**（`1280×800`，128f @ 16 fps，`3.38 MiB`，`seam=0.54, max=33.1 px`） | 全屏低透明度暖棕动态背景（`0.25`）+ 输入框上方 **11 帧 Q 版桌宠与暖金散景** |
+| **香槟暮夜梳妆镜 · 静态省电** | 琥珀深色 | 香槟梳妆静态帧（`78.9 KiB`，省电/防晕动） | 低透明度静态背景（`0.16`）+ 琥珀流光细轨（SVG 跟随减少动画设置） |
+| **霓虹纱帐夜猫窝** | 星纱深色 | **广角星纱飘窗窝 · `8.0s` 掌机微光/飘星爱心 + 流星划过夜空**（`1280×800`，128f @ 16 fps，`3.49 MiB`，`seam=0.47, max=27.5 px`） | 全屏低透明度深靛动态背景（`0.27`）+ 输入框上方 **11 帧 Q 版桌宠与全息微粒** |
+| **霓虹纱帐夜猫窝 · 静态省电** | 星纱深色 | 夜猫窝静态帧（`65.8 KiB`，省电/防晕动） | 低透明度静态背景（`0.16`）+ 星蓝莓粉细轨（SVG 跟随减少动画设置） |
 
-9 套动态主视觉首页与聊天区总览：
+13 套动态主视觉首页与聊天区总览：
 
-![9 套动态首页总览](docs/preview-home.png)
+![13 套动态首页总览](docs/preview-home.png)
 
-![9 套动态聊天区总览](docs/preview-chat.png)
+![13 套动态聊天区总览](docs/preview-chat.png)
 
 ## 常见问题
 
@@ -123,7 +135,7 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 - **我开启了系统「减少动画」或用笔记本电池模式怎么办？** `01`、`02` 和所有聊天区 SVG 都原生遵循 `prefers-reduced-motion: reduce`；三套动态 WebP 首页不受 CSS 媒体查询控制，因此单独提供了 **「静态省电」** 预设，在 **Themes** 里一键切换即可。
 - **怎么更新到最新版本？** 再执行一遍安装命令（会提示「已从 v旧版本 更新到 v新版本」），或再发一次方式一的提示词给 AI。
 - **怎么彻底卸载？** 执行上面的卸载命令（或手动删除插件目录），再在 **Settings → Appearance → Preset** 切回 `Default`。
-- **网络下载慢或打不开 `raw.githubusercontent.com` 怎么办？** 打开 [Releases 页面](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest)下载**纯净运行时 ZIP**（当前打包约 `23.80 MiB` / 56 个文件，不含源图与文档），解压到 `~/.gemini/config/plugins/antigravity-gemini-chan-universe`（Windows 为 `%USERPROFILE%\.gemini\config\plugins\antigravity-gemini-chan-universe`），然后重启 Antigravity。
+- **网络下载慢或打不开 `raw.githubusercontent.com` 怎么办？** 打开 [Releases 页面](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest)下载**纯净运行时 ZIP**（当前打包约 `37.58 MiB` / 80 个文件，不含源图与文档），解压到 `~/.gemini/config/plugins/antigravity-gemini-chan-universe`（Windows 为 `%USERPROFILE%\.gemini\config\plugins\antigravity-gemini-chan-universe`），然后重启 Antigravity。
 
 ## 版权与免责声明
 
@@ -197,6 +209,14 @@ uv run --with pillow --with numpy --with scipy --with opencv-python-headless \
 | `07-gemini-sakura-study-light-static` | Warm Light | `assets/07-sakura-study-home-static.webp` (54.9 KiB, static) | `07-sakura-study-home-static.webp` (`opacity: 0.16`) | Shoji sakura petal rail (`07-sakura-study-column.svg`, 2.2 KiB) |
 | `08-gemini-cyber-rain-dark` | Cyber Dark | `assets/08-cyber-rain-home.webp` (3.10 MiB, 112f @ 14 fps, 1024x640) | Full-bleed `08-cyber-rain-home.webp` (`opacity: 0.26`) | Holo cyan/pink particles + 11-frame Q-chibi runner (`08-cyber-rain-column-pet.svg`, 131.3 KiB) |
 | `08-gemini-cyber-rain-dark-static` | Cyber Dark | `assets/08-cyber-rain-home-static.webp` (77.6 KiB, static) | `08-cyber-rain-home-static.webp` (`opacity: 0.16`) | Cyan/magenta neon rain rail (`08-cyber-rain-column.svg`, 2.3 KiB) |
+| `09-gemini-morning-bed-light` | Warm Light | `assets/09-morning-bed-home.webp` (3.16 MiB, 128f @ 16 fps, 1280x800) | Full-bleed `09-morning-bed-home.webp` (`opacity: 0.24`) | Sakura petals + 11-frame Q-chibi runner (`09-morning-bed-column-pet.svg`, 131.7 KiB) |
+| `09-gemini-morning-bed-light-static` | Warm Light | `assets/09-morning-bed-home-static.webp` (71.5 KiB, static) | `09-morning-bed-home-static.webp` (`opacity: 0.16`) | Peach-rose morning rail (`09-morning-bed-column.svg`) |
+| `10-gemini-velvet-boudoir-dark` | Rose-Plum Dark | `assets/10-velvet-boudoir-home.webp` (2.94 MiB, 128f @ 16 fps, 1280x800) | Full-bleed `10-velvet-boudoir-home.webp` (`opacity: 0.26`) | Starlight sparkles + 11-frame Q-chibi runner (`10-velvet-boudoir-column-pet.svg`, 131.3 KiB) |
+| `10-gemini-velvet-boudoir-dark-static` | Rose-Plum Dark | `assets/10-velvet-boudoir-home-static.webp` (61.4 KiB, static) | `10-velvet-boudoir-home-static.webp` (`opacity: 0.16`) | Rose-amber bulb rail (`10-velvet-boudoir-column.svg`) |
+| `11-gemini-vanity-mirror-dark` | Amber Dark | `assets/11-vanity-mirror-home.webp` (3.38 MiB, 128f @ 16 fps, 1280x800) | Full-bleed `11-vanity-mirror-home.webp` (`opacity: 0.25`) | Warm bokeh + 11-frame Q-chibi runner (`11-vanity-mirror-column-pet.svg`, 131.5 KiB) |
+| `11-gemini-vanity-mirror-dark-static` | Amber Dark | `assets/11-vanity-mirror-home-static.webp` (78.9 KiB, static) | `11-vanity-mirror-home-static.webp` (`opacity: 0.16`) | Champagne bulb chase rail (`11-vanity-mirror-column.svg`) |
+| `12-gemini-gamer-canopy-dark` | Canopy Dark | `assets/12-gamer-canopy-home.webp` (3.49 MiB, 128f @ 16 fps, 1280x800) | Full-bleed `12-gamer-canopy-home.webp` (`opacity: 0.27`) | Holo particles + 11-frame Q-chibi runner (`12-gamer-canopy-column-pet.svg`, 131.3 KiB) |
+| `12-gemini-gamer-canopy-dark-static` | Canopy Dark | `assets/12-gamer-canopy-home-static.webp` (65.8 KiB, static) | `12-gamer-canopy-home-static.webp` (`opacity: 0.16`) | Canopy cyan/pink rail (`12-gamer-canopy-column.svg`) |
 
 Home Animated WebPs (`03a` `1280×800` @ `16 fps`, 108f ping-pong; `03b` `1280×800` @ `16 fps`, 176f q=`78` 5-pose continuous bidirectional DIS optical flow with `max MAE=1.04`; `04` `1280×720` @ `16 fps`, 105f q=`82` cosmic stage with ECC+DIS loop bridge) all run with `Loop Count: 0` and zero double-head/double-mug ghosting. Presets `03a`, `03b`, and `04` reuse those same full-bleed WebPs in `wallpapers.chat` with tuned low opacity (`0.3` / `0.3` / `0.22`) so the entire seated scene appears edge-to-edge without the Home fade mask while keeping code readable (`01`/`02` keep clean corners). Dynamic `chatColumn` pet SVGs (`*-column-pet.svg`) embed an 11-frame Q-chibi sprite strip (4-frame alternating run stride, blink idle, crouch anticipation, cheer jump, 2-frame typing, star toss) + pure-CSS falling snow/petals anchored above the default single-line composer border with no side rails; `-static` themes remain on minimal `*-column.svg` rails with subtle static corner SVGs. All wallpaper SVGs include `@media (prefers-reduced-motion: reduce)` fallbacks and keep the central Chat code reading area unobstructed.
 
@@ -230,8 +250,8 @@ All listed ratios are computed against `seeds.background` unless noted.
 
 ```text
 antigravity-gemini-chan-universe/
-  plugin.json                 # Antigravity plugin manifest (v0.3.3)
-  themes/                     # 16 theme preset JSON files (9 animated + 7 static)
+  plugin.json                 # Antigravity plugin manifest (v0.4.0)
+  themes/                     # 24 theme preset JSON files (13 animated + 11 static)
   assets/
     logo.svg                  # Plugin icon
     *.svg                     # 17 animated Home, Chat, and chatColumn SVGs (incl. 5 composer-top pet SVGs)
@@ -244,9 +264,10 @@ antigravity-gemini-chan-universe/
     night-keyframes/          # 5 ultra-tight aligned 540x536 Night Observatory pose WebPs (<=17.3 px flow)
     v2-keyframes/             # 8 ECC affine-aligned ROI pose WebPs for 05-08 (<=14.6 px flow)
   scripts/
-    build_theme.py            # Reproducible SVG, static WebP, and 16-theme generator
-    build_column_pets.py      # 9 composer-top 11-frame Q-chibi + ambient particle chatColumn SVGs
+    build_theme.py            # Reproducible SVG, static WebP, and 24-theme generator
+    build_column_pets.py      # 13 composer-top 11-frame Q-chibi + ambient particle chatColumn SVGs
     build_v2_scenes_live.py   # 8.0s 3-act 2.5D Live2D + rigid limbs + DIS WebP generator (05-08)
+    build_bedroom_scenes_live.py # 8.0s 16fps 3-act KyoAni Live2D WebP generator (09-12)
     extract_chibi_frames.py   # Clean chroma-key extractor for 2x2 chibi sprite sheets
     build_chat_webps.py       # Optional generator for removed corner Chat WebPs
     build_video_wallpapers.py # Reproducible 3-video Animated WebP pipeline
@@ -258,7 +279,7 @@ antigravity-gemini-chan-universe/
     build_release.py          # Deterministic runtime-only release ZIP packager
     init_template.py          # Scaffold CLI after clicking 'Use this template'
   site/
-    index.html                # GitHub Pages interactive 16-preset live playground
+    index.html                # GitHub Pages interactive 24-preset live playground
   marketplace/
     marketplace.json          # Catalog metadata prepared for Marketplace submission
   docs/

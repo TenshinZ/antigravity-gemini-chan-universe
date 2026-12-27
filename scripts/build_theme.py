@@ -27,6 +27,10 @@ STATIC_HOME_PAIRS = [
     ("06-sunset-train-home.webp", "06-sunset-train-home-static.webp", 1),
     ("07-sakura-study-home.webp", "07-sakura-study-home-static.webp", 1),
     ("08-cyber-rain-home.webp", "08-cyber-rain-home-static.webp", 1),
+    ("09-morning-bed-home.webp", "09-morning-bed-home-static.webp", 1),
+    ("10-velvet-boudoir-home.webp", "10-velvet-boudoir-home-static.webp", 1),
+    ("11-vanity-mirror-home.webp", "11-vanity-mirror-home-static.webp", 1),
+    ("12-gamer-canopy-home.webp", "12-gamer-canopy-home-static.webp", 1),
 ]
 
 MAX_SVG_BYTES = 512 * 1024
@@ -307,6 +311,174 @@ CYBER_RAIN_SYNTAX = {
     "inserted": "#5EF2B6",
     "tag": "#FF6EB4",
     "deleted": "#FF6EB4",
+}
+
+MORNING_BED_SEEDS = {
+    "background": "#FCF8F9",
+    "foreground": "#2D1F28",
+    "primary": "#B53063",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#8A390B",
+    "sidebar": "#F5ECEF",
+    "card": "#FFFFFF",
+    "border": "#E6D5DC",
+    "cardBorder": "#E6D5DC",
+    "link": "#2358A3",
+    "success": "#186B48",
+    "warning": "#824A00",
+    "error": "#B32240",
+    "sidebarStrong": "#EDE0E5",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#C9AEB8",
+    "cardBorderStrong": "#C9AEB8",
+    "homeGlow": "#FF9EB838",
+}
+
+MORNING_BED_SYNTAX = {
+    "comment": "#705765",
+    "punctuation": "#614B58",
+    "operator": "#614B58",
+    "keyword": "#B52059",
+    "string": "#874907",
+    "attrValue": "#874907",
+    "function": "#2358A3",
+    "builtin": "#2358A3",
+    "className": "#7032A3",
+    "variable": "#14686D",
+    "property": "#14686D",
+    "attrName": "#14686D",
+    "number": "#A13918",
+    "constant": "#A13918",
+    "regex": "#186B48",
+    "inserted": "#186B48",
+    "tag": "#B32240",
+    "deleted": "#B32240",
+}
+
+VELVET_BOUDOIR_SEEDS = {
+    "background": "#140E18",
+    "foreground": "#F7EDF5",
+    "primary": "#B8396B",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#FFD29E",
+    "sidebar": "#1D1523",
+    "card": "#261C2E",
+    "border": "#3D2D4A",
+    "cardBorder": "#3D2D4A",
+    "link": "#FFA3C7",
+    "success": "#72E8BE",
+    "warning": "#FFCC80",
+    "error": "#FF85A0",
+    "sidebarStrong": "#17101D",
+    "cardStrong": "#201726",
+    "borderStrong": "#5B436E",
+    "cardBorderStrong": "#5B436E",
+    "homeGlow": "#FF82B630",
+}
+
+VELVET_BOUDOIR_SYNTAX = {
+    "comment": "#A38EA3",
+    "punctuation": "#C2ADC0",
+    "operator": "#C2ADC0",
+    "keyword": "#FF82B6",
+    "string": "#FFD485",
+    "attrValue": "#FFD485",
+    "function": "#99BCFF",
+    "builtin": "#99BCFF",
+    "className": "#DFA8FF",
+    "variable": "#8CEAF5",
+    "property": "#8CEAF5",
+    "attrName": "#8CEAF5",
+    "number": "#FFAE82",
+    "constant": "#FFAE82",
+    "regex": "#72E8BE",
+    "inserted": "#72E8BE",
+    "tag": "#FF85A0",
+    "deleted": "#FF85A0",
+}
+
+VANITY_MIRROR_SEEDS = {
+    "background": "#161113",
+    "foreground": "#F7EFEA",
+    "primary": "#AD4F37",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#F7D192",
+    "sidebar": "#20181B",
+    "card": "#2A2024",
+    "border": "#423238",
+    "cardBorder": "#423238",
+    "link": "#FFB891",
+    "success": "#7AE6BA",
+    "warning": "#FFCF85",
+    "error": "#FF8A9D",
+    "sidebarStrong": "#1A1316",
+    "cardStrong": "#231A1D",
+    "borderStrong": "#614952",
+    "cardBorderStrong": "#614952",
+    "homeGlow": "#F7D1922E",
+}
+
+VANITY_MIRROR_SYNTAX = {
+    "comment": "#A6928B",
+    "punctuation": "#C2AFA8",
+    "operator": "#C2AFA8",
+    "keyword": "#FF91A9",
+    "string": "#F7D192",
+    "attrValue": "#F7D192",
+    "function": "#FFB088",
+    "builtin": "#FFB088",
+    "className": "#E2ADF7",
+    "variable": "#94E1ED",
+    "property": "#94E1ED",
+    "attrName": "#94E1ED",
+    "number": "#FFB680",
+    "constant": "#FFB680",
+    "regex": "#7AE6BA",
+    "inserted": "#7AE6BA",
+    "tag": "#FF8A9D",
+    "deleted": "#FF8A9D",
+}
+
+GAMER_CANOPY_SEEDS = {
+    "background": "#0D0F1C",
+    "foreground": "#ECEFF9",
+    "primary": "#A63678",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#88F5E2",
+    "sidebar": "#14172B",
+    "card": "#1C203B",
+    "border": "#2D345E",
+    "cardBorder": "#2D345E",
+    "link": "#82D6FF",
+    "success": "#6AEBBF",
+    "warning": "#FFD07A",
+    "error": "#FF829E",
+    "sidebarStrong": "#101324",
+    "cardStrong": "#171B33",
+    "borderStrong": "#444F8C",
+    "cardBorderStrong": "#444F8C",
+    "homeGlow": "#FF7AB830",
+}
+
+GAMER_CANOPY_SYNTAX = {
+    "comment": "#8B97C2",
+    "punctuation": "#A6B0D4",
+    "operator": "#A6B0D4",
+    "keyword": "#FF7AB8",
+    "string": "#FFD680",
+    "attrValue": "#FFD680",
+    "function": "#8FB8FF",
+    "builtin": "#8FB8FF",
+    "className": "#D1A3FF",
+    "variable": "#82D6FF",
+    "property": "#82D6FF",
+    "attrName": "#82D6FF",
+    "number": "#FFA87D",
+    "constant": "#FFA87D",
+    "regex": "#6AEBBF",
+    "inserted": "#6AEBBF",
+    "tag": "#FF829E",
+    "deleted": "#FF829E",
 }
 
 
@@ -2088,6 +2260,162 @@ def make_08_cyber_rain_column() -> str:
 """
 
 
+def make_09_morning_bed_column() -> str:
+    return """<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <style>
+      @keyframes bed-lace { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
+      @keyframes bed-mote { 0%, 100% { opacity: 0.34; transform: translateY(0px); } 50% { opacity: 0.90; transform: translateY(-12px); } }
+      .bed-rail { stroke-dasharray: 64 256; animation: bed-lace 7.6s linear infinite; }
+      .bed-m1 { animation: bed-mote 5.8s ease-in-out infinite; }
+      .bed-m2 { animation: bed-mote 7.0s ease-in-out infinite 2.2s; }
+      @media (prefers-reduced-motion: reduce) {
+        .bed-rail, .bed-m1, .bed-m2 { animation: none !important; }
+      }
+    </style>
+    <linearGradient id="bed-v" gradientUnits="userSpaceOnUse" x1="0" y1="45" x2="0" y2="955">
+      <stop offset="0%" stop-color="#FFB6C9"/>
+      <stop offset="50%" stop-color="#F6B98A"/>
+      <stop offset="100%" stop-color="#B53063"/>
+    </linearGradient>
+  </defs>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMinYMid meet">
+    <g opacity="0.44">
+      <line x1="16" y1="45" x2="16" y2="955" stroke="#E6D5DC" stroke-opacity="0.65" stroke-width="1.4"/>
+      <line class="bed-rail" x1="16" y1="45" x2="16" y2="955" stroke="url(#bed-v)" stroke-width="2.1" stroke-linecap="round"/>
+      <circle class="bed-m1" cx="16" cy="240" r="4.2" fill="#FFB6C9"/>
+      <circle class="bed-m2" cx="16" cy="630" r="3.8" fill="#F6B98A"/>
+    </g>
+  </svg>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMaxYMid meet">
+    <g opacity="0.44">
+      <line x1="32" y1="45" x2="32" y2="955" stroke="#E6D5DC" stroke-opacity="0.65" stroke-width="1.4"/>
+      <line class="bed-rail" x1="32" y1="45" x2="32" y2="955" stroke="url(#bed-v)" stroke-width="2.1" stroke-linecap="round"/>
+      <circle class="bed-m2" cx="32" cy="310" r="4.0" fill="#B53063"/>
+      <circle class="bed-m1" cx="32" cy="700" r="4.2" fill="#FFB6C9"/>
+    </g>
+  </svg>
+</svg>
+"""
+
+
+def make_10_velvet_boudoir_column() -> str:
+    return """<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <style>
+      @keyframes velvet-glow { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
+      @keyframes velvet-bulb { 0%, 100% { opacity: 0.30; transform: scale(0.84); } 50% { opacity: 0.94; transform: scale(1.18); } }
+      .velvet-rail { stroke-dasharray: 56 264; animation: velvet-glow 6.8s linear infinite; }
+      .velvet-b1 { animation: velvet-bulb 4.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .velvet-b2 { animation: velvet-bulb 6.0s ease-in-out infinite 1.9s; transform-box: fill-box; transform-origin: center; }
+      @media (prefers-reduced-motion: reduce) {
+        .velvet-rail, .velvet-b1, .velvet-b2 { animation: none !important; }
+      }
+    </style>
+    <linearGradient id="velvet-v" gradientUnits="userSpaceOnUse" x1="0" y1="45" x2="0" y2="955">
+      <stop offset="0%" stop-color="#FFD485"/>
+      <stop offset="50%" stop-color="#FF82B6"/>
+      <stop offset="100%" stop-color="#DFA8FF"/>
+    </linearGradient>
+  </defs>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMinYMid meet">
+    <g opacity="0.40">
+      <line x1="16" y1="45" x2="16" y2="955" stroke="#FF82B6" stroke-opacity="0.28" stroke-width="1.3"/>
+      <line class="velvet-rail" x1="16" y1="45" x2="16" y2="955" stroke="url(#velvet-v)" stroke-width="2.1" stroke-linecap="round"/>
+      <circle class="velvet-b1" cx="16" cy="210" r="4.2" fill="#FFD485"/>
+      <circle class="velvet-b2" cx="16" cy="560" r="4.0" fill="#FF82B6"/>
+    </g>
+  </svg>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMaxYMid meet">
+    <g opacity="0.40">
+      <line x1="32" y1="45" x2="32" y2="955" stroke="#FFD485" stroke-opacity="0.28" stroke-width="1.3"/>
+      <line class="velvet-rail" x1="32" y1="955" x2="32" y2="45" stroke="url(#velvet-v)" stroke-width="2.1" stroke-linecap="round"/>
+      <circle class="velvet-b2" cx="32" cy="260" r="4.0" fill="#DFA8FF"/>
+      <circle class="velvet-b1" cx="32" cy="680" r="4.4" fill="#FFD485"/>
+    </g>
+  </svg>
+</svg>
+"""
+
+
+def make_11_vanity_mirror_column() -> str:
+    return """<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <style>
+      @keyframes vanity-chase { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
+      @keyframes vanity-glint { 0%, 100% { opacity: 0.30; transform: scale(0.82); } 50% { opacity: 0.96; transform: scale(1.22); } }
+      .vanity-rail { stroke-dasharray: 60 260; animation: vanity-chase 7.0s linear infinite; }
+      .vanity-g1 { animation: vanity-glint 4.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .vanity-g2 { animation: vanity-glint 5.8s ease-in-out infinite 1.6s; transform-box: fill-box; transform-origin: center; }
+      @media (prefers-reduced-motion: reduce) {
+        .vanity-rail, .vanity-g1, .vanity-g2 { animation: none !important; }
+      }
+    </style>
+    <linearGradient id="vanity-v" gradientUnits="userSpaceOnUse" x1="0" y1="45" x2="0" y2="955">
+      <stop offset="0%" stop-color="#F7D192"/>
+      <stop offset="50%" stop-color="#FFB891"/>
+      <stop offset="100%" stop-color="#FF91A9"/>
+    </linearGradient>
+  </defs>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMinYMid meet">
+    <g opacity="0.40">
+      <line x1="16" y1="45" x2="16" y2="955" stroke="#F7D192" stroke-opacity="0.30" stroke-width="1.4"/>
+      <line class="vanity-rail" x1="16" y1="45" x2="16" y2="955" stroke="url(#vanity-v)" stroke-width="2.1" stroke-linecap="round"/>
+      <path class="vanity-g1" d="M 16 232 Q 16 240 23 240 Q 16 240 16 248 Q 16 240 9 240 Q 16 240 16 232 Z" fill="#F7D192"/>
+      <path class="vanity-g2" d="M 16 640 Q 16 648 23 648 Q 16 648 16 656 Q 16 648 9 648 Q 16 648 16 640 Z" fill="#FF91A9"/>
+    </g>
+  </svg>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMaxYMid meet">
+    <g opacity="0.40">
+      <line x1="32" y1="45" x2="32" y2="955" stroke="#FFB891" stroke-opacity="0.30" stroke-width="1.4"/>
+      <line class="vanity-rail" x1="32" y1="45" x2="32" y2="955" stroke="url(#vanity-v)" stroke-width="2.1" stroke-linecap="round"/>
+      <path class="vanity-g2" d="M 32 290 Q 32 298 39 298 Q 32 298 32 306 Q 32 298 25 298 Q 32 298 32 290 Z" fill="#FFB891"/>
+      <path class="vanity-g1" d="M 32 710 Q 32 718 39 718 Q 32 718 32 726 Q 32 718 25 718 Q 32 718 32 710 Z" fill="#F7D192"/>
+    </g>
+  </svg>
+</svg>
+"""
+
+
+def make_12_gamer_canopy_column() -> str:
+    return """<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <style>
+      @keyframes canopy-flow { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
+      @keyframes canopy-star { 0%, 100% { opacity: 0.32; transform: scale(0.8); } 50% { opacity: 0.96; transform: scale(1.22); } }
+      .canopy-rail { stroke-dasharray: 54 266; animation: canopy-flow 5.2s linear infinite; }
+      .canopy-s1 { animation: canopy-star 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .canopy-s2 { animation: canopy-star 5.7s ease-in-out infinite 1.8s; transform-box: fill-box; transform-origin: center; }
+      @media (prefers-reduced-motion: reduce) {
+        .canopy-rail, .canopy-s1, .canopy-s2 { animation: none !important; }
+      }
+    </style>
+    <linearGradient id="canopy-v" gradientUnits="userSpaceOnUse" x1="0" y1="45" x2="0" y2="955">
+      <stop offset="0%" stop-color="#82D6FF"/>
+      <stop offset="52%" stop-color="#D1A3FF"/>
+      <stop offset="100%" stop-color="#FF7AB8"/>
+    </linearGradient>
+  </defs>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMinYMid meet">
+    <g opacity="0.40">
+      <line x1="16" y1="45" x2="16" y2="955" stroke="#82D6FF" stroke-opacity="0.28" stroke-width="1.3" stroke-dasharray="6 10"/>
+      <line class="canopy-rail" x1="16" y1="45" x2="16" y2="955" stroke="url(#canopy-v)" stroke-width="2.1" stroke-linecap="round"/>
+      <path class="canopy-s1" d="M 16 200 Q 16 208 23 208 Q 16 208 16 216 Q 16 208 9 208 Q 16 208 16 200 Z" fill="#82D6FF"/>
+      <path class="canopy-s2" d="M 16 610 Q 16 618 23 618 Q 16 618 16 626 Q 16 618 9 618 Q 16 618 16 610 Z" fill="#FF7AB8"/>
+    </g>
+  </svg>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMaxYMid meet">
+    <g opacity="0.40">
+      <line x1="32" y1="45" x2="32" y2="955" stroke="#FF7AB8" stroke-opacity="0.28" stroke-width="1.3" stroke-dasharray="6 10"/>
+      <line class="canopy-rail" x1="32" y1="955" x2="32" y2="45" stroke="url(#canopy-v)" stroke-width="2.1" stroke-linecap="round"/>
+      <path class="canopy-s2" d="M 32 250 Q 32 258 39 258 Q 32 258 32 266 Q 32 258 25 258 Q 32 258 32 250 Z" fill="#FFD680"/>
+      <path class="canopy-s1" d="M 32 690 Q 32 698 39 698 Q 32 698 32 706 Q 32 698 25 698 Q 32 698 32 690 Z" fill="#82D6FF"/>
+    </g>
+  </svg>
+</svg>
+"""
+
+
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     h.update(path.read_bytes())
@@ -2260,6 +2588,10 @@ def main() -> None:
         "06-sunset-train-column.svg": (make_06_sunset_train_column(), True),
         "07-sakura-study-column.svg": (make_07_sakura_study_column(), True),
         "08-cyber-rain-column.svg": (make_08_cyber_rain_column(), True),
+        "09-morning-bed-column.svg": (make_09_morning_bed_column(), True),
+        "10-velvet-boudoir-column.svg": (make_10_velvet_boudoir_column(), True),
+        "11-vanity-mirror-column.svg": (make_11_vanity_mirror_column(), True),
+        "12-gamer-canopy-column.svg": (make_12_gamer_canopy_column(), True),
     }
 
     svg_sizes = {}
@@ -2457,6 +2789,102 @@ def main() -> None:
                 "home": {"src": "assets/08-cyber-rain-home-static.webp", "rendering": "auto", "opacity": 1},
                 "chat": {"src": "assets/08-cyber-rain-home-static.webp", "rendering": "auto", "opacity": 0.16},
                 "chatColumn": {"src": "assets/08-cyber-rain-column.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "09-gemini-morning-bed-light",
+            "label": "Gemini娘 · 蜜桃晨光赖床 (Warm Light)",
+            "mode": "light",
+            "seeds": MORNING_BED_SEEDS,
+            "syntax": MORNING_BED_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/09-morning-bed-home.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/09-morning-bed-home.webp", "rendering": "auto", "opacity": 0.24},
+                "chatColumn": {"src": "assets/09-morning-bed-column-pet.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "09-gemini-morning-bed-light-static",
+            "label": "Gemini娘 · 蜜桃晨光赖床 · 静态省电 (Warm Light)",
+            "mode": "light",
+            "seeds": MORNING_BED_SEEDS,
+            "syntax": MORNING_BED_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/09-morning-bed-home-static.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/09-morning-bed-home-static.webp", "rendering": "auto", "opacity": 0.16},
+                "chatColumn": {"src": "assets/09-morning-bed-column.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "10-gemini-velvet-boudoir-dark",
+            "label": "Gemini娘 · 微醺丝绒床畔 (Rose-Plum Dark)",
+            "mode": "dark",
+            "seeds": VELVET_BOUDOIR_SEEDS,
+            "syntax": VELVET_BOUDOIR_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/10-velvet-boudoir-home.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/10-velvet-boudoir-home.webp", "rendering": "auto", "opacity": 0.26},
+                "chatColumn": {"src": "assets/10-velvet-boudoir-column-pet.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "10-gemini-velvet-boudoir-dark-static",
+            "label": "Gemini娘 · 微醺丝绒床畔 · 静态省电 (Rose-Plum Dark)",
+            "mode": "dark",
+            "seeds": VELVET_BOUDOIR_SEEDS,
+            "syntax": VELVET_BOUDOIR_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/10-velvet-boudoir-home-static.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/10-velvet-boudoir-home-static.webp", "rendering": "auto", "opacity": 0.16},
+                "chatColumn": {"src": "assets/10-velvet-boudoir-column.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "11-gemini-vanity-mirror-dark",
+            "label": "Gemini娘 · 香槟暮夜梳妆镜 (Amber Dark)",
+            "mode": "dark",
+            "seeds": VANITY_MIRROR_SEEDS,
+            "syntax": VANITY_MIRROR_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/11-vanity-mirror-home.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/11-vanity-mirror-home.webp", "rendering": "auto", "opacity": 0.25},
+                "chatColumn": {"src": "assets/11-vanity-mirror-column-pet.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "11-gemini-vanity-mirror-dark-static",
+            "label": "Gemini娘 · 香槟暮夜梳妆镜 · 静态省电 (Amber Dark)",
+            "mode": "dark",
+            "seeds": VANITY_MIRROR_SEEDS,
+            "syntax": VANITY_MIRROR_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/11-vanity-mirror-home-static.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/11-vanity-mirror-home-static.webp", "rendering": "auto", "opacity": 0.16},
+                "chatColumn": {"src": "assets/11-vanity-mirror-column.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "12-gemini-gamer-canopy-dark",
+            "label": "Gemini娘 · 霓虹纱帐夜猫窝 (Canopy Dark)",
+            "mode": "dark",
+            "seeds": GAMER_CANOPY_SEEDS,
+            "syntax": GAMER_CANOPY_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/12-gamer-canopy-home.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/12-gamer-canopy-home.webp", "rendering": "auto", "opacity": 0.27},
+                "chatColumn": {"src": "assets/12-gamer-canopy-column-pet.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "12-gemini-gamer-canopy-dark-static",
+            "label": "Gemini娘 · 霓虹纱帐夜猫窝 · 静态省电 (Canopy Dark)",
+            "mode": "dark",
+            "seeds": GAMER_CANOPY_SEEDS,
+            "syntax": GAMER_CANOPY_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/12-gamer-canopy-home-static.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/12-gamer-canopy-home-static.webp", "rendering": "auto", "opacity": 0.16},
+                "chatColumn": {"src": "assets/12-gamer-canopy-column.svg", "rendering": "auto", "opacity": 1},
             },
         },
     ]
