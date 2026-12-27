@@ -5,9 +5,9 @@
     {
       "name": "antigravity-gemini-chan-universe",
       "displayName": "Gemini娘 · 全套星穹宇宙 (Gemini-Chan Universe)",
-      "version": "0.7.4",
+      "version": "0.7.5",
       "description": "Gemini娘全套星穹宇宙电影级动态主题插件（32/32 满额典藏版）：内置 17 套动态主题预设（15 套满屏无重影闭环 2.5D Live2D 动态壁纸与 2 套纯 SVG 动态首页，聊天区配备全屏低透明度背景与输入框上方 11 帧 Q 版桌宠伴侣）及 15 套静态省电变体（共 32 套预设，全量通过 WCAG AA 高对比度护眼校验）。",
-      "logo": "https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/v0.7.4/assets/logo.svg",
+      "logo": "https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/v0.7.5/assets/logo.svg",
       "author": {
         "name": "thorzhu",
         "url": "https://github.com/thorzhu"
@@ -24,8 +24,8 @@
       ],
       "source": {
         "type": "archive",
-        "url": "https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/download/v0.7.4/antigravity-gemini-chan-universe-v0.7.4.zip",
-        "sha256": "a0078eb3be6a168f4d7fd64d0a3ee46be429e25b607e180391bdd38f8b01cc74"
+        "url": "https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/download/v0.7.5/antigravity-gemini-chan-universe-v0.7.5.zip",
+        "sha256": "dc3096b0b584268ff883e2195fc5b9c6c63fed8343c458b0aa32bf354e14a947"
       }
     }
   ]

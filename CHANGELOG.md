@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.5] - 2026-12-27
+
+### Fixed
+- **Two-Stage Pure-BG Inpainting, Real-Art Live2D Eyelid Squash & Direct Open-to-Open DIS Transitions (`03b`, `05`–`16`)** — Eliminated remaining frozen silhouette ghost outlines, Telea foreground-color smears, blurry Gaussian half-eyelids, fake `^ ^` mid-transition flashes, solid-anatomy hair wobble, and `face_oval` exposure drift (leaving `01-*`, `02-*`, `03a-day-terrace-home*.webp`, and `04-overclock-home*.webp` byte-identical):
+  1. **Two-stage donor-excluded `extract_fg_bg`**: excludes an `11px` pure-background moat around `fg_alpha > 0.01` during Telea inpainting so foreground hair/skin/clothing never pollute donor pixels, then composites back strictly inside a `3px` dilated rest footprint (`far_bg_maxdiff == 0.00` across all 10 non-`extra_fn` scenes); fixed `10`, `13`, and `15` hair/bubble polygon overlaps and removed `07` `inpaint_sakura_wall`'s flat white `m_up` block so original pink sakura blossoms remain intact.
+  2. **Direct fine-scale DIS open-to-open transitions & target-matched closed intermediates**: replaced forced `closed_poses` (`^ ^` `blink_kf`) detours on open-to-open pairs (`base <-> kf1` on `05`–`16`, all transitions on `12`/`14`/`15`/`16`) with direct full-range (`sharpness = 1.0`) DIS optical flow; routed open-to-closed transitions (`10` `> <`, `13` `:D`, etc.) directly to target-matched closed intermediates with zero fake `^ ^` flash; removed `14`'s synthetic `closed_poses` override.
+  3. **Real-art Live2D vertical eyelid mesh squash (`make_geometric_half_eye`)**: replaced blurry Gaussian skin/lash bars with Lash-excluded real-art eyelid canvases + `INTER_CUBIC` vertical iris/lash compression (`scale -> 0.08`) settling smoothly into real AI closed art over `0.74–0.96`.
+  4. **Border-ring color alignment & anatomy-safe pacing**: added per-channel `align_roi_border` gain/bias alignment across the `face_oval` feather ring, widened Act II → Act III kinematic bridges to `0.78–1.05s` (gentle `±1.3°` torso / `±2.1–2.3°` head caps), and trimmed `hair_l/r`, `robe_w`, and `coat_l/r` masks to free-hanging outer tips (`2.8–5.5 px`, excluding bare shoulders/torso/bra).
+- Rebuilt all 13 Live2D WebPs at full **`1280×800 @ 16 fps`**, `Loop Count: 0`, all **`<= 3.68 MiB`**: `03b` (`3.50 MiB`, `q=78`, `176f`), `05` (`3.45 MiB`, `q=76`), `06` (`3.47 MiB`, `q=62`), `07` (`3.09 MiB`, `q=76`), `08` (`3.53 MiB`, `q=62`), `09` (`2.83 MiB`, `q=76`), `10` (`2.56 MiB`, `q=76`), `11` (`3.38 MiB`, `q=76`), `12` (`3.68 MiB`, `q=72`), `13` (`3.01 MiB`, `q=76`), `14` (`3.29 MiB`, `q=62`), `15` (`3.64 MiB`, `q=76`), `16` (`3.40 MiB`, `q=76`). Refreshed `docs/preview-webp-frames.png` (`1140×2689`, `15×4`).
+
 ## [0.7.4] - 2026-12-27
 
 ### Fixed

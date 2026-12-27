@@ -66,15 +66,15 @@ SCENES = ["05", "06", "07", "08"]
 
 # 1:1 wall-clock 8.0s timeline (128f @ 16fps): analytical 3-layer blink + blink-masked closed-eye pose transitions (zero double-lash ghosts!)
 TIMELINE = [
-    (0.00, 0.42, "hold", "base", "base"),
-    (0.42, 0.74, "blink", "base", "base"),
-    (0.74, 1.25, "hold", "base", "base"),
-    (1.25, 1.66, "trans", "base", "kf1"),
-    (1.66, 3.74, "hold", "kf1", "kf1"),
-    (3.74, 4.10, "trans", "kf1", "kf2"),
-    (4.10, 6.52, "hold", "kf2", "kf2"),
-    (6.52, 6.90, "trans", "kf2", "base"),
-    (6.90, 8.00, "hold", "base", "base"),
+    (0.00, 0.40, "hold", "base", "base"),
+    (0.40, 0.76, "blink", "base", "base"),
+    (0.76, 1.22, "hold", "base", "base"),
+    (1.22, 1.82, "trans", "base", "kf1"),
+    (1.82, 3.62, "hold", "kf1", "kf1"),
+    (3.62, 4.22, "trans", "kf1", "kf2"),
+    (4.22, 6.48, "hold", "kf2", "kf2"),
+    (6.48, 7.08, "trans", "kf2", "base"),
+    (7.08, 8.00, "hold", "base", "base"),
 ]
 
 POSE_OPENNESS_DEFAULT = {
@@ -417,12 +417,12 @@ def make_geometric_half_eye(
     close_frac: float = 0.50,
     blend_to_closed_img: bool = True,
 ) -> np.ndarray:
-    """Head-tilt-aligned Aperture-gated 3-Layer Live2D Half-Blink:
-    - Levels tilted eye crops by theta_deg = atan2(cy1-cy0, cx1-cx0) before fitting upper/lower lids,
-      so eyelids close parallel to tilted heads instead of horizontal bars.
-    - Extracts the EXACT true eye aperture (open upper lash + iris + sclera) via connected component
-      where |roi_open - roi_closed| > 24 (excluding eyebrows & stationary front bangs strands).
-    - Rotates the shaded eyelid & aperture back by -theta_deg so zero pixels outside the eye resample."""
+    """Head-tilt-aligned Real-Art Live2D Vertical Eyelid Mesh Squash:
+    - Levels tilted eye crops by theta_deg = atan2(cy1-cy0, cx1-cx0) so lids close parallel to tilted heads.
+    - Extracts the EXACT true eye aperture via connected component where |roi_open - roi_closed| > 22.
+    - At close_frac >= 0.80 (with blend_to_closed_img), snaps cleanly to 100% real AI closed art (zero double-lash).
+    - Below 0.80, inpaints ONLY dark closed-lash strokes out of sub_c for a crisp real-art lid/bangs canvas,
+      vertically squashes the real open upper eyelash & iris via cv2.remap toward y_close, and composites cleanly."""
     if close_frac <= 0.01:
         return roi_open.copy()
     if close_frac >= 0.99 and blend_to_closed_img:
@@ -474,11 +474,7 @@ def make_geometric_half_eye(
             sub_c = pad_c
 
         diff_max = np.abs(sub_o - sub_c).max(axis=2)
-        luma_o = 0.299 * sub_o[..., 0] + 0.587 * sub_o[..., 1] + 0.114 * sub_o[..., 2]
-        luma_c = 0.299 * sub_c[..., 0] + 0.587 * sub_c[..., 1] + 0.114 * sub_c[..., 2]
-
-        # 1. True eye aperture connected component (drops disconnected eyebrow motion & stationary front bangs)
-        raw_ap = (diff_max > 24.0).astype(np.uint8)
+        raw_ap = (diff_max > 22.0).astype(np.uint8)
         opened = cv2.morphologyEx(raw_ap, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
         n_cc, labels, stats, cents = cv2.connectedComponentsWithStats(opened)
         cx_mid, cy_mid = bw * 0.5, bh * 0.56
@@ -495,115 +491,53 @@ def make_geometric_half_eye(
         if best_i > 0:
             main_cy = cents[best_i, 1]
             for i in range(1, n_cc):
-                if i == best_i or (stats[i, cv2.CC_STAT_AREA] >= 35 and abs(cents[i, 1] - main_cy) < bh * 0.26):
+                if i == best_i or (stats[i, cv2.CC_STAT_AREA] >= 35 and abs(cents[i, 1] - main_cy) < bh * 0.28):
                     keep[labels == i] = 1
             keep = cv2.dilate(keep, np.ones((3, 3), np.uint8)) & raw_ap
         else:
             keep = raw_ap
 
-        aperture = cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 0.9)
-        aperture = np.clip((aperture - 0.12) / 0.76, 0.0, 1.0)
+        ap_f = np.clip((cv2.GaussianBlur(keep.astype(np.float32), (0, 0), 0.9) - 0.12) / 0.76, 0.0, 1.0)
+        ys_all = np.where(keep > 0)[0]
+        if len(ys_all) < 10:
+            continue
+        luma_c = 0.299 * sub_c[..., 0] + 0.587 * sub_c[..., 1] + 0.114 * sub_c[..., 2]
+        dark_lash = ((luma_c < 175.0) & (keep > 0)).astype(np.uint8) * 255
+        dark_lash = cv2.dilate(dark_lash, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+        lid_bg = cv2.inpaint(
+            np.clip(sub_c, 0, 255).astype(np.uint8)[..., ::-1],
+            dark_lash, 6, cv2.INPAINT_TELEA,
+        )[..., ::-1].astype(np.float32)
 
-        # 2. Smooth bangs-free, lash-free 2D skin gradient from warm closed-lid pixels
-        skin_w = np.clip((luma_c - 128.0) / 36.0, 0.0, 1.0) * np.clip((sub_c[..., 0] - sub_c[..., 2] + 4.0) / 22.0, 0.0, 1.0) * keep
-        if float(skin_w.sum()) < 10.0:
-            skin_w = np.clip((luma_c - 118.0) / 40.0, 0.0, 1.0)
-        sig_sk = max(4.5, min(bw, bh) * 0.18)
-        den = cv2.GaussianBlur(skin_w, (0, 0), sig_sk)[..., None]
-        fb_col = np.median(sub_c[skin_w > 0.25], axis=0) if (skin_w > 0.25).any() else np.array([245.0, 212.0, 198.0])
-        skin_field = np.zeros_like(sub_c)
-        for c_i in range(3):
-            num = cv2.GaussianBlur(sub_c[..., c_i] * skin_w, (0, 0), sig_sk)[..., None]
-            skin_field[..., c_i : c_i + 1] = np.where(den > 1e-3, num / np.maximum(den, 1e-3), fb_col[c_i])
+        y_top_g = float(np.percentile(ys_all, 3))
+        y_bot_g = float(np.percentile(ys_all, 97))
+        y_close = y_top_g + 0.70 * (y_bot_g - y_top_g)
 
-        lash_pts = (keep > 0) & (luma_o < np.percentile(luma_o[keep > 0], 16)) if (keep > 0).sum() > 20 else (luma_o < 75.0)
-        lash_col = np.median(sub_o[lash_pts], axis=0) if lash_pts.any() else np.array([46.0, 30.0, 38.0])
+        scale = max(0.08, 1.0 - close_frac * 1.12)
+        gy, gx = np.mgrid[0:bh, 0:bw].astype(np.float32)
+        y_new_top = y_close - scale * (y_close - y_top_g)
+        y_new_bot = y_close + scale * (y_bot_g - y_close)
+        src_y = np.clip(y_close + (gy - y_close) / scale, 0.0, bh - 1.0).astype(np.float32)
+        squashed = cv2.remap(sub_o, gx, src_y, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE)
 
-        # 3. Per-column top & bottom curves strictly inside kept eye component
-        yt_arr = np.zeros(bw, dtype=np.float32)
-        yb_arr = np.zeros(bw, dtype=np.float32)
-        valid = np.zeros(bw, dtype=bool)
-        for ix in range(bw):
-            ys_k = np.where(keep[:, ix] > 0)[0]
-            if len(ys_k) >= 3:
-                yt_arr[ix] = float(ys_k[0])
-                yb_arr[ix] = float(max(ys_k[0] + 4, ys_k[-1]))
-                valid[ix] = True
-        if valid.sum() >= 4:
-            idxs = np.arange(bw)
-            yt_arr = np.interp(idxs, idxs[valid], yt_arr[valid]).astype(np.float32)
-            yb_arr = np.interp(idxs, idxs[valid], yb_arr[valid]).astype(np.float32)
-        else:
-            yt_arr[:] = bh * 0.25
-            yb_arr[:] = bh * 0.80
-        if valid.sum() >= 8:
-            vx = np.arange(bw, dtype=np.float32)[valid]
-            pt = np.polyval(np.polyfit(vx, yt_arr[valid], 2), np.arange(bw, dtype=np.float32))
-            pb = np.polyval(np.polyfit(vx, yb_arr[valid], 2), np.arange(bw, dtype=np.float32))
-            yt_arr = 0.55 * pt.astype(np.float32) + 0.45 * ndimage.gaussian_filter1d(yt_arr, sigma=max(3.0, bw * 0.12))
-            yb_arr = 0.55 * pb.astype(np.float32) + 0.45 * ndimage.gaussian_filter1d(yb_arr, sigma=max(3.0, bw * 0.12))
-        else:
-            yt_arr = ndimage.gaussian_filter1d(yt_arr, sigma=3.0)
-            yb_arr = ndimage.gaussian_filter1d(yb_arr, sigma=3.0)
-        span = np.maximum(4.0, yb_arr - yt_arr)
-
-        vx_idxs = np.where(valid)[0]
-        xl0 = float(vx_idxs[0]) if len(vx_idxs) else 0.0
-        xl1 = float(vx_idxs[-1]) if len(vx_idxs) else float(bw - 1)
-        ux = np.clip((np.arange(bw, dtype=np.float32) - xl0) / max(4.0, xl1 - xl0), 0.0, 1.0)
-        arch_w = np.maximum(0.0, np.sin(ux * np.pi)) ** 0.45
-
-        if not blend_to_closed_img:
-            y_close_line = yb_arr - 0.16 * span * arch_w
-            y_u = (yt_arr + close_frac * (y_close_line - yt_arr))[None, :]
-            y_l = (yb_arr - close_frac * (yb_arr - y_close_line))[None, :]
-        else:
-            y_u = (yt_arr + close_frac * 0.74 * span * arch_w)[None, :]
-            y_l = (yb_arr - close_frac * 0.22 * span * arch_w)[None, :]
-        lash_h = np.maximum(2.5, 0.095 * span)[None, :] * (0.45 + 0.55 * arch_w[None, :])
-
-        ys = np.arange(bh, dtype=np.float32)[:, None]
-        xx_s = np.broadcast_to(np.arange(bw, dtype=np.float32)[None, :], (bh, bw)).astype(np.float32)
-
-        iris_p = cv2.remap(
-            sub_o,
-            xx_s,
-            np.broadcast_to(np.clip(ys - 1.1 * close_frac, 0.0, bh - 1.001), (bh, bw)).astype(np.float32),
-            cv2.INTER_LINEAR,
-            borderMode=cv2.BORDER_REPLICATE,
-        )
-        dist_below = ys - (y_u + lash_h * 0.75)
-        shadow = 1.0 - 0.17 * close_frac * np.exp(-np.clip(dist_below, 0.0, 14.0) / 2.8) * (dist_below >= -1.0)
-        comp = iris_p * shadow[..., None]
-
-        w_uskin = 1.0 - np.clip((ys - (y_u + lash_h * 0.35)) / 1.4, 0.0, 1.0)
-        w_lskin = np.clip((ys - y_l) / 1.8, 0.0, 1.0)
-        w_skin = np.clip(np.maximum(w_uskin, w_lskin), 0.0, 1.0)[..., None]
-        comp = comp * (1.0 - w_skin) + skin_field * w_skin
-
-        w_lash = (
-            np.exp(-(np.abs(ys - (y_u + lash_h * 0.28)) / np.maximum(1.05, lash_h * 0.56)) ** 2.2)
-            * (np.maximum(0.0, np.sin(np.clip(ux, 0.02, 0.98) * np.pi)) ** 0.32)[None, :]
-        )
-        w_lash = np.clip(w_lash, 0.0, 0.94)[..., None]
-        comp = comp * (1.0 - w_lash) + lash_col[None, None, :] * w_lash
-
-        if blend_to_closed_img and close_frac > 0.78:
-            u_cl = smoothstep((close_frac - 0.78) / 0.20)
+        in_open = np.clip((gy - (y_new_top - 2.0)) / 2.5, 0.0, 1.0) * np.clip(((y_new_bot + 2.0) - gy) / 2.5, 0.0, 1.0)
+        comp = lid_bg * (1.0 - in_open[..., None]) + squashed * in_open[..., None]
+        if blend_to_closed_img and close_frac > 0.74:
+            u_cl = smoothstep((close_frac - 0.74) / 0.22)
             comp = comp * (1.0 - u_cl) + sub_c * u_cl
+        blended = sub_o * (1.0 - ap_f[..., None]) + comp * ap_f[..., None]
 
         if use_rot:
             comp_full = lev_o.copy()
-            comp_full[iy0:iy1, ix0:ix1] = comp
+            comp_full[iy0:iy1, ix0:ix1] = blended
             ap_full = np.zeros((ph, pw), dtype=np.float32)
-            ap_full[iy0:iy1, ix0:ix1] = aperture
+            ap_full[iy0:iy1, ix0:ix1] = ap_f
             comp_back = cv2.warpAffine(comp_full, m_inv, (pw, ph), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
             ap_back = cv2.warpAffine(ap_full, m_inv, (pw, ph), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0.0)
             ap3 = np.clip(ap_back, 0.0, 1.0)[..., None]
             out[py0:py1, px0:px1] = pad_o * (1.0 - ap3) + comp_back * ap3
         else:
-            ap3 = aperture[..., None]
-            out[y0:y1, x0:x1] = sub_o * (1.0 - ap3) + comp * ap3
+            out[y0:y1, x0:x1] = blended
 
     return np.clip(out, 0.0, 255.0).astype(np.float32)
 
@@ -913,21 +847,27 @@ def extract_fg_bg(
         bg_f = cv2.GaussianBlur((polys_mask_u8(force_bg_polys) > 127).astype(np.float32), (0, 0), 0.8)
         alpha = alpha * (1.0 - bg_f)
 
-    # Conservation-of-Texture: ONLY inpaint tightly behind actual fg_alpha > 0.35 (never loose char_poly!)
-    base_inp = (alpha > 0.35).astype(np.uint8) * 255
-    eff_dil = min(max(inpaint_dilate_px, 2), 3)
-    k_inp = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * eff_dil + 1, 2 * eff_dil + 1))
-    inp_mask = cv2.dilate(base_inp, k_inp)
+    # Two-stage donor-excluded background reconstruction + tight rest-footprint composite:
+    # Stage 1 excludes an 11px moat around fg_alpha > 0.01 so Telea ONLY samples pure background.
+    # Stage 2 writes back strictly inside a 3px dilated rest footprint (guaranteed far_bg_maxdiff == 0.0).
+    fg_any = (alpha > 0.01).astype(np.uint8) * 255
+    inp_wide = cv2.dilate(fg_any, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23)))
+    rep_u8 = cv2.dilate(fg_any, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7)))
     if force_bg_polys:
-        inp_mask[polys_mask_u8(force_bg_polys) > 127] = 0
-    bg_bgr = cv2.inpaint(bgr, inp_mask, 7, cv2.INPAINT_TELEA)
-    bg_clean = bg_bgr[..., ::-1].astype(np.float32)
+        fbg_u8 = (polys_mask_u8(force_bg_polys) > 127).astype(np.uint8) * 255
+        inp_wide[cv2.erode(fbg_u8, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 127] = 0
+        rep_u8[cv2.erode(fbg_u8, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))) > 127] = 0
+    bg_inp = cv2.inpaint(bgr, inp_wide, 9, cv2.INPAINT_TELEA)[..., ::-1].astype(np.float32)
 
-    eff_sig = min(soften_interior_sigma, 2.5)
-    inp_inner = cv2.erode(inp_mask, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15)))
-    inp_f = cv2.GaussianBlur((inp_inner > 127).astype(np.float32), (0, 0), 3.0)[..., None]
-    bg_soft = cv2.GaussianBlur(bg_clean, (0, 0), eff_sig)
-    bg_clean = bg_clean * (1.0 - inp_f) + bg_soft * inp_f
+    eff_sig = min(soften_interior_sigma, 2.0)
+    inp_inner = cv2.erode(fg_any, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9)))
+    inp_f = cv2.GaussianBlur((inp_inner > 127).astype(np.float32), (0, 0), 2.5)[..., None]
+    bg_inp = bg_inp * (1.0 - inp_f) + cv2.GaussianBlur(bg_inp, (0, 0), eff_sig) * inp_f
+
+    rep_soft = cv2.GaussianBlur((rep_u8 > 127).astype(np.float32), (0, 0), 0.7)
+    rep_cap = (cv2.dilate(fg_any, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))) > 127).astype(np.float32)
+    rep_f = (np.where(rep_u8 > 127, 1.0, rep_soft) * rep_cap)[..., None]
+    bg_clean = base_rgb * (1.0 - rep_f) + bg_inp * rep_f
 
     if inpaint_extra_fn is not None:
         bg_clean = inpaint_extra_fn(bg_clean, base_rgb, alpha)
@@ -1273,9 +1213,28 @@ def _eval_timeline_raw(timeline: list, t: float) -> tuple[str, str, str, float]:
     return "hold", "base", "base", 0.0
 
 
+def align_roi_border(roi_kf: np.ndarray, roi_base: np.ndarray, alpha_2d: np.ndarray) -> np.ndarray:
+    """Gentle per-channel gain/bias alignment measured on the feathered face-oval ring."""
+    ring = (alpha_2d > 0.12) & (alpha_2d < 0.88)
+    if int(ring.sum()) < 40:
+        return roi_kf
+    out = roi_kf.copy().astype(np.float32)
+    for c in range(3):
+        sb = roi_base[..., c][ring]
+        sk = roi_kf[..., c][ring]
+        mb, mk = float(np.median(sb)), float(np.median(sk))
+        stdb = max(6.0, float(np.std(sb)))
+        stdk = max(6.0, float(np.std(sk)))
+        gain = max(0.90, min(1.10, stdb / stdk))
+        gain = 1.0 + 0.65 * (gain - 1.0)
+        bias = max(-16.0, min(16.0, mb - mk * gain))
+        out[..., c] = np.clip(out[..., c] * gain + bias, 0.0, 255.0)
+    return out
+
+
 def eval_face_patch(rig: dict, t: float, timeline: list, pose_openness: dict[str, float]) -> tuple[np.ndarray, float]:
-    """Evaluate analytical 3-layer eyelid blinks & snappy blink-masked closed-eye expression transitions.
-    Mathematically guarantees zero double-iris or double-eyelash ghosts at every single frame."""
+    """Evaluate real-art Live2D blinks, direct fine-scale DIS open-to-open transitions, and
+    target-matched closed intermediates for open<->closed transitions (zero fake ^ ^ flashes)."""
     kind, pa, pb, u_raw = _eval_timeline_raw(timeline, t)
     rx0, _, ry0, _ = rig["roi"]
     eyes = rig["eyes"]
@@ -1292,31 +1251,25 @@ def eval_face_patch(rig: dict, t: float, timeline: list, pose_openness: dict[str
     if kind == "trans":
         oa = pose_openness[pa] > 0.05
         ob = pose_openness[pb] > 0.05
-        pa_cl = rig["closed_poses"][pa]
-        pb_cl = rig["closed_poses"][pb]
         f_ab, f_ba = rig["flows"][(pa, pb)]
         if oa and ob:
-            if u_raw < 0.24:
-                c = smoothstep(u_raw / 0.24)
-                return make_geometric_half_eye(rig["poses"][pa], pa_cl, eyes, rx0, ry0, close_frac=c, blend_to_closed_img=btc), pose_openness[pa] * (1.0 - c)
-            if u_raw < 0.76:
-                um = (u_raw - 0.24) / 0.52
-                return morph_roi(pa_cl, pb_cl, f_ab, f_ba, rig["gx"], rig["gy"], um, sharpness=1.6), 0.0
-            c = 1.0 - smoothstep((u_raw - 0.76) / 0.24)
-            return make_geometric_half_eye(rig["poses"][pb], pb_cl, eyes, rx0, ry0, close_frac=c, blend_to_closed_img=btc), pose_openness[pb] * (1.0 - c)
+            patch = morph_roi(rig["poses"][pa], rig["poses"][pb], f_ab, f_ba, rig["gx"], rig["gy"], u_raw, sharpness=1.0)
+            return patch, pose_openness[pa] * (1.0 - u_raw) + pose_openness[pb] * u_raw
         if oa and not ob:
-            if u_raw < 0.28:
-                c = smoothstep(u_raw / 0.28)
-                return make_geometric_half_eye(rig["poses"][pa], pa_cl, eyes, rx0, ry0, close_frac=c, blend_to_closed_img=btc), pose_openness[pa] * (1.0 - c)
-            um = (u_raw - 0.28) / 0.72
-            return morph_roi(pa_cl, pb_cl, f_ab, f_ba, rig["gx"], rig["gy"], um, sharpness=1.6), 0.0
+            pa_cl = rig["trans_mid"][(pa, pb)]
+            if u_raw < 0.40:
+                c = smoothstep(u_raw / 0.40)
+                return make_geometric_half_eye(rig["poses"][pa], pa_cl, eyes, rx0, ry0, close_frac=c, blend_to_closed_img=True), pose_openness[pa] * (1.0 - c)
+            um = (u_raw - 0.40) / 0.60
+            return morph_roi(pa_cl, rig["poses"][pb], f_ab, f_ba, rig["gx"], rig["gy"], um, sharpness=1.0), 0.0
         if not oa and ob:
-            if u_raw < 0.72:
-                um = u_raw / 0.72
-                return morph_roi(pa_cl, pb_cl, f_ab, f_ba, rig["gx"], rig["gy"], um, sharpness=1.6), 0.0
-            c = 1.0 - smoothstep((u_raw - 0.72) / 0.28)
-            return make_geometric_half_eye(rig["poses"][pb], pb_cl, eyes, rx0, ry0, close_frac=c, blend_to_closed_img=btc), pose_openness[pb] * (1.0 - c)
-        return morph_roi(pa_cl, pb_cl, f_ab, f_ba, rig["gx"], rig["gy"], u_raw, sharpness=1.6), 0.0
+            pb_cl = rig["trans_mid"][(pa, pb)]
+            if u_raw < 0.60:
+                um = u_raw / 0.60
+                return morph_roi(rig["poses"][pa], pb_cl, f_ab, f_ba, rig["gx"], rig["gy"], um, sharpness=1.0), 0.0
+            c = 1.0 - smoothstep((u_raw - 0.60) / 0.40)
+            return make_geometric_half_eye(rig["poses"][pb], pb_cl, eyes, rx0, ry0, close_frac=c, blend_to_closed_img=True), pose_openness[pb] * (1.0 - c)
+        return morph_roi(rig["poses"][pa], rig["poses"][pb], f_ab, f_ba, rig["gx"], rig["gy"], u_raw, sharpness=1.0), 0.0
 
     f_ab, f_ba = rig["flows"][(pa, pb)]
     return morph_roi(rig["poses"][pa], rig["poses"][pb], f_ab, f_ba, rig["gx"], rig["gy"], u_raw), pose_openness[pa] * (1.0 - u_raw) + pose_openness[pb] * u_raw
@@ -1331,9 +1284,12 @@ def build_char_rig(key: str, clean_base: np.ndarray) -> dict:
     p2 = KF_DIR / f"{cfg['kf2']}.webp"
     assert p1.is_file() and p2.is_file(), f"Missing keyframes for scene {key}: {p1}, {p2}"
 
+    roi_alpha = build_inner_face_alpha(cfg, rw, rh, rx0, ry0)
+    mask_2d = roi_alpha[..., 0]
+
     roi_base = clean_base[ry0:ry1, rx0:rx1].copy()
-    roi_kf1 = load_keyframe_roi(p1, roi_base, rw, rh)
-    roi_kf2 = load_keyframe_roi(p2, roi_base, rw, rh)
+    roi_kf1 = align_roi_border(load_keyframe_roi(p1, roi_base, rw, rh), roi_base, mask_2d)
+    roi_kf2 = align_roi_border(load_keyframe_roi(p2, roi_base, rw, rh), roi_base, mask_2d)
 
     em = Image.new("L", (rw, rh), 0)
     ed = ImageDraw.Draw(em)
@@ -1341,7 +1297,7 @@ def build_char_rig(key: str, clean_base: np.ndarray) -> dict:
         ed.ellipse([x0 - rx0, y0 - ry0, x1 - rx0, y1 - ry0], fill=255)
     eye_m = (np.array(em.filter(ImageFilter.GaussianBlur(radius=3.2)), dtype=np.float32) / 255.0)[..., None]
 
-    # Closed-eye counterparts for blink-masked transitions (zero bright iris cross-dissolve!)
+    # Closed-eye counterparts for resting blinks
     roi_base_cl = roi_base * (1.0 - eye_m) + roi_kf2 * eye_m
     roi_kf1_cl = roi_kf1 * (1.0 - eye_m) + roi_kf2 * eye_m
     roi_kf2_cl = roi_kf2
@@ -1349,19 +1305,31 @@ def build_char_rig(key: str, clean_base: np.ndarray) -> dict:
     poses = {"base": roi_base, "kf1": roi_kf1, "kf2": roi_kf2}
     closed_poses = {"base": roi_base_cl, "kf1": roi_kf1_cl, "kf2": roi_kf2_cl}
 
-    roi_alpha = build_inner_face_alpha(cfg, rw, rh, rx0, ry0)
-    mask_2d = roi_alpha[..., 0]
-
-    needed_pairs = set()
+    needed_dirs = []
+    seen_dirs = set()
     for _, _, kind, pa, pb_name in TIMELINE:
-        if kind in ("trans", "morph") and pa != pb_name:
-            needed_pairs.add(tuple(sorted((pa, pb_name))))
-    print(f"[{key}] Computing fine-scale closed-eye DIS flows ({rw}x{rh}) for {len(needed_pairs)} pairs...")
+        if kind in ("trans", "morph") and pa != pb_name and (pa, pb_name) not in seen_dirs:
+            seen_dirs.add((pa, pb_name))
+            needed_dirs.append((pa, pb_name))
+    print(f"[{key}] Computing direction-specific DIS flows ({rw}x{rh}) for {len(needed_dirs)} transitions...")
     flows = {}
-    for pa, pb_name in sorted(needed_pairs):
-        f_ab, f_ba = compute_masked_face_flow(closed_poses[pa], closed_poses[pb_name], mask_2d, max_px=20.0, sigma=1.6)
+    trans_mid = {}
+    for pa, pb_name in needed_dirs:
+        oa = POSE_OPENNESS_DEFAULT[pa] > 0.05
+        ob = POSE_OPENNESS_DEFAULT[pb_name] > 0.05
+        if oa and ob:
+            f_ab, f_ba = compute_masked_face_flow(poses[pa], poses[pb_name], mask_2d, max_px=20.0, sigma=1.6)
+        elif oa and not ob:
+            pa_cl = poses[pa] * (1.0 - eye_m) + poses[pb_name] * eye_m
+            trans_mid[(pa, pb_name)] = pa_cl
+            f_ab, f_ba = compute_masked_face_flow(pa_cl, poses[pb_name], mask_2d, max_px=20.0, sigma=1.6)
+        elif not oa and ob:
+            pb_cl = poses[pb_name] * (1.0 - eye_m) + poses[pa] * eye_m
+            trans_mid[(pa, pb_name)] = pb_cl
+            f_ab, f_ba = compute_masked_face_flow(poses[pa], pb_cl, mask_2d, max_px=20.0, sigma=1.6)
+        else:
+            f_ab, f_ba = compute_masked_face_flow(poses[pa], poses[pb_name], mask_2d, max_px=20.0, sigma=1.6)
         flows[(pa, pb_name)] = (f_ab, f_ba)
-        flows[(pb_name, pa)] = (f_ba, f_ab)
 
     gy, gx = np.mgrid[0:rh, 0:rw].astype(np.float32)
     return {
@@ -1369,6 +1337,8 @@ def build_char_rig(key: str, clean_base: np.ndarray) -> dict:
         "eyes": cfg["eyes"],
         "poses": poses,
         "closed_poses": closed_poses,
+        "trans_mid": trans_mid,
+        "blend_to_closed": True,
         "flows": flows,
         "alpha": roi_alpha,
         "gx": gx,
@@ -1518,7 +1488,7 @@ def build_cafe_state(base: np.ndarray, build_rig: bool = True) -> dict:
     torso_w = poly_mask([(328, 546), (336, 165), (650, 130), (705, 536)], blur=22.0) * table_free
     cafe_hand_excl = poly_mask([(352, 314), (428, 314), (428, 420), (344, 420)], blur=12.0)
     head_w = make_cranium_mask((310, 32, 642, 346), neck_y_top=310.0, neck_y_bot=346.0, blur=14.0, exclude_mask=cafe_hand_excl)
-    hair_r = poly_mask([(532, 226), (725, 226), (762, 550), (595, 560), (545, 410)], blur=16.0) * table_free * (1.0 - head_w)
+    hair_r = poly_mask([(575, 226), (735, 226), (762, 550), (610, 560), (578, 410)], blur=16.0) * table_free * (1.0 - head_w)
     hair_l = poly_mask([(322, 226), (382, 226), (386, 415), (318, 415)], blur=12.0) * table_free * (1.0 - head_w)
 
     rng = np.random.default_rng(5050)
@@ -1565,7 +1535,7 @@ def render_cafe_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) ->
     bg_buf = apply_warp(st["bg_clean"], xx, yy, bg_dx, bg_dy)
 
     lamp_p = 0.5 + 0.5 * math.sin(ang)
-    gaze_env, cozy_env = dual_act_envs(t, 1.25, 1.92, 3.78, 4.05, 6.55, 6.90)
+    gaze_env, cozy_env = dual_act_envs(t, 1.20, 1.95, 3.55, 4.35, 6.45, 7.15)
 
     car_env = window_env(t, 1.4, 3.9, 0.40, 0.40)
     car_u = smoothstep((t - 1.4) / 2.5) if 1.4 <= t <= 3.9 else 0.0
@@ -1617,26 +1587,26 @@ def render_cafe_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) ->
 
     # Rigid hierarchical torso -> cranium anchored at chin-on-palm pivot (418, 316), clamped <= 2.2 deg
     happy_sigh = spring_pose(t, 5.10, 6.20, 0.40, 0.45, overshoot=0.04)
-    torso_deg = math.sin(ang) * 0.9 - 1.4 * gaze_env + 1.0 * cozy_env
-    head_rel_deg = math.sin(ang + 0.3) * 0.8 - 1.8 * gaze_env + 2.0 * cozy_env + 0.6 * happy_sigh
+    torso_deg = math.sin(ang) * 0.7 - 0.9 * gaze_env + 0.8 * cozy_env
+    head_rel_deg = math.sin(ang + 0.3) * 0.6 - 1.4 * gaze_env + 1.5 * cozy_env + 0.4 * happy_sigh
     dx, dy, _, _ = hierarchical_body_head_disp(
         xx, yy, (460.0, 535.0), torso_deg, -1.8 * br, st["torso_w"],
         (418.0, 316.0), head_rel_deg, st["head_w"],
-        max_torso_deg=1.8, max_head_deg=2.2,
+        max_torso_deg=1.3, max_head_deg=2.1,
     )
 
     # Root-pivoted kemonomimi cat ears (piku twitch in Act I & II, petan happy droop in Act III!) + ahoge wag
     tw_a = piku_ear_twitch(t, 0.96)
     tw_b = piku_ear_twitch(t, 2.48)
-    ear_l_deg = -6.8 * tw_a - 2.6 * piku_ear_twitch(t, 2.54) - 6.2 * cozy_env
-    ear_r_deg = 2.6 * piku_ear_twitch(t, 1.02) + 7.0 * tw_b + 6.2 * cozy_env
-    ahoge_deg = math.sin(ang) * 4.2 + 9.2 * cozy_env * math.sin(ang * 2.0 + 0.3) - 5.2 * gaze_env
+    ear_l_deg = max(-4.8, min(4.8, -4.6 * tw_a - 2.0 * piku_ear_twitch(t, 2.54) - 4.2 * cozy_env))
+    ear_r_deg = max(-4.8, min(4.8, 2.0 * piku_ear_twitch(t, 1.02) + 4.6 * tw_b + 4.2 * cozy_env))
+    ahoge_deg = math.sin(ang) * 3.6 + 6.8 * cozy_env * math.sin(ang * 2.0 + 0.3) - 4.2 * gaze_env
     dx, dy = add_kemonomimi_disp(dx, dy, xx, yy, st["face_micro"], ear_l_deg, ear_r_deg, ahoge_deg)
 
-    # Silky KyoAni travelling-wave hair cascade (masked out of rigid cranium, starting below twin buns)
-    dx += st["hair_r"] * silky_wave(yy, ang, 230.0, 260.0, 10.5 + 3.2 * gaze_env, secondary_amp=0.25)
-    dy += st["hair_r"] * np.clip((yy - 230.0) / 260.0, 0.0, 1.0) * (np.cos(ang - 0.8) * 2.0)
-    dx += st["hair_l"] * silky_wave(yy, ang, 230.0, 180.0, 4.5, secondary_amp=0.22)
+    # Silky KyoAni travelling-wave hair cascade (masked out of rigid cranium & shoulders)
+    dx += st["hair_r"] * silky_wave(yy, ang, 230.0, 260.0, 5.0 + 1.5 * gaze_env, secondary_amp=0.22)
+    dy += st["hair_r"] * np.clip((yy - 230.0) / 260.0, 0.0, 1.0) * (np.cos(ang - 0.8) * 1.2)
+    dx += st["hair_l"] * silky_wave(yy, ang, 230.0, 180.0, 2.8, secondary_amp=0.20)
 
     fg_tint = sweep_band[..., None] * np.array([18.0, 12.5, 6.0], dtype=np.float32)
     buf = warp_and_composite(bg_buf, fg_rgb, st["fg_alpha"], xx, yy, dx, dy, fg_color_tint=fg_tint)
@@ -1865,7 +1835,7 @@ def render_train_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
     bg_buf = bg_buf * (1.0 - ga) + g_arr[..., :3] * ga
 
     # 2. Foreground Gemini-Chan: facial micro-acting BEFORE rigid warp
-    breeze_env, music_env = dual_act_envs(t, 1.25, 1.92, 3.78, 4.05, 6.55, 6.90)
+    breeze_env, music_env = dual_act_envs(t, 1.20, 1.95, 3.55, 4.35, 6.45, 7.15)
 
     fg_rgb, open_w = composite_char_with_open(st["clean"], st["rig"], t) if st["rig"] is not None else (st["clean"], 1.0)
     fg_rgb = apply_face_micro_acting(
@@ -1881,30 +1851,30 @@ def render_train_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
 
     # Planted floor stance balance pivot (755, 795) -> rigid cranium (headphones+buns locked!)
     jt = (t % 4.0)
-    ka_chunk = (math.exp(-((jt - 0.35) / 0.08) ** 2) * 2.6 + math.exp(-((jt - 0.54) / 0.08) ** 2) * 1.8)
-    stand_deg = math.sin(ang) * 1.1 + 1.1 * breeze_env
-    kashige_a = spring_pose(t, 4.10, 5.45, 0.38, 0.42, overshoot=0.07)
-    kashige_b = spring_pose(t, 5.35, 6.75, 0.38, 0.45, overshoot=0.07)
-    head_rel_deg = math.sin(ang + 0.3) * 1.1 - 2.6 * breeze_env + 3.2 * kashige_a - 2.8 * kashige_b
+    ka_chunk = (math.exp(-((jt - 0.35) / 0.11) ** 2) * 1.4 + math.exp(-((jt - 0.54) / 0.11) ** 2) * 1.0)
+    stand_deg = math.sin(ang) * 0.8 + 0.7 * breeze_env
+    kashige_a = spring_pose(t, 4.10, 5.45, 0.38, 0.42, overshoot=0.05)
+    kashige_b = spring_pose(t, 5.35, 6.75, 0.38, 0.45, overshoot=0.05)
+    head_rel_deg = math.sin(ang + 0.3) * 0.8 - 1.8 * breeze_env + 2.0 * kashige_a - 1.8 * kashige_b
     dx, dy, _, _ = hierarchical_body_head_disp(
         xx, yy, (755.0, 795.0), stand_deg, -1.8 * br + ka_chunk, st["body_w"],
         (796.0, 330.0), head_rel_deg, st["head_w"],
-        max_torso_deg=1.8, max_head_deg=3.5,
+        max_torso_deg=1.3, max_head_deg=2.3,
     )
 
     # Root-pivoted kemonomimi cat ears (clamped <=2.2 deg near headband) + ahoge wag
     tw_r = piku_ear_twitch(t, 1.72)
     ear_l_deg = max(-2.2, min(2.2, -1.2 * piku_ear_twitch(t, 1.78) - 2.2 * music_env))
     ear_r_deg = max(-2.2, min(2.2, 2.2 * tw_r + 2.2 * music_env))
-    ahoge_deg = math.sin(ang) * 3.8 + 6.8 * music_env * math.sin(ang * 3.0) - 4.0 * breeze_env
+    ahoge_deg = math.sin(ang) * 3.6 + 6.0 * music_env * math.sin(ang * 3.0) - 3.6 * breeze_env
     dx, dy = add_kemonomimi_disp(dx, dy, xx, yy, st["face_micro"], ear_l_deg, ear_r_deg, ahoge_deg)
 
     # Silky coastal breeze travelling wave on hair, sailor tie & pleated skirt hem
-    gust = 1.0 + 0.30 * breeze_env
-    dx += st["hair_r"] * silky_wave(yy, ang, 268.0, 260.0, 11.5 * gust, secondary_amp=0.26)
-    dy += st["hair_r"] * np.clip((yy - 268.0) / 260.0, 0.0, 1.0) * (np.cos(ang - 0.9) * 2.2)
-    dx += st["tie_w"] * silky_wave(yy, ang, 385.0, 120.0, 8.2 * gust, secondary_amp=0.25)
-    dx += st["skirt_w"] * silky_wave(yy, ang, 590.0, 185.0, 11.8 * gust, secondary_amp=0.28)
+    gust = 1.0 + 0.25 * breeze_env
+    dx += st["hair_r"] * silky_wave(yy, ang, 268.0, 260.0, 5.2 * gust, secondary_amp=0.22)
+    dy += st["hair_r"] * np.clip((yy - 268.0) / 260.0, 0.0, 1.0) * (np.cos(ang - 0.9) * 1.2)
+    dx += st["tie_w"] * silky_wave(yy, ang, 385.0, 120.0, 4.2 * gust, secondary_amp=0.22)
+    dx += st["skirt_w"] * silky_wave(yy, ang, 590.0, 185.0, 5.0 * gust, secondary_amp=0.22)
 
     pole_dip = 1.0 - 0.55 * (1.0 - math.sin((cycle_u / 0.20) * math.pi)) if cycle_u < 0.20 else 0.0
     fg_tint = (pole_band[..., None] * np.array([15.0, 9.2, 3.0], dtype=np.float32)) - pole_dip * np.array([14.0, 12.0, 8.0], dtype=np.float32)
@@ -1956,7 +1926,7 @@ def inpaint_sakura_wall(bg_clean: np.ndarray, base_rgb: np.ndarray, alpha: np.nd
     right_ref = base_rgb[y_wall:y_end, 845:905].mean(axis=1, keepdims=True)
     u = np.linspace(0.0, 1.0, x1 - x0, dtype=np.float32)[None, :, None]
     wall = ndimage.gaussian_filter(left_ref * (1.0 - u) + right_ref * u, sigma=(1.2, 1.0, 0.0))
-    m_wall = (alpha[y_wall:y_end, x0:x1] > 0.30).astype(np.float32)
+    m_wall = (alpha[y_wall:y_end, x0:x1] > 0.05).astype(np.float32)
     m_wall = cv2.GaussianBlur(cv2.dilate(m_wall, np.ones((5, 5), np.uint8)), (0, 0), 1.8)[..., None]
     out[y_wall:y_end, x0:x1] = out[y_wall:y_end, x0:x1] * (1.0 - m_wall) + wall * m_wall
 
@@ -1966,16 +1936,10 @@ def inpaint_sakura_wall(bg_clean: np.ndarray, base_rgb: np.ndarray, alpha: np.nd
     sill_right = base_rgb[ys0:ys1, 972:998].mean(axis=1, keepdims=True)
     us = np.linspace(0.0, 1.0, xs1 - xs0, dtype=np.float32)[None, :, None]
     sill = ndimage.gaussian_filter(sill_left * (1.0 - us) + sill_right * us, sigma=(0.8, 1.0, 0.0))
-    m_sill = (alpha[ys0:ys1, xs0:xs1] > 0.30).astype(np.float32)
+    m_sill = (alpha[ys0:ys1, xs0:xs1] > 0.05).astype(np.float32)
     m_sill = cv2.GaussianBlur(cv2.dilate(m_sill, np.ones((5, 5), np.uint8)), (0, 0), 1.8)[..., None]
     out[ys0:ys1, xs0:xs1] = out[ys0:ys1, xs0:xs1] * (1.0 - m_sill) + sill * m_sill
 
-    m_up = np.zeros((H, W), dtype=np.float32)
-    m_up[195:555, 595:920] = (alpha[195:555, 595:920] > 0.30).astype(np.float32)
-    m_up = cv2.GaussianBlur(cv2.dilate(m_up, np.ones((5, 5), np.uint8)), (0, 0), 2.5)[..., None]
-    sky_prof = ndimage.gaussian_filter(base_rgb[:, 570:606].mean(axis=1, keepdims=True), sigma=(14.0, 1.0, 0.0))
-    sky_col = np.broadcast_to(sky_prof, (H, W, 3))
-    out = out * (1.0 - m_up * 0.88) + sky_col * (m_up * 0.88)
     return out
 
 
@@ -2039,7 +2003,7 @@ def build_sakura_state(base: np.ndarray, build_rig: bool = True) -> dict:
     shoe_l_w = make_plateau_poly_mask([(508, 742), (590, 742), (576, 799), (504, 799)], inner_erode=0, blur=10.0)
     shoe_r_w = make_plateau_poly_mask([(582, 748), (656, 748), (650, 799), (576, 799)], inner_erode=0, blur=10.0)
     face_petal_guard = ellipse_mask((735, 210, 880, 370), blur=14.0)
-    hair_r = poly_mask([(856, 306), (994, 315), (998, 545), (882, 545)], blur=15.0) * upper_w * (1.0 - head_w)
+    hair_r = poly_mask([(886, 306), (994, 315), (998, 545), (892, 545)], blur=15.0) * upper_w * (1.0 - head_w)
 
     rng = np.random.default_rng(7070)
     palette = [(252, 186, 205), (248, 162, 188), (255, 208, 222), (244, 148, 178)]
@@ -2079,7 +2043,7 @@ def render_sakura_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
     t = phase * STORY_SEC
     ang = 2.0 * math.pi * phase
     br = organic_breath(phase)
-    catch_env, spring_env = dual_act_envs(t, 1.25, 1.92, 3.78, 4.05, 6.55, 6.90)
+    catch_env, spring_env = dual_act_envs(t, 1.20, 1.95, 3.55, 4.35, 6.45, 7.15)
     cradle_env = window_env(t, 2.25, 3.15, 0.25, 0.25)
     gust_env = window_env(t, 3.10, 4.30, 0.35, 0.45)
 
@@ -2112,13 +2076,13 @@ def render_sakura_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         blush_str=0.05 * catch_env + 0.16 * spring_env,
     )
 
-    torso_deg = math.sin(ang) * 1.0 - 1.5 * catch_env + 1.0 * spring_env
+    torso_deg = math.sin(ang) * 0.7 - 1.0 * catch_env + 0.8 * spring_env
     torso_dy = -1.8 * br
-    head_rel_deg = math.sin(ang + 0.4) * 1.1 - 3.0 * catch_env + 3.2 * spring_env
+    head_rel_deg = math.sin(ang + 0.4) * 0.8 - 1.9 * catch_env + 2.0 * spring_env
     dx, dy, _, _ = hierarchical_body_head_disp(
         xx, yy, (825.0, 595.0), torso_deg, torso_dy, st["torso_w"],
         (810.0, 345.0), head_rel_deg, st["head_w"],
-        max_torso_deg=1.8, max_head_deg=3.5,
+        max_torso_deg=1.3, max_head_deg=2.3,
     )
 
     # Smooth zero-guillotine catching arm warp around (752, 446)
@@ -2139,13 +2103,13 @@ def render_sakura_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
 
     # Root-pivoted kemonomimi cat ears (piku left ear twitch at petal arrival, petan happy droop in Act III!) + ahoge wag
     tw_l = piku_ear_twitch(t, 1.52)
-    ear_l_deg = -7.2 * tw_l - 6.4 * spring_env
-    ear_r_deg = 2.8 * piku_ear_twitch(t, 1.58) + 6.4 * spring_env
-    ahoge_deg = math.sin(ang) * 4.2 + 9.8 * spring_env * math.sin(ang * 2.0) - 4.8 * catch_env
+    ear_l_deg = max(-5.0, min(5.0, -4.8 * tw_l - 4.4 * spring_env))
+    ear_r_deg = max(-5.0, min(5.0, 2.2 * piku_ear_twitch(t, 1.58) + 4.4 * spring_env))
+    ahoge_deg = math.sin(ang) * 3.8 + 7.2 * spring_env * math.sin(ang * 2.0) - 4.0 * catch_env
     dx, dy = add_kemonomimi_disp(dx, dy, xx, yy, st["face_micro"], ear_l_deg, ear_r_deg, ahoge_deg)
 
-    # Silky spring breeze hair wave (masked out of rigid cranium, starting below twin buns)
-    dx += st["hair_r"] * silky_wave(yy, ang, 308.0, 235.0, 10.5 + 4.0 * gust_env, secondary_amp=0.25)
+    # Silky spring breeze hair wave (masked out of rigid cranium & shoulders)
+    dx += st["hair_r"] * silky_wave(yy, ang, 308.0, 235.0, 5.0 + 1.8 * gust_env, secondary_amp=0.22)
 
     buf = warp_and_composite(bg_buf, fg_rgb, st["body_alpha"], xx, yy, dx, dy)
 
@@ -2266,10 +2230,10 @@ def build_cyber_state(base: np.ndarray, build_rig: bool = True) -> dict:
         inner_erode=2, blur=13.0,
     ) * (1.0 - head_w) * (1.0 - hair_l_col)
 
-    hair_l = poly_mask([(178, 295), (376, 255), (368, 560), (176, 565)], blur=16.0) * (1.0 - head_w)
+    hair_l = poly_mask([(176, 310), (340, 290), (338, 560), (176, 565)], blur=16.0) * (1.0 - head_w)
     hair_r = poly_mask([(650, 445), (735, 445), (742, 575), (648, 575)], blur=12.0) * (1.0 - head_w)
-    coat_l = poly_mask([(122, 530), (362, 515), (345, 799), (120, 799)], blur=16.0) * thigh_anchor
-    coat_r = poly_mask([(662, 535), (788, 535), (788, 799), (662, 799)], blur=14.0) * thigh_anchor
+    coat_l = poly_mask([(120, 540), (305, 540), (305, 799), (120, 799)], blur=16.0) * thigh_anchor
+    coat_r = poly_mask([(680, 545), (788, 545), (788, 799), (680, 799)], blur=14.0) * thigh_anchor
 
     ripples = [
         (190, 272, 38, 21, 0.00, 2), (264, 152, 42, 23, 0.14, 2),
@@ -2310,10 +2274,10 @@ def render_cyber_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
     t = phase * STORY_SEC
     ang = 2.0 * math.pi * phase
     br = organic_breath(phase)
-    tap_env, smile_env = dual_act_envs(t, 1.25, 1.92, 3.78, 4.05, 6.55, 6.90)
+    tap_env, smile_env = dual_act_envs(t, 1.20, 1.95, 3.55, 4.35, 6.45, 7.15)
 
     # Sync canopy sway directly to torso pivot (505, 725) so shaft, grip & canopy never misalign!
-    torso_deg = math.sin(ang) * 1.0 + 0.9 * smile_env
+    torso_deg = math.sin(ang) * 0.7 + 0.7 * smile_env
     torso_dy = -1.9 * br
     canopy_deg = torso_deg + math.sin(ang) * 0.45
     cdx, cdy = rot_disp(xx, yy, 505.0, 725.0, canopy_deg, st["canopy_mask"])
@@ -2365,11 +2329,11 @@ def render_cyber_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
         blush_str=0.05 * tap_env + 0.16 * smile_env,
     )
 
-    head_rel_deg = math.sin(ang + 0.3) * 1.1 - 3.0 * tap_env + 3.2 * smile_env
+    head_rel_deg = math.sin(ang + 0.3) * 0.8 - 1.9 * tap_env + 2.0 * smile_env
     dx, dy, _, _ = hierarchical_body_head_disp(
         xx, yy, (505.0, 725.0), torso_deg, torso_dy, st["body_w"],
         (508.0, 345.0), head_rel_deg, st["head_w"],
-        max_torso_deg=1.8, max_head_deg=3.5,
+        max_torso_deg=1.3, max_head_deg=2.3,
     )
 
     # Hair-safe smooth articulated pointing forearm warp around (628, 476) (zero sleeve/hair guillotine!)
@@ -2380,17 +2344,17 @@ def render_cyber_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
 
     # Root-pivoted kemonomimi cat ears (piku twitch on star spark, petan happy droop on ^_^) + ahoge wag
     tw_r = piku_ear_twitch(t, 1.62)
-    ear_l_deg = -2.6 * piku_ear_twitch(t, 1.68) - 6.2 * smile_env
-    ear_r_deg = 7.2 * tw_r + 6.2 * smile_env
-    ahoge_deg = math.sin(ang) * 4.5 + 10.2 * smile_env * math.sin(ang * 2.0) - 5.0 * tap_env
+    ear_l_deg = max(-5.0, min(5.0, -2.2 * piku_ear_twitch(t, 1.68) - 4.4 * smile_env))
+    ear_r_deg = max(-5.0, min(5.0, 4.8 * tw_r + 4.4 * smile_env))
+    ahoge_deg = math.sin(ang) * 3.8 + 7.2 * smile_env * math.sin(ang * 2.0) - 4.2 * tap_env
     dx, dy = add_kemonomimi_disp(dx, dy, xx, yy, st["face_micro"], ear_l_deg, ear_r_deg, ahoge_deg)
 
-    # Silky storm wind travelling wave on hair & starry techwear coat hems (zero 2x flapping!)
-    dx += st["hair_l"] * silky_wave(yy, ang, 272.0, 220.0, 12.5, secondary_amp=0.28)
-    dy += st["hair_l"] * np.clip((yy - 272.0) / 220.0, 0.0, 1.0) * (np.cos(ang - 0.8) * 2.4)
-    dx += st["hair_r"] * silky_wave(yy, ang, 445.0, 120.0, 10.5, secondary_amp=0.26)
-    dx += st["coat_l"] * silky_wave(yy, ang, 520.0, 200.0, 13.5, secondary_amp=0.28)
-    dx += st["coat_r"] * silky_wave(yy, ang, 530.0, 190.0, 12.0, secondary_amp=0.28)
+    # Silky storm wind travelling wave on outer hair tips & coat hems (solid torso excluded!)
+    dx += st["hair_l"] * silky_wave(yy, ang, 272.0, 220.0, 5.5, secondary_amp=0.22)
+    dy += st["hair_l"] * np.clip((yy - 272.0) / 220.0, 0.0, 1.0) * (np.cos(ang - 0.8) * 1.2)
+    dx += st["hair_r"] * silky_wave(yy, ang, 445.0, 120.0, 4.5, secondary_amp=0.22)
+    dx += st["coat_l"] * silky_wave(yy, ang, 520.0, 200.0, 5.5, secondary_amp=0.22)
+    dx += st["coat_r"] * silky_wave(yy, ang, 530.0, 190.0, 5.0, secondary_amp=0.22)
 
     buf = warp_and_composite(bg_buf, fg_rgb, st["body_alpha"], xx, yy, dx, dy)
 
