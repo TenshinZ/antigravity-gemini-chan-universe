@@ -5,9 +5,9 @@
     {
       "name": "antigravity-gemini-chan-universe",
       "displayName": "Gemini娘 · 全套星穹宇宙 (Gemini-Chan Universe)",
-      "version": "0.5.0",
-      "description": "Gemini娘全套星穹宇宙电影级动态主题插件（32/32 满额典藏版）：内置 17 套动态主题预设（15 套满屏无重影 Animated WebP 动态壁纸，其中 05–08 突破构图、09–12 卧室特辑与 13–16 浴室特辑均为 8.0s 16fps 三幕剧 KyoAni 弹性缓动 2.5D Live2D + 独立刚体子肢体 + 颅骨根部旋转猫耳/呆毛 + 眼眸微动/腮红 + 交互道具/视差动画，03b 为 11.0s 连续光流，2 套纯 SVG 动态壁纸）与 15 套静态省电变体（共 32 套预设），动态聊天区配备 11 帧输入框上方 Q 版桌宠伴侣。",
-      "logo": "https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/v0.5.0/assets/logo.svg",
+      "version": "0.6.0",
+      "description": "Gemini娘全套星穹宇宙电影级动态主题插件（32/32 满额典藏版 · v0.6.0 全差异化表情）：内置 17 套动态主题预设（15 套满屏无重影 Animated WebP 动态壁纸，其中 05–08 突破构图、09–12 卧室特辑与 13–16 浴室特辑均为 8.0s 16fps 三幕剧 KyoAni 2.5D Live2D；09–16 搭载 16 张全新专属差异化表情关键帧、独立 blink_kf 眨眼键、专属时间轴与场景道具，03b 为 11.0s 连续光流，2 套纯 SVG 动态壁纸）与 15 套静态省电变体（共 32 套预设），动态聊天区配备 11 帧输入框上方 Q 版桌宠伴侣。",
+      "logo": "https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/v0.6.0/assets/logo.svg",
       "author": {
         "name": "thorzhu",
         "url": "https://github.com/thorzhu"
@@ -24,8 +24,8 @@
       ],
       "source": {
         "type": "archive",
-        "url": "https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/download/v0.5.0/antigravity-gemini-chan-universe-v0.5.0.zip",
-        "sha256": "3d7d5fe7f1a35f3ac5f1daa053fe926c8f03c70ff797016b92ae18032144b72a"
+        "url": "https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/download/v0.6.0/antigravity-gemini-chan-universe-v0.6.0.zip",
+        "sha256": "631b3481c6c03879e9d93189a6aed7db243002764c81a7c7a9877aa66788a3c4"
       }
     }
   ]

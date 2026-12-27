@@ -3,18 +3,18 @@
 KyoAni 3-act 2.5D Live2D + independent rigid child limb sprites + AI keyframe DIS
 optical-flow + root-pivoted kemonomimi physics & soulful facial micro-acting
 WebPs for the 4-theme Bedroom Series (09-12):
-  - 09-morning-bed-home.webp     (Warm Light: raised white-stockinged calves kicking playfully
-                                  with cast duvet shadows, wink kf1, ^_^ blush cheek-nuzzle kf2,
-                                  rising teacup steam-heart, golden morning dust motes)
-  - 10-velvet-boudoir-home.webp  (Rose-Plum Dark: gentle stocking-ribbon tug forearm + plushie
-                                  cuddle squeeze, teasing smile kf1, ^_^ blush kashige kf2,
-                                  auto-detected amber fairy-light breathing & crescent moon glow)
-  - 11-vanity-mirror-home.webp   (Amber Dark: graceful raised hair-tuck forearm synced with
-                                  silky hair/chiffon robe wave, shy sidelong glance kf1, ^_^ kf2,
-                                  auto-detected chasing brass vanity bulb shimmer & perfume glints)
-  - 12-gamer-canopy-home.webp    (Canopy Dark: handheld console glow bounce + rising pixel-stars
-                                  & hearts, cheeky wink kf1, ^_^ triumphant smile kf2, shooting
-                                  star across starry bay window, canopy fairy-light shimmer)
+  - 09-morning-bed-home.webp     (Warm Light: sleepy yawn kf1 + stretch & 1x leg curl ->
+                                  peaceful u_u doze kf2 + floppy ears + floating "z Z",
+                                  rising teacup steam, golden morning dust motes)
+  - 10-velvet-boudoir-home.webp  (Rose-Plum Dark: startled double ear perk + shy averted
+                                  fluster kf1 + 3x ribbon fidget -> bashful > < squeeze kf2
+                                  + plushie cuddle lift + "//" blush-steam lines)
+  - 11-vanity-mirror-home.webp   (Amber Dark: languid half-lidded alluring gaze kf1 +
+                                  graceful hair-sweeping arc -> serene downward-lash close kf2,
+                                  chasing brass vanity bulbs & champagne perfume sparkles)
+  - 12-gamer-canopy-home.webp    (Canopy Dark: focused down-right console mash kf1 + 4x bounce
+                                  & cyan/magenta screen flash -> spring head-tilt wide-eye
+                                  impish blep kf2 + star burst & shooting star)
 
 Reuses core KyoAni engine helpers from scripts/build_v2_scenes_live.py without modifying it.
 Reads ONLY repo-contained assets/09..12-*-base.jpg and assets/v3-keyframes/*.webp.
@@ -54,41 +54,149 @@ TIMELINE = v2.TIMELINE
 
 SCENES = ["09", "10", "11", "12"]
 
-# Pixel-verified ROI boxes, keyframe stems, and eye ovals (1280x800, cross-checked against kf_align_audit.png)
+# Pixel-verified ROI boxes, keyframe stems, independent blink_kf, and eye ovals (1280x800)
 CHAR_CONFIGS = {
     "09": {
         "roi": (150, 565, 50, 460),
-        "kf1": "09_morning_wink",
-        "kf2": "09_morning_smile",
+        "kf1": "09_sleepy_yawn",
+        "kf2": "09_drowsy_doze",
+        "blink_kf": "09_morning_smile",
         "eyes": [(276, 274, 342, 336), (364, 256, 430, 322)],
         "zoom": (235, 470, 96, 390),
         "prop_zoom": (685, 925, 76, 365),
     },
     "10": {
         "roi": (680, 1100, 20, 440),
-        "kf1": "10_velvet_tease",
-        "kf2": "10_velvet_smile",
+        "kf1": "10_shy_fluster",
+        "kf2": "10_bashful_squeeze",
+        "blink_kf": "10_velvet_smile",
         "eyes": [(812, 202, 876, 260), (890, 194, 954, 252)],
         "zoom": (760, 990, 48, 325),
         "prop_zoom": (720, 1020, 430, 680),
     },
     "11": {
         "roi": (650, 1080, 60, 480),
-        "kf1": "11_vanity_glance",
-        "kf2": "11_vanity_smile",
+        "kf1": "11_alluring_gaze",
+        "kf2": "11_serene_close",
+        "blink_kf": "11_vanity_smile",
         "eyes": [(756, 224, 818, 286), (844, 226, 906, 288)],
         "zoom": (715, 965, 74, 355),
         "prop_zoom": (645, 790, 265, 535),
     },
     "12": {
         "roi": (120, 520, 40, 440),
-        "kf1": "12_canopy_wink",
-        "kf2": "12_canopy_smile",
+        "kf1": "12_gamer_focus",
+        "kf2": "12_impish_blep",
+        "blink_kf": "12_canopy_smile",
         "eyes": [(260, 226, 322, 284), (332, 238, 390, 296)],
         "zoom": (220, 448, 86, 355),
         "prop_zoom": (360, 560, 320, 480),
     },
 }
+
+SCENE_TIMELINES = {
+    "09": [
+        (0.00, 0.60, "hold", "base", "base"),
+        (0.60, 0.78, "morph", "base", "closed"),
+        (0.78, 1.02, "hold", "closed", "closed"),
+        (1.02, 1.25, "morph", "closed", "base"),
+        (1.25, 1.55, "hold", "base", "base"),
+        (1.55, 2.25, "morph", "base", "kf1"),
+        (2.25, 4.35, "hold", "kf1", "kf1"),
+        (4.35, 4.85, "morph", "kf1", "base"),
+        (4.85, 5.05, "hold", "base", "base"),
+        (5.05, 5.75, "morph", "base", "kf2"),
+        (5.75, 8.65, "hold", "kf2", "kf2"),
+        (8.65, 8.98, "morph", "kf2", "half"),
+        (8.98, 9.30, "morph", "half", "base"),
+        (9.30, 10.00, "hold", "base", "base"),
+    ],
+    "10": [
+        (0.00, 0.42, "hold", "base", "base"),
+        (0.42, 0.56, "morph", "base", "closed"),
+        (0.56, 0.74, "morph", "closed", "base"),
+        (0.74, 0.86, "hold", "base", "base"),
+        (0.86, 0.99, "morph", "base", "closed"),
+        (0.99, 1.14, "morph", "closed", "base"),
+        (1.14, 1.26, "hold", "base", "base"),
+        (1.26, 1.68, "morph", "base", "kf1"),
+        (1.68, 4.55, "hold", "kf1", "kf1"),
+        (4.55, 4.95, "morph", "kf1", "base"),
+        (4.95, 5.15, "hold", "base", "base"),
+        (5.15, 5.58, "morph", "base", "kf2"),
+        (5.58, 8.55, "hold", "kf2", "kf2"),
+        (8.55, 8.85, "morph", "kf2", "half"),
+        (8.85, 9.15, "morph", "half", "base"),
+        (9.15, 10.00, "hold", "base", "base"),
+    ],
+    "11": [
+        (0.00, 0.65, "hold", "base", "base"),
+        (0.65, 0.88, "morph", "base", "closed"),
+        (0.88, 1.15, "morph", "closed", "base"),
+        (1.15, 1.45, "hold", "base", "base"),
+        (1.45, 2.25, "morph", "base", "kf1"),
+        (2.25, 4.85, "hold", "kf1", "kf1"),
+        (4.85, 5.40, "morph", "kf1", "base"),
+        (5.40, 5.65, "hold", "base", "base"),
+        (5.65, 6.25, "morph", "base", "kf2"),
+        (6.25, 8.65, "hold", "kf2", "kf2"),
+        (8.65, 8.98, "morph", "kf2", "half"),
+        (8.98, 9.30, "morph", "half", "base"),
+        (9.30, 10.00, "hold", "base", "base"),
+    ],
+    "12": [
+        (0.00, 0.38, "hold", "base", "base"),
+        (0.38, 0.51, "morph", "base", "closed"),
+        (0.51, 0.65, "morph", "closed", "base"),
+        (0.65, 0.75, "hold", "base", "base"),
+        (0.75, 1.08, "morph", "base", "kf1"),
+        (1.08, 4.45, "hold", "kf1", "kf1"),
+        (4.45, 4.78, "morph", "kf1", "base"),
+        (4.78, 4.85, "hold", "base", "base"),
+        (4.85, 5.22, "morph", "base", "kf2"),
+        (5.22, 8.65, "hold", "kf2", "kf2"),
+        (8.65, 9.15, "morph", "kf2", "base"),
+        (9.15, 10.00, "hold", "base", "base"),
+    ],
+}
+
+POSE_OPENNESS = {
+    "09": {"base": 1.0, "half": 0.45, "closed": 0.0, "kf1": 0.35, "kf2": 0.0},
+    "10": {"base": 1.0, "half": 0.45, "closed": 0.0, "kf1": 1.0, "kf2": 0.0},
+    "11": {"base": 1.0, "half": 0.45, "closed": 0.0, "kf1": 0.55, "kf2": 0.0},
+    "12": {"base": 1.0, "half": 0.45, "closed": 0.0, "kf1": 0.75, "kf2": 1.0},
+}
+
+
+def sample_scene_timeline(key: str, t: float) -> tuple[str, str, str, float]:
+    for t0, t1, kind, pa, pb in SCENE_TIMELINES[key]:
+        if t0 <= t < t1:
+            if kind == "morph":
+                return kind, pa, pb, v2.smoothstep((t - t0) / max(1e-4, t1 - t0))
+            return kind, pa, pb, 0.0
+    return "hold", "base", "base", 0.0
+
+
+def scene_eyes_open_weight(key: str, t: float) -> float:
+    om = POSE_OPENNESS[key]
+    kind, pa, pb, u = sample_scene_timeline(key, t)
+    if kind == "hold":
+        return om[pa]
+    return om[pa] * (1.0 - u) + om[pb] * u
+
+
+def composite_char_scene(key: str, clean_base: np.ndarray, rig: dict, t: float) -> np.ndarray:
+    kind, pa, pb, u = sample_scene_timeline(key, t)
+    if kind == "hold":
+        patch = rig["poses"][pa]
+    else:
+        f_ab, f_ba = rig["flows"][(pa, pb)]
+        patch = v2.morph_roi(rig["poses"][pa], rig["poses"][pb], f_ab, f_ba, rig["gx"], rig["gy"], u)
+    rx0, rx1, ry0, ry1 = rig["roi"]
+    out = clean_base.copy()
+    a = rig["alpha"]
+    out[ry0:ry1, rx0:rx1] = out[ry0:ry1, rx0:rx1] * (1.0 - a) + patch * a
+    return out
 
 FACE_RIGS = {
     "09": {
@@ -187,11 +295,13 @@ def build_char_rig(key: str, clean_base: np.ndarray) -> dict:
 
     p1 = KF_DIR / f"{cfg['kf1']}.webp"
     p2 = KF_DIR / f"{cfg['kf2']}.webp"
-    assert p1.is_file() and p2.is_file(), f"Missing keyframes for scene {key}: {p1}, {p2}"
+    pb = KF_DIR / f"{cfg['blink_kf']}.webp"
+    assert p1.is_file() and p2.is_file() and pb.is_file(), f"Missing keyframes for scene {key}: {p1}, {p2}, {pb}"
 
     roi_base = clean_base[ry0:ry1, rx0:rx1].copy()
     roi_kf1 = v2.load_keyframe_roi(p1, roi_base, rw, rh)
     roi_kf2 = v2.load_keyframe_roi(p2, roi_base, rw, rh)
+    roi_blink = v2.load_keyframe_roi(pb, roi_base, rw, rh)
 
     em = Image.new("L", (rw, rh), 0)
     ed = ImageDraw.Draw(em)
@@ -199,28 +309,21 @@ def build_char_rig(key: str, clean_base: np.ndarray) -> dict:
         ed.ellipse([x0 - rx0, y0 - ry0, x1 - rx0, y1 - ry0], fill=255)
     eye_m = (np.array(em.filter(ImageFilter.GaussianBlur(radius=3.5)), dtype=np.float32) / 255.0)[..., None]
 
-    roi_closed = roi_base * (1.0 - eye_m) + roi_kf2 * eye_m
-    roi_half = roi_base * (1.0 - eye_m * 0.52) + roi_kf2 * (eye_m * 0.52)
+    # Closed/half blink frames come strictly from dedicated blink_kf (independent of kf1/kf2!)
+    roi_closed = roi_base * (1.0 - eye_m) + roi_blink * eye_m
+    roi_half = roi_base * (1.0 - eye_m * 0.52) + roi_blink * (eye_m * 0.52)
 
     poses = {"base": roi_base, "half": roi_half, "closed": roi_closed, "kf1": roi_kf1, "kf2": roi_kf2}
-    print(f"[{key}] Computing bidirectional DIS flows ({rw}x{rh})...")
-    f_b1_ab, f_b1_ba = v2.compute_dis_flow(roi_base, roi_kf1)
-    f_b2_ab, f_b2_ba = v2.compute_dis_flow(roi_base, roi_kf2)
-    f_bh_ab, f_bh_ba = v2.compute_dis_flow(roi_base, roi_half)
-    f_hc_ab, f_hc_ba = v2.compute_dis_flow(roi_half, roi_closed)
-    f_2h_ab, f_2h_ba = v2.compute_dis_flow(roi_kf2, roi_half)
-    flows = {
-        ("base", "kf1"): (f_b1_ab, f_b1_ba),
-        ("kf1", "base"): (f_b1_ba, f_b1_ab),
-        ("base", "kf2"): (f_b2_ab, f_b2_ba),
-        ("kf2", "base"): (f_b2_ba, f_b2_ab),
-        ("base", "half"): (f_bh_ab, f_bh_ba),
-        ("half", "base"): (f_bh_ba, f_bh_ab),
-        ("half", "closed"): (f_hc_ab, f_hc_ba),
-        ("closed", "half"): (f_hc_ba, f_hc_ab),
-        ("kf2", "half"): (f_2h_ab, f_2h_ba),
-        ("half", "kf2"): (f_2h_ba, f_2h_ab),
-    }
+    needed_pairs = set()
+    for _, _, kind, pa, pb_name in SCENE_TIMELINES[key]:
+        if kind == "morph" and pa != pb_name:
+            needed_pairs.add(tuple(sorted((pa, pb_name))))
+    print(f"[{key}] Computing bidirectional DIS flows ({rw}x{rh}) for {len(needed_pairs)} pairs...")
+    flows = {}
+    for pa, pb_name in sorted(needed_pairs):
+        f_ab, f_ba = v2.compute_dis_flow(poses[pa], poses[pb_name])
+        flows[(pa, pb_name)] = (f_ab, f_ba)
+        flows[(pb_name, pa)] = (f_ba, f_ab)
 
     rm = Image.new("L", (rw, rh), 0)
     ImageDraw.Draw(rm).rectangle([14, 14, rw - 14, rh - 14], fill=255)
@@ -393,12 +496,27 @@ def build_morning_state(base: np.ndarray, build_rig: bool = True) -> dict:
     }
 
 
+def draw_sleep_z(draw: ImageDraw.ImageDraw, cx: float, cy: float, size: float, rgba: tuple[int, int, int, int], width: int = 3) -> None:
+    """Crisp vector pastel 'Z' letter (zero font dependency)."""
+    h = size * 0.52
+    w = size * 0.44
+    pts = [(cx - w, cy - h), (cx + w, cy - h), (cx - w, cy + h), (cx + w, cy + h)]
+    draw.line(pts, fill=rgba, width=width, joint="curve")
+
+
+def draw_blush_lines(draw: ImageDraw.ImageDraw, cx: float, cy: float, size: float, rgba: tuple[int, int, int, int]) -> None:
+    """Delicate anime '//' bashful blush-steam lines."""
+    for i in range(3):
+        ox = (i - 1) * (size * 0.44)
+        draw.line([(cx + ox - size * 0.16, cy + size * 0.38), (cx + ox + size * 0.18, cy - size * 0.38)], fill=rgba, width=2)
+
+
 def render_morning_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -> np.ndarray:
     t = phase * STORY_SEC
     ang = 2.0 * math.pi * phase
     br = v2.organic_breath(phase)
-    wink_env = v2.spring_pose(t, 1.55, 5.20, 0.65, 0.70, overshoot=0.06)
-    smile_env = v2.spring_pose(t, 5.45, 9.15, 0.60, 0.70, overshoot=0.08)
+    yawn_env = v2.spring_pose(t, 1.55, 4.85, 0.70, 0.50, overshoot=0.04)
+    doze_env = v2.spring_pose(t, 5.05, 9.30, 0.70, 0.65, overshoot=0.03)
 
     buf = st["bg_clean"].copy()
 
@@ -415,51 +533,48 @@ def render_morning_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float)
     sa = st_arr[..., 3:4] / 255.0
     buf = buf * (1.0 - sa) + st_arr[..., :3] * sa
 
-    # Main character with expression + soulful face micro-acting BEFORE rigid warp
-    fg_rgb = v2.composite_char(st["clean"], st["rig"], t) if st["rig"] is not None else st["clean"]
-    open_w = v2.eyes_open_weight(t)
-    # In Act II wink, viewer's right eye is closed so keep subtle left-eye sparkle gated cleanly
+    # Main character with sleepy yawn -> drowsy u_u doze acting BEFORE rigid warp
+    fg_rgb = composite_char_scene("09", st["clean"], st["rig"], t) if st["rig"] is not None else st["clean"]
+    open_w = scene_eyes_open_weight("09", t)
     fg_rgb = v2.apply_face_micro_acting(
         fg_rgb,
         st["face_micro"],
-        open_w=open_w * (1.0 - 0.45 * wink_env),
-        gaze_dx=0.8 * wink_env,
-        gaze_dy=-0.7 * wink_env,
-        sparkle_str=0.38 + 0.62 * (1.0 - smile_env),
-        brow_lift_px=1.6 * max(wink_env, smile_env),
-        blush_str=0.07 * wink_env + 0.16 * smile_env,
+        open_w=open_w,
+        gaze_dx=0.3 * yawn_env,
+        gaze_dy=0.5 * yawn_env,
+        sparkle_str=0.28 + 0.32 * (1.0 - doze_env),
+        brow_lift_px=1.8 * yawn_env - 0.6 * doze_env,
+        blush_str=0.10 * yawn_env + 0.08 * doze_env,
     )
 
-    torso_deg = math.sin(ang) * 1.1 + 1.4 * smile_env
+    # Sleepy morning stretch lift during yawn, settling softly into pillows during doze
+    torso_deg = math.sin(ang) * 0.9 + 3.8 * yawn_env - 1.2 * doze_env
     dx, dy = v2.rot_disp(xx, yy, 360.0, 480.0, torso_deg, st["torso_w"])
-    dy += st["torso_w"] * (-2.6 * br)
+    dy += st["torso_w"] * (-2.6 * br - 5.5 * yawn_env + 1.8 * doze_env)
 
-    head_deg = math.sin(ang + 0.5) * 1.6 - 3.6 * wink_env + 4.4 * smile_env
+    head_deg = math.sin(ang + 0.4) * 1.4 - 4.2 * yawn_env + 4.8 * doze_env
     hdx, hdy = v2.rot_disp(xx, yy, 345.0, 388.0, head_deg, st["head_w"])
     dx += hdx
     dy += hdy
 
-    # Root-pivoted kemonomimi (curious piku twitch during wink + petan happy droop on ^_^) + ahoge wag
-    tw_l = v2.piku_ear_twitch(t, 1.95)
-    tw_r = v2.piku_ear_twitch(t, 5.15)
-    ear_l_deg = -7.2 * tw_l - 6.8 * smile_env
-    ear_r_deg = 6.5 * tw_r + 6.8 * smile_env
-    ahoge_deg = math.sin(ang) * 4.8 + 11.0 * smile_env * math.sin(ang * 2.0) - 4.0 * wink_env
+    # Sleepy floppy droopy cat ears (no energetic piku twitch!) + calm lazy ahoge
+    droop = max(yawn_env, doze_env)
+    ear_l_deg = -9.5 * droop - 2.0 * math.sin(ang)
+    ear_r_deg = 9.5 * droop + 2.0 * math.sin(ang)
+    ahoge_deg = math.sin(ang) * 3.8 - 6.5 * doze_env + 5.0 * yawn_env
     dx, dy = v2.add_kemonomimi_disp(dx, dy, xx, yy, st["face_micro"], ear_l_deg, ear_r_deg, ahoge_deg)
 
     # Silky hair wave flowing through her ice-blue-lavender tips
-    dx += st["hair_r"] * v2.silky_wave(yy, ang, 240.0, 260.0, 9.5 + 4.0 * smile_env, secondary_amp=0.25)
-    dx += st["hair_l"] * v2.silky_wave(yy, ang + 0.8, 250.0, 230.0, 5.5, secondary_amp=0.20)
+    dx += st["hair_r"] * v2.silky_wave(yy, ang, 240.0, 260.0, 8.8 + 3.6 * yawn_env, secondary_amp=0.22)
+    dx += st["hair_l"] * v2.silky_wave(yy, ang + 0.8, 250.0, 230.0, 4.8, secondary_amp=0.18)
 
     buf = v2.warp_and_composite(buf, fg_rgb, st["body_alpha"], xx, yy, dx, dy)
 
-    # Independent playfully kicking white-stockinged lower legs (calm Act I -> playful pause -> joyful kicks!)
-    pause_env = v2.window_env(t, 1.70, 3.80, 0.45, 0.45)
-    kick_env = v2.spring_pose(t, 5.40, 9.15, 0.55, 0.65, overshoot=0.05)
-    leg_amp = 6.5 * (1.0 - pause_env) + 2.4 * pause_env + 3.2 * kick_env
-    th = 2.0 * ang
-    back_deg = (math.sin(th + math.pi) + 0.16 * math.sin(2.0 * (th + math.pi))) * leg_amp
-    front_deg = (math.sin(th) + 0.16 * math.sin(2.0 * th)) * leg_amp
+    # Slow 1x stretch-and-curl of raised calves during yawn -> calm sleepy rest during doze
+    leg_amp = 4.2 * (1.0 - doze_env) + 5.8 * yawn_env + 1.2 * doze_env
+    th = ang
+    back_deg = (math.sin(th + math.pi) * leg_amp) - 3.6 * yawn_env
+    front_deg = (math.sin(th) * leg_amp) + 4.4 * yawn_env
 
     lb_rgb, lb_a = st["leg_back"]
     lf_rgb, lf_a = st["leg_front"]
@@ -475,7 +590,7 @@ def render_morning_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float)
     )
 
     # Warm golden morning sunbeam breathing + floating dust motes (masked to right window corridor)
-    beam_str = 6.5 + 8.5 * (0.5 + 0.5 * math.sin(ang)) + 4.0 * smile_env
+    beam_str = 6.5 + 8.5 * (0.5 + 0.5 * math.sin(ang)) + 3.0 * doze_env
     buf[..., 0] += st["sunbeams"] * beam_str * 1.00
     buf[..., 1] += st["sunbeams"] * beam_str * 0.90
     buf[..., 2] += st["sunbeams"] * beam_str * 0.68
@@ -487,17 +602,24 @@ def render_morning_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float)
         py = my - math.cos(ang + mph * 0.7) * amp * 0.45
         al = int(122 * (0.35 + 0.65 * (0.5 + 0.5 * math.sin(2.0 * ang + mph))))
         fd.ellipse([px - mr, py - mr, px + mr, py + mr], fill=(255, 246, 214, al))
+
+    # Soft pastel lavender-gold "z Z" floating sleep letters rising above ahoge during drowsy doze
+    if 5.50 <= t <= 8.95:
+        for idx, (ox, sz, off, col) in enumerate([
+            (356.0, 14.0, 0.00, (176, 152, 232)),
+            (380.0, 20.0, 0.32, (238, 186, 112)),
+            (404.0, 16.0, 0.64, (196, 164, 240)),
+        ]):
+            u = ((t - 5.50) / 3.45 + off) % 1.0
+            px = ox + math.sin(u * 2.0 * math.pi + idx) * 8.0
+            py = 114.0 - u * 66.0
+            fade = v2.smoothstep(u / 0.22) * (1.0 - v2.smoothstep((u - 0.68) / 0.32)) * doze_env
+            if fade > 0.04:
+                draw_sleep_z(fd, px, py, sz * (0.85 + 0.25 * u), (*col, int(218 * fade)), width=3 if sz >= 18 else 2)
+
     fg_arr = np.array(ov_fg, dtype=np.float32)
     fa = fg_arr[..., 3:4] / 255.0
     buf = buf * (1.0 - fa) + fg_arr[..., :3] * fa
-
-    # Delicate peach-rose floating heart in Act III ^_^ smile
-    if 5.7 <= t <= 9.2:
-        u = (t - 5.7) / 3.5
-        hx = 482.0 + math.sin(u * math.pi * 2.0) * 14.0
-        hy = 186.0 - u * 72.0
-        ha = v2.smoothstep(u / 0.18) * (1.0 - v2.smoothstep((u - 0.72) / 0.28))
-        draw_tinted_heart(buf, hx, hy, 15.0 + 4.0 * u, math.sin(u * math.pi * 2.0) * 0.16, ha, (255, 132, 168), (255, 224, 232))
 
     return np.clip(buf, 0, 255).astype(np.uint8)
 
@@ -568,8 +690,8 @@ def render_velvet_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
     t = phase * STORY_SEC
     ang = 2.0 * math.pi * phase
     br = v2.organic_breath(phase)
-    tease_env = v2.spring_pose(t, 1.55, 5.20, 0.65, 0.72, overshoot=0.06)
-    smile_env = v2.spring_pose(t, 5.45, 9.15, 0.60, 0.72, overshoot=0.08)
+    fluster_env = v2.spring_pose(t, 1.26, 4.95, 0.42, 0.40, overshoot=0.08)
+    squeeze_env = v2.spring_pose(t, 5.15, 9.15, 0.43, 0.60, overshoot=0.06)
 
     buf = st["bg_clean"].copy()
 
@@ -594,63 +716,67 @@ def render_velvet_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         tw = 0.05 + 0.14 * (0.5 + 0.5 * math.sin(2.0 * ang + idx * 0.9))
         v2.add_radial_glow(buf, xx, yy, bx, by, br_r, br_r, (255, 206, 132), tw)
 
-    fg_rgb = v2.composite_char(st["clean"], st["rig"], t) if st["rig"] is not None else st["clean"]
-    open_w = v2.eyes_open_weight(t)
+    fg_rgb = composite_char_scene("10", st["clean"], st["rig"], t) if st["rig"] is not None else st["clean"]
+    open_w = scene_eyes_open_weight("10", t)
     fg_rgb = v2.apply_face_micro_acting(
         fg_rgb,
         st["face_micro"],
         open_w=open_w,
-        gaze_dx=-1.4 * tease_env,
-        gaze_dy=-0.9 * tease_env,
-        sparkle_str=0.40 + 0.60 * tease_env,
-        brow_lift_px=1.5 * max(tease_env, smile_env),
-        blush_str=0.08 * tease_env + 0.17 * smile_env,
+        gaze_dx=-2.2 * fluster_env,
+        gaze_dy=1.2 * fluster_env,
+        sparkle_str=0.35 + 0.65 * fluster_env,
+        brow_lift_px=1.6 * fluster_env - 1.2 * squeeze_env,
+        blush_str=0.14 * fluster_env + 0.22 * squeeze_env,
     )
 
-    torso_deg = math.sin(ang) * 1.1 - 1.5 * tease_env + 1.4 * smile_env
+    torso_deg = math.sin(ang) * 1.1 + 1.8 * fluster_env - 2.2 * squeeze_env
     dx, dy = v2.rot_disp(xx, yy, 900.0, 560.0, torso_deg, st["torso_w"])
-    dy += st["torso_w"] * (-2.6 * br)
+    dy += st["torso_w"] * (-2.6 * br + 1.6 * squeeze_env)
 
-    # Cozy cat-plushie cuddle micro-squeeze synced to breath + Act III smile
-    squeeze = 0.5 + 0.5 * math.sin(ang) + 0.7 * smile_env
-    dx += st["plush_w"] * (2.6 * squeeze)
-    dy += st["plush_w"] * (-2.4 * squeeze)
+    # Lift cat plushie defensively closer toward chin when flustered / squeezing eyes
+    shy_hold = max(fluster_env, squeeze_env)
+    dx += st["plush_w"] * (2.5 * fluster_env + 6.0 * squeeze_env)
+    dy += st["plush_w"] * (-11.0 * shy_hold)
 
-    head_deg = math.sin(ang + 0.4) * 2.0 + 4.4 * tease_env - 6.2 * smile_env
+    head_deg = math.sin(ang + 0.4) * 1.8 + 5.0 * fluster_env - 6.8 * squeeze_env
     hdx, hdy = v2.rot_disp(xx, yy, 892.0, 300.0, head_deg, st["head_w"])
     dx += hdx
     dy += hdy
 
-    tw_l = v2.piku_ear_twitch(t, 2.15)
-    tw_r = v2.piku_ear_twitch(t, 4.90)
-    ear_l_deg = -7.6 * tw_l - 7.8 * smile_env
-    ear_r_deg = 8.2 * tw_r + 7.8 * smile_env
-    ahoge_deg = math.sin(ang) * 5.8 + 13.0 * smile_env * math.sin(ang * 2.0) - 4.5 * tease_env
+    # Startled double ear perk ("piku! piku!") into shy flat pin-back during > < squeeze
+    tw_l = v2.piku_ear_twitch(t, 1.26) + 0.75 * v2.piku_ear_twitch(t, 1.66)
+    tw_r = v2.piku_ear_twitch(t, 1.30) + 0.75 * v2.piku_ear_twitch(t, 1.70)
+    ear_l_deg = 3.2 * fluster_env - 6.5 * tw_l - 9.2 * squeeze_env
+    ear_r_deg = -3.2 * fluster_env + 6.5 * tw_r + 9.2 * squeeze_env
+    ahoge_deg = math.sin(ang) * 5.0 - 8.5 * fluster_env + 11.0 * squeeze_env * math.sin(ang * 3.0)
     dx, dy = v2.add_kemonomimi_disp(dx, dy, xx, yy, st["face_micro"], ear_l_deg, ear_r_deg, ahoge_deg)
 
-    dx += st["hair_r"] * v2.silky_wave(yy, ang, 210.0, 250.0, 14.0 + 6.5 * smile_env, secondary_amp=0.28)
+    dx += st["hair_r"] * v2.silky_wave(yy, ang, 210.0, 250.0, 14.0 + 5.5 * squeeze_env, secondary_amp=0.28)
 
     buf = v2.warp_and_composite(buf, fg_rgb, st["body_alpha"], xx, yy, dx, dy)
 
-    # Delicate stocking-ribbon fidget forearm (rigid pivot at elbow)
-    tug_deg = 4.2 * math.sin(ang) + 5.8 * tease_env * math.sin(ang * 2.0) - 2.2 * smile_env
+    # Nervous rapid 3x stocking-ribbon fidget forearm (rigid pivot at elbow)
+    tug_deg = 2.4 * math.sin(ang) + 6.4 * fluster_env * math.sin(3.0 * ang) + 3.0 * squeeze_env * math.sin(2.0 * ang)
     ar_rgb, ar_a = st["arm_tug"]
     buf = v2.render_rigid_sublayer(buf, ar_rgb, ar_a, 992.0, 502.0, tug_deg)
 
-    # Soft floating rose-gold hearts & fairy sparkles in Act III
-    if 5.65 <= t <= 9.2:
-        u = (t - 5.65) / 3.55
-        hx = 738.0 + math.sin(u * math.pi * 2.0) * 16.0
-        hy = 185.0 - u * 70.0
-        ha = v2.smoothstep(u / 0.18) * (1.0 - v2.smoothstep((u - 0.70) / 0.30))
-        draw_tinted_heart(buf, hx, hy, 15.5 + 3.5 * u, math.sin(u * math.pi * 2.0) * 0.18, ha, (255, 130, 178), (255, 224, 240))
-        ov_sp = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        sd = ImageDraw.Draw(ov_sp)
-        v2.draw_star4(sd, hx + 28.0, hy - 10.0, 4.2, (255, 218, 154, int(195 * ha)))
-        v2.draw_star4(sd, hx - 26.0, hy + 18.0, 3.4, (255, 168, 212, int(185 * ha)))
-        sp_arr = np.array(ov_sp, dtype=np.float32)
-        sa = sp_arr[..., 3:4] / 255.0
-        buf = buf * (1.0 - sa) + sp_arr[..., :3] * sa
+    # Delicate anime "//" bashful blush-steam lines near upper-left temple during > < squeeze (no hearts)
+    if 5.35 <= t <= 8.85:
+        u = (t - 5.35) / 3.50
+        fade = v2.smoothstep(u / 0.16) * (1.0 - v2.smoothstep((u - 0.72) / 0.28)) * squeeze_env
+        ov_bl = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        bd_bl = ImageDraw.Draw(ov_bl)
+        draw_blush_lines(bd_bl, 742.0, 128.0 - 8.0 * math.sin(u * math.pi * 2.0), 22.0, (255, 134, 166, int(196 * fade)))
+        if 5.8 <= t <= 8.5:
+            puff_u = ((t - 5.8) / 1.35) % 1.0
+            px = 736.0 - puff_u * 26.0
+            py = 166.0 - puff_u * 34.0
+            pf = v2.smoothstep(puff_u / 0.25) * (1.0 - v2.smoothstep((puff_u - 0.55) / 0.45)) * fade
+            r_p = 6.0 + 7.0 * puff_u
+            bd_bl.ellipse([px - r_p, py - r_p, px + r_p, py + r_p], fill=(255, 206, 222, int(125 * pf)))
+        bl_arr = np.array(ov_bl.filter(ImageFilter.GaussianBlur(radius=0.8)), dtype=np.float32)
+        ba_bl = bl_arr[..., 3:4] / 255.0
+        buf = buf * (1.0 - ba_bl) + bl_arr[..., :3] * ba_bl
 
     return np.clip(buf, 0, 255).astype(np.uint8)
 
@@ -727,8 +853,8 @@ def render_vanity_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
     t = phase * STORY_SEC
     ang = 2.0 * math.pi * phase
     br = v2.organic_breath(phase)
-    glance_env = v2.spring_pose(t, 1.55, 5.20, 0.68, 0.72, overshoot=0.06)
-    smile_env = v2.spring_pose(t, 5.45, 9.15, 0.60, 0.72, overshoot=0.08)
+    alluring_env = v2.spring_pose(t, 1.45, 5.40, 0.80, 0.55, overshoot=0.03)
+    serene_env = v2.spring_pose(t, 5.65, 9.30, 0.60, 0.65, overshoot=0.03)
 
     buf = st["bg_clean"].copy()
 
@@ -738,13 +864,25 @@ def render_vanity_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         tw = 0.04 + 0.13 * (0.5 + 0.5 * math.sin(ang - (idx / n_b) * 2.0 * math.pi))
         v2.add_radial_glow(buf, xx, yy, bx, by, br_r * 1.15, br_r * 1.15, (255, 214, 138), tw)
 
-    # Crystal perfume bottle sparkle glints + soft right window bokeh motes
+    # Crystal perfume bottle sparkle glints + drifting champagne perfume-mist cluster + window bokeh
     ov_bg = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     bd = ImageDraw.Draw(ov_bg)
     for gx, gy, gph in st["glints"]:
         sp = max(0.0, math.sin(2.0 * ang + gph)) ** 3
         if sp > 0.12:
             v2.draw_star4(bd, gx, gy, 3.0 + 3.2 * sp, (255, 240, 206, int(215 * sp)))
+    for idx, (px0, py0, off, sz) in enumerate([
+        (256.0, 526.0, 0.00, 3.6),
+        (288.0, 514.0, 0.25, 2.8),
+        (318.0, 504.0, 0.50, 4.0),
+        (344.0, 518.0, 0.72, 3.0),
+        (304.0, 536.0, 0.15, 2.6),
+    ]):
+        u = (phase + off) % 1.0
+        px = px0 + math.sin(u * 2.0 * math.pi + idx) * 16.0
+        py = py0 - u * 112.0
+        fade = v2.smoothstep(u / 0.18) * (1.0 - v2.smoothstep((u - 0.65) / 0.35))
+        v2.draw_star4(bd, px, py, sz * (0.7 + 0.5 * math.sin(u * math.pi)), (255, 232, 178, int(205 * fade)))
     for mx, my, mr, mph in st["motes"]:
         px = mx + math.sin(ang + mph) * 10.0
         py = my - math.cos(ang + mph * 0.8) * 12.0
@@ -754,53 +892,44 @@ def render_vanity_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
     ba = bg_arr[..., 3:4] / 255.0
     buf = buf * (1.0 - ba) + bg_arr[..., :3] * ba
 
-    fg_rgb = v2.composite_char(st["clean"], st["rig"], t) if st["rig"] is not None else st["clean"]
-    open_w = v2.eyes_open_weight(t)
+    fg_rgb = composite_char_scene("11", st["clean"], st["rig"], t) if st["rig"] is not None else st["clean"]
+    open_w = scene_eyes_open_weight("11", t)
     fg_rgb = v2.apply_face_micro_acting(
         fg_rgb,
         st["face_micro"],
         open_w=open_w,
-        gaze_dx=-1.8 * glance_env,
-        gaze_dy=-0.4 * glance_env,
-        sparkle_str=0.40 + 0.60 * glance_env,
-        brow_lift_px=1.4 * max(glance_env, smile_env),
-        blush_str=0.08 * glance_env + 0.17 * smile_env,
+        gaze_dx=0.0,
+        gaze_dy=0.3 * alluring_env,
+        sparkle_str=0.45 + 0.45 * alluring_env,
+        brow_lift_px=1.0 * alluring_env,
+        blush_str=0.09 * alluring_env + 0.10 * serene_env,
     )
 
-    torso_deg = math.sin(ang) * 1.1 - 1.4 * glance_env + 1.5 * smile_env
+    torso_deg = math.sin(ang) * 0.9 - 1.2 * alluring_env + 1.2 * serene_env
     dx, dy = v2.rot_disp(xx, yy, 860.0, 620.0, torso_deg, st["torso_w"])
     dy += st["torso_w"] * (-2.6 * br)
 
-    head_deg = math.sin(ang + 0.4) * 2.0 - 5.2 * glance_env + 5.8 * smile_env
+    head_deg = math.sin(ang + 0.4) * 1.4 - 3.6 * alluring_env + 3.2 * serene_env
     hdx, hdy = v2.rot_disp(xx, yy, 845.0, 336.0, head_deg, st["head_w"])
     dx += hdx
     dy += hdy
 
-    tw_l = v2.piku_ear_twitch(t, 2.05)
-    tw_r = v2.piku_ear_twitch(t, 5.00)
-    ear_l_deg = -7.8 * tw_l - 7.6 * smile_env
-    ear_r_deg = 7.2 * tw_r + 7.6 * smile_env
-    ahoge_deg = math.sin(ang) * 5.6 + 12.5 * smile_env * math.sin(ang * 2.0) - 4.5 * glance_env
+    # Calm poised cat ears (zero comic droop or twitch!) + gentle flowing ahoge
+    ear_l_deg = -2.2 * math.sin(ang)
+    ear_r_deg = 2.2 * math.sin(ang)
+    ahoge_deg = math.sin(ang) * 4.2 - 3.0 * alluring_env + 3.0 * serene_env
     dx, dy = v2.add_kemonomimi_disp(dx, dy, xx, yy, st["face_micro"], ear_l_deg, ear_r_deg, ahoge_deg)
 
     # Silky hair wave + soft dusty-rose chiffon robe sleeve drift
-    dx += st["hair_r"] * v2.silky_wave(yy, ang, 235.0, 265.0, 14.5 + 6.5 * smile_env, secondary_amp=0.28)
-    dx += st["robe_w"] * v2.silky_wave(yy, ang + 0.6, 440.0, 210.0, 9.5, secondary_amp=0.22)
+    dx += st["hair_r"] * v2.silky_wave(yy, ang, 235.0, 265.0, 15.0 + 5.5 * alluring_env, secondary_amp=0.25)
+    dx += st["robe_w"] * v2.silky_wave(yy, ang + 0.6, 440.0, 210.0, 10.0, secondary_amp=0.22)
 
     buf = v2.warp_and_composite(buf, fg_rgb, st["body_alpha"], xx, yy, dx, dy)
 
-    # Graceful raised hand gently tucking her hair strand in Act II -> relaxing in Act III
-    arm_deg = 6.8 * glance_env - 2.0 * smile_env + math.sin(ang) * 2.4
+    # Graceful sweeping hair-tucking forearm arc synced to alluring gaze -> soft exhale
+    arm_deg = 8.5 * alluring_env - 1.5 * serene_env + 1.8 * math.sin(ang)
     al_rgb, al_a = st["arm_l"]
     buf = v2.render_rigid_sublayer(buf, al_rgb, al_a, 690.0, 496.0, arm_deg)
-
-    # Delicate champagne-pink floating heart in Act III ^_^ smile
-    if 5.65 <= t <= 9.2:
-        u = (t - 5.65) / 3.55
-        hx = 678.0 + math.sin(u * math.pi * 2.0) * 14.0
-        hy = 186.0 - u * 68.0
-        ha = v2.smoothstep(u / 0.18) * (1.0 - v2.smoothstep((u - 0.70) / 0.30))
-        draw_tinted_heart(buf, hx, hy, 14.5 + 3.5 * u, math.sin(u * math.pi * 2.0) * 0.15, ha, (255, 168, 186), (255, 234, 224))
 
     return np.clip(buf, 0, 255).astype(np.uint8)
 
@@ -866,8 +995,8 @@ def render_canopy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
     t = phase * STORY_SEC
     ang = 2.0 * math.pi * phase
     br = v2.organic_breath(phase)
-    wink_env = v2.spring_pose(t, 1.55, 5.20, 0.65, 0.72, overshoot=0.06)
-    smile_env = v2.spring_pose(t, 5.45, 9.15, 0.60, 0.72, overshoot=0.08)
+    focus_env = v2.spring_pose(t, 0.75, 4.78, 0.33, 0.33, overshoot=0.05)
+    blep_env = v2.spring_pose(t, 4.85, 9.15, 0.37, 0.50, overshoot=0.14)
 
     # Subtle canopy gauze curtain breeze (right city skyline stays 100% byte-locked!)
     curtain_dx = st["canopy_w"] * np.sin(ang + yy / 155.0) * 3.8
@@ -885,8 +1014,8 @@ def render_canopy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
     for sx, sy, sr, sph in st["twinkles"]:
         sp = 0.25 + 0.75 * (0.5 + 0.5 * math.sin(2.0 * ang + sph))
         v2.draw_star4(sd, sx, sy, sr * (0.7 + 0.5 * sp), (214, 238, 255, int(195 * sp)))
-    if 1.9 <= t <= 3.7:
-        u = (t - 1.9) / 1.8
+    if 5.2 <= t <= 7.0:
+        u = (t - 5.2) / 1.8
         mx0 = 1205.0 - u * 355.0
         my0 = 56.0 + u * 138.0
         al = v2.smoothstep(u / 0.15) * (1.0 - v2.smoothstep((u - 0.65) / 0.35))
@@ -896,73 +1025,74 @@ def render_canopy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
     sa = (sky_arr[..., 3:4] / 255.0) * st["sky_mask"][..., None]
     buf = buf * (1.0 - sa) + sky_arr[..., :3] * sa
 
-    fg_rgb = v2.composite_char(st["clean"], st["rig"], t) if st["rig"] is not None else st["clean"]
-    open_w = v2.eyes_open_weight(t)
+    fg_rgb = composite_char_scene("12", st["clean"], st["rig"], t) if st["rig"] is not None else st["clean"]
+    open_w = scene_eyes_open_weight("12", t)
     fg_rgb = v2.apply_face_micro_acting(
         fg_rgb,
         st["face_micro"],
-        open_w=open_w * (1.0 - 0.45 * wink_env),
-        gaze_dx=1.2 * wink_env,
-        gaze_dy=-0.4 * wink_env,
-        sparkle_str=0.40 + 0.60 * (1.0 - smile_env),
-        brow_lift_px=1.5 * max(wink_env, smile_env),
-        blush_str=0.07 * wink_env + 0.17 * smile_env,
+        open_w=open_w,
+        gaze_dx=2.2 * focus_env,
+        gaze_dy=1.8 * focus_env,
+        sparkle_str=0.40 + 0.60 * blep_env,
+        brow_lift_px=-0.8 * focus_env + 2.0 * blep_env,
+        blush_str=0.06 * focus_env + 0.12 * blep_env,
     )
 
-    torso_deg = math.sin(ang) * 1.1 + 1.4 * smile_env
+    torso_deg = math.sin(ang) * 1.1 + 1.8 * focus_env - 2.0 * blep_env
     dx, dy = v2.rot_disp(xx, yy, 320.0, 560.0, torso_deg, st["torso_w"])
-    dy += st["torso_w"] * (-2.6 * br)
+    dy += st["torso_w"] * (-2.6 * br - 2.8 * blep_env)
 
-    head_deg = math.sin(ang + 0.4) * 2.0 + 5.2 * wink_env - 6.0 * smile_env
+    # Focused head tilt down-right toward console -> snappy spring tilt UP into impish blep!
+    head_deg = math.sin(ang + 0.4) * 1.5 + 6.5 * focus_env - 7.2 * blep_env
     hdx, hdy = v2.rot_disp(xx, yy, 336.0, 322.0, head_deg, st["head_w"])
     dx += hdx
     dy += hdy
 
-    # Playful handheld console micro-tilt + cozy raised-knee sway
-    cdx, cdy = v2.rot_disp(xx, yy, 444.0, 396.0, math.sin(ang * 2.0) * 4.8 * (0.4 + 0.6 * wink_env), st["console_w"])
+    # Rapid 4x button-mash console bounce during focused gaming -> celebratory pop on blep
+    c_deg = 5.2 * focus_env * math.sin(4.0 * ang) + 3.0 * blep_env * math.sin(2.0 * ang)
+    cdx, cdy = v2.rot_disp(xx, yy, 444.0, 396.0, c_deg, st["console_w"])
     dx += cdx
-    dy += cdy - st["console_w"] * (5.2 * wink_env + 3.4 * smile_env)
-    kdx, kdy = v2.rot_disp(xx, yy, 540.0, 565.0, math.sin(ang) * 3.4 + 4.0 * smile_env, st["knee_w"])
+    dy += cdy - st["console_w"] * (4.0 * focus_env + 6.2 * blep_env)
+    kdx, kdy = v2.rot_disp(xx, yy, 540.0, 565.0, math.sin(ang * 2.0) * 3.8 * (0.4 + 0.6 * blep_env), st["knee_w"])
     dx += kdx
     dy += kdy
 
-    tw_l = v2.piku_ear_twitch(t, 2.00)
-    tw_r = v2.piku_ear_twitch(t, 5.10)
-    ear_l_deg = -7.8 * tw_l - 7.8 * smile_env
-    ear_r_deg = 7.6 * tw_r + 7.8 * smile_env
-    ahoge_deg = math.sin(ang) * 5.8 + 13.0 * smile_env * math.sin(ang * 2.0) - 4.5 * wink_env
+    # Perked triumphant ears & excited bouncy ahoge wag during impish blep
+    ear_l_deg = 2.5 * focus_env + 4.2 * blep_env
+    ear_r_deg = -2.5 * focus_env - 4.2 * blep_env
+    ahoge_deg = math.sin(ang) * 5.0 - 4.0 * focus_env + 16.0 * blep_env * math.sin(3.0 * ang)
     dx, dy = v2.add_kemonomimi_disp(dx, dy, xx, yy, st["face_micro"], ear_l_deg, ear_r_deg, ahoge_deg)
 
-    dx += st["hair_l"] * v2.silky_wave(yy, ang, 230.0, 260.0, 13.5 + 5.5 * smile_env, secondary_amp=0.28)
+    dx += st["hair_l"] * v2.silky_wave(yy, ang, 230.0, 260.0, 13.5 + 5.5 * blep_env, secondary_amp=0.28)
 
     buf = v2.warp_and_composite(buf, fg_rgb, st["fg_alpha"], xx, yy, dx, dy)
 
-    # Pastel handheld console screen-light bounce on chin/shirt & rising pixel-stars / hearts!
-    glow_p = 0.06 + 0.08 * (0.5 + 0.5 * math.sin(2.0 * ang)) + 0.08 * wink_env
-    v2.add_radial_glow(buf, xx, yy, 442.0, 388.0, 96.0, 68.0, (162, 224, 255), glow_p)
-    v2.add_radial_glow(buf, xx, yy, 388.0, 360.0, 68.0, 56.0, (255, 146, 204), glow_p * 0.72)
+    # Alternating pulsing cyan/magenta console screen flash during rapid 4x button mash
+    flash = 0.5 + 0.5 * math.sin(4.0 * ang)
+    cyan_p = (0.06 + 0.14 * flash * focus_env + 0.08 * blep_env)
+    mag_p = (0.05 + 0.14 * (1.0 - flash) * focus_env + 0.08 * blep_env)
+    v2.add_radial_glow(buf, xx, yy, 442.0, 388.0, 96.0, 68.0, (148, 232, 255), cyan_p)
+    v2.add_radial_glow(buf, xx, yy, 388.0, 360.0, 72.0, 58.0, (255, 136, 206), mag_p)
 
-    if 1.65 <= t <= 9.15:
+    # Crisp cyan/gold/pink pixel-star victory burst rising from console during impish blep (no hearts!)
+    if 4.95 <= t <= 9.05:
         ov_p = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         pd = ImageDraw.Draw(ov_p)
         specs = [
-            (416.0, 338.0, 0.00, "heart", (255, 134, 198)),
-            (462.0, 344.0, 0.32, "star", (130, 226, 255)),
-            (436.0, 330.0, 0.64, "star", (255, 222, 138)),
+            (412.0, 332.0, 0.00, (130, 234, 255), 5.4),
+            (456.0, 338.0, 0.22, (255, 224, 132), 4.8),
+            (436.0, 326.0, 0.45, (255, 142, 206), 4.2),
+            (474.0, 344.0, 0.68, (158, 240, 255), 4.0),
+            (398.0, 346.0, 0.84, (255, 212, 148), 3.6),
         ]
-        for bx0, by0, off, kind, col in specs:
-            u = ((phase * 2.0 + off) % 1.0)
-            px = bx0 + math.sin(u * 2.5 * math.pi + off * 7.0) * 18.0
-            py = by0 - u * 96.0
-            fade = v2.smoothstep(u / 0.16) * (1.0 - v2.smoothstep((u - 0.65) / 0.35))
-            env = max(wink_env, smile_env)
-            al = int(208 * fade * env)
-            if al < 8:
-                continue
-            if kind == "heart":
-                draw_pixel_heart(pd, px, py, 8.2 + 2.5 * u, (*col, al))
-            else:
-                v2.draw_star4(pd, px, py, 4.4 + 1.4 * u, (*col, al))
+        for bx0, by0, off, col, sz in specs:
+            u = ((t - 4.95) / 2.05 + off) % 1.0
+            px = bx0 + math.sin(u * 2.5 * math.pi + off * 7.0) * 20.0
+            py = by0 - u * 102.0
+            fade = v2.smoothstep(u / 0.14) * (1.0 - v2.smoothstep((u - 0.65) / 0.35)) * blep_env
+            al = int(222 * fade)
+            if al >= 8:
+                v2.draw_star4(pd, px, py, sz * (0.85 + 0.35 * u), (*col, al))
         p_arr = np.array(ov_p, dtype=np.float32)
         pa = p_arr[..., 3:4] / 255.0
         buf = buf * (1.0 - pa) + p_arr[..., :3] * pa
@@ -1020,8 +1150,8 @@ def save_face_audit(scenes: list[str], out_dir: Path) -> None:
         items = [
             ("base", np.clip(base[zy0:zy1, zx0:zx1], 0, 255).astype(np.uint8)),
             ("act1 (0.04)", render_fn(st, xx, yy, 0.04)[zy0:zy1, zx0:zx1]),
-            ("act2 (0.28)", render_fn(st, xx, yy, 0.28)[zy0:zy1, zx0:zx1]),
-            ("act3 (0.68)", render_fn(st, xx, yy, 0.68)[zy0:zy1, zx0:zx1]),
+            ("act2 (0.30)", render_fn(st, xx, yy, 0.30)[zy0:zy1, zx0:zx1]),
+            ("act3 (0.70)", render_fn(st, xx, yy, 0.70)[zy0:zy1, zx0:zx1]),
         ]
         for col_idx, (lbl, arr) in enumerate(items):
             x = 4 + col_idx * (tw + 4)
@@ -1046,8 +1176,8 @@ def save_pose_audit(scenes: list[str], out_dir: Path) -> None:
         base = np.array(Image.open(ASSETS_DIR / f"{stem}-base.jpg").convert("RGB").resize((W, H), Image.Resampling.LANCZOS), dtype=np.float32)
         st = build_fn(base, build_rig=True)
         f0 = render_fn(st, xx, yy, 0.0)
-        f1 = render_fn(st, xx, yy, 0.28)
-        f2 = render_fn(st, xx, yy, 0.68)
+        f1 = render_fn(st, xx, yy, 0.30)
+        f2 = render_fn(st, xx, yy, 0.70)
         g0 = cv2.cvtColor(f0, cv2.COLOR_RGB2GRAY)
         g1 = cv2.cvtColor(f1, cv2.COLOR_RGB2GRAY)
         g2 = cv2.cvtColor(f2, cv2.COLOR_RGB2GRAY)
@@ -1059,7 +1189,7 @@ def save_pose_audit(scenes: list[str], out_dir: Path) -> None:
         fg_mag = mag[fg_b] if fg_b.any() else mag.ravel()
         print(f"POSE_FLOW {key} ({stem}): fg_p95={np.percentile(fg_mag, 95):.1f}px, fg_max={fg_mag.max():.1f}px")
         heat = cv2.applyColorMap(np.clip(mag * 4.5, 0, 255).astype(np.uint8), cv2.COLORMAP_INFERNO)[..., ::-1]
-        for col_idx, (lbl, arr) in enumerate([("f0 (base)", f0), ("act2 (0.28)", f1), ("act3 (0.68)", f2), ("flow*4.5", heat)]):
+        for col_idx, (lbl, arr) in enumerate([("f0 (base)", f0), ("act2 (0.30)", f1), ("act3 (0.70)", f2), ("flow*4.5", heat)]):
             x = 4 + col_idx * (tw + 4)
             y = 4 + row_idx * (th + 4)
             sheet.paste(Image.fromarray(arr).resize((tw, th), Image.Resampling.LANCZOS), (x, y))

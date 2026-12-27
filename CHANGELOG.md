@@ -5,6 +5,21 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-27
+
+### Changed
+- **Full Expression & Motion Differentiation Remake for Bedroom (`09`–`12`) & Bathroom (`13`–`16`)** — Replaced all repeated right-eye winks, `^_^` closed-eye grins, shared `TIMELINE` cadence, and generic floating hearts with **16 brand-new ECC-aligned facial expression keyframes (`cc = 0.99397–0.99901`)**, dedicated independent `blink_kf` (reusing existing `*_smile.webp` strictly for eye-blinks), per-scene `SCENE_TIMELINES` + `POSE_OPENNESS` (`scene_eyes_open_weight` gating iris sparkle/gaze off on closed/half-lidded poses), auto-computed bidirectional DIS optical-flow pairs, and bespoke motion & prop choreography (`1280×800 @ 16 fps`, `128f`, `Loop Count: 0`, all `<= 3.69 MiB`):
+  - `09-morning-bed-home.webp` (`3.15 MiB`, `q=76`, `seam=0.49`, static `71.8 KiB`): sleepy heavy-lidded `"o"` yawn + stretch lift & slow `1×` calf curl → peaceful downward-lash `u_u` doze + floppy ears + floating pastel **`"z Z"`** letters.
+  - `10-velvet-boudoir-home.webp` (`2.86 MiB`, `q=76`, `seam=0.41`, static `62.3 KiB`): startled double ear perk + shy averted `八字眉` fluster + rapid `3×` lace-ribbon fidget → bashful **`> <`** squeeze + crimson blush + plushie cuddle lift + **`//`** blush-steam lines.
+  - `11-vanity-mirror-home.webp` (`3.37 MiB`, `q=76`, `seam=0.48`, static `80.1 KiB`): languid half-lidded alluring smirk + smooth hair-sweeping forearm arc → serene sweeping-lash close + calm poised ears + drifting champagne perfume-mist sparkles.
+  - `12-gamer-canopy-home.webp` (`3.44 MiB`, `q=76`, `seam=0.44`, static `65.8 KiB`): focused down-right console pout + rapid `4×` button-mash bounce & cyan/magenta screen flash → snappy head-tilt wide-eyed **impish `blep`** tongue grin + bouncy ahoge + pixel-star burst & shooting star.
+  - `13-rose-bubble-bath-home.webp` (`3.30 MiB`, `q=76`, `seam=0.42`, static `97.3 KiB`): wide-eyed up-right **`"o"` bubble-blow** + eager arm lift & 6-bubble rainbow stream → radiant open-mouth **`:D` joyful laugh** + prism sparkles.
+  - `14-moonlit-onsen-home.webp` (`3.69 MiB`, `q=62`, `seam=0.77`, static `71.2 KiB`): heavy-lidded melted **`"aah"` steamy bliss** + deep slow breathing → luminous **moon-gazing wonder** + 7 golden-emerald fireflies drifting across the bamboo grove.
+  - `15-penthouse-neon-spa-home.webp` (`3.69 MiB`, `q=72`, `seam=0.67`, static `80.1 KiB`): asymmetric-brow **cocky smirk** + crisp upright ears → wide-eyed dazzling **`yaeba` fang toast** + high cheers lift & champagne fizz + cyan/magenta starburst flare at glass rim.
+  - `16-steamy-mirror-home.webp` (`3.49 MiB`, `q=72`, `seam=0.60`, static `62.5 KiB`): **`"caught!"` startled `"o"` gasp** micro-jump & upright ears → intimate glistening **tender gaze** tapping the painted glass heart with coral condensation glow pulse.
+- Removed obsolete unused old `kf1` files (`assets/v3-keyframes/{09_morning_wink,10_velvet_tease,11_vanity_glance,12_canopy_wink}.webp` and `assets/v4-keyframes/{13_bubble_wink,14_onsen_blush,15_penthouse_smirk,16_steamy_wink}.webp`).
+- Refreshed `docs/preview-home.png`, `docs/preview-chat.png`, `docs/preview-webp-frames.png`, `plugin.json` (`0.6.0`), `marketplace/marketplace.json` (`0.6.0`), `README.md`, and `README.en.md`.
+
 ## [0.5.0] - 2026-12-27
 
 ### Added
