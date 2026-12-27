@@ -89,13 +89,20 @@ try {
     }
 
     New-Item -ItemType Directory -Force -Path $TargetDir | Out-Null
-    foreach ($sub in @("assets", "themes")) {
-        $dest = Join-Path $TargetDir $sub
-        if (Test-Path $dest) {
-            Remove-Item -Recurse -Force $dest
-        }
-        Copy-Item -Recurse (Join-Path $SrcDir $sub) $dest
+    $DestAssets = Join-Path $TargetDir "assets"
+    if (Test-Path $DestAssets) {
+        Remove-Item -Recurse -Force $DestAssets
     }
+    New-Item -ItemType Directory -Force -Path $DestAssets | Out-Null
+    Get-ChildItem -Path (Join-Path $SrcDir "assets") -File |
+        Where-Object { $_.Extension -eq ".svg" -or $_.Extension -eq ".webp" } |
+        ForEach-Object { Copy-Item -Force $_.FullName (Join-Path $DestAssets $_.Name) }
+
+    $DestThemes = Join-Path $TargetDir "themes"
+    if (Test-Path $DestThemes) {
+        Remove-Item -Recurse -Force $DestThemes
+    }
+    Copy-Item -Recurse (Join-Path $SrcDir "themes") $DestThemes
 
     Copy-Item -Force (Join-Path $SrcDir "plugin.json") (Join-Path $TargetDir "plugin.json")
     foreach ($doc in @("README.md", "LICENSE", "ASSETS-LICENSE.md")) {
@@ -115,7 +122,7 @@ try {
     }
     Write-Host "Next steps in Antigravity:"
     Write-Host "  1. Open Customizations / Plugins -> Gemini-Chan Universe -> Themes."
-    Write-Host "  2. Click Apply on any of the 5 presets."
+    Write-Host "  2. Click Apply on any of the 32 presets (17 animated + 15 static)."
     Write-Host "  3. Open New chat to preview the Home wallpaper. Switch or revert to Default under Settings > Appearance > Preset."
     Write-Host "Tip: Refresh or restart Antigravity if the plugin does not appear immediately."
 } finally {

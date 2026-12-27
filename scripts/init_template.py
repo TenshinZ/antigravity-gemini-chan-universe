@@ -30,6 +30,8 @@ TEXT_TARGETS = [
     "docs/GUIDE.zh-CN.md",
     "site/index.html",
     ".github/ISSUE_TEMPLATE/config.yml",
+    ".github/ISSUE_TEMPLATE/bug_report.yml",
+    ".github/PULL_REQUEST_TEMPLATE.md",
     ".github/workflows/ci.yml",
 ]
 

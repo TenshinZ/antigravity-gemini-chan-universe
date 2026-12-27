@@ -35,7 +35,7 @@ Use SVG when you need razor-sharp geometry, small file sizes (`2 KiB` to `180 Ki
 | Crisp 3D vector lines and rails | Native | Rasterized |
 | `prefers-reduced-motion` control | Native CSS media query | Not controlled by CSS inside WebP |
 
-This repository combines both formats. Presets `03a`, `03b`, `05–08` (breakthrough scenes), `09–12` (Bedroom Series), and `13–16` (Bathroom Series) use full-bleed `1280×800` (16:10) Animated WebPs on `home` (`03b` and `05–16` run continuous bidirectional DIS optical-flow character + scene animations, reaching the **`32 / 32` per-plugin preset cap: `17` animated + `15` static**), preset `04` uses a `1280×720` cosmic-stage Animated WebP on `home`, and presets `01` and `02` use full-effect SVG on `home`. In Chat, dynamic `03a`/`03b`/`04`/`05–16` reuse those full-bleed WebPs at low opacity (`0.22–0.30`) while all 17 dynamic presets mount an 11-frame composer-top Q-chibi pet with seasonal snow/petals/bokeh/holo particles in `chatColumn` (`*-column-pet.svg`, no side rails). The 15 `-static` presets pair still WebPs with reduced-motion static/corner backgrounds and `*-column.svg` rails.
+This repository combines both formats. Presets `03a`, `03b`, `05–07` (breakthrough scenes), `09–12` (Bedroom Series), and `13–16` (Bathroom Series) use full-bleed `1280×800` (16:10) Animated WebPs on `home`, preset `08` uses `1152×720` (16:10) Animated WebP (`03b` and `05–16` run continuous bidirectional DIS optical-flow character + scene animations, reaching the **`32 / 32` per-plugin preset cap: `17` animated + `15` static**), preset `04` uses a `1280×720` cosmic-stage Animated WebP on `home`, and presets `01` and `02` use full-effect SVG on `home`. In Chat, dynamic `03a`/`03b`/`04`/`05–16` reuse those full-bleed WebPs at low opacity (`0.22–0.30`) while all 17 dynamic presets mount an 11-frame composer-top Q-chibi pet with seasonal snow/petals/bokeh/holo particles in `chatColumn` (`*-column-pet.svg`, no side rails). The 15 `-static` presets pair still WebPs with reduced-motion static/corner backgrounds and `*-column.svg` rails.
 
 ## How to build pure SVG effects safely
 
@@ -84,6 +84,8 @@ Use a root `<svg>` with no `viewBox`, and place two narrow nested `<svg>` strips
 ```
 
 At `900x500` (wide), each rail scales to `24px` wide on the extreme outer edges. At `450x800` (narrow portrait), each rail scales to `38.4px` wide. Neither case touches the text inside the `48px` outer margin.
+
+All 17 dynamic presets additionally use the **composer-top 11-frame Q-chibi companion layout** (`scripts/build_column_pets.py`): a root `<svg>` with no `viewBox` wraps `<svg x="4%" y="0" width="92%" height="100%" viewBox="0 0 780 260" preserveAspectRatio="xMidYMax meet">` so the pet and ground sheen sit flush above the single-line composer top border, paired with an ambient snow/petal/bokeh layer governed by `prefers-reduced-motion`.
 
 ## How to convert a video clip into an Animated WebP wallpaper
 
@@ -135,7 +137,7 @@ All build scripts used to generate this plugin live in `scripts/` with no hardco
 python3 scripts/rebuild_chibi_sheet.py
 ```
 
-2. **Rebuild the 3 Animated WebP Home wallpapers** from your own source clips (the original videos are not distributed in this repository; requires `ffmpeg` with `libwebp_anim` and `webpmux`):
+2. **Rebuild the `03a`/`03b`/`04` Animated WebP Home wallpapers** from your own source clips (the original videos are not distributed in this repository; requires `ffmpeg` with `libwebp_anim` and `webpmux`):
 
 ```bash
 python3 scripts/build_video_wallpapers.py \
@@ -144,14 +146,14 @@ python3 scripts/build_video_wallpapers.py \
   --out-dir assets
 ```
 
-3. **Rebuild all SVGs, 7 static power-saving WebPs, composer-top pets, and 16 theme JSONs** (requires `cwebp` and `webpmux`):
+3. **Rebuild all SVGs, 15 static power-saving WebPs, 17 composer-top pets, and 32 theme JSONs** (requires `cwebp` and `webpmux`):
 
 ```bash
 python3 scripts/build_column_pets.py
 python3 scripts/build_theme.py
 ```
 
-4. **Rebuild `03b` multi-pose WebP, `04` ghost-free cosmic-stage WebP, and `05–08` periodic-harmonic WebPs** (via `uv` with `pillow`, `numpy`, `scipy`, `opencv-python-headless`):
+4. **Rebuild `03b` multi-pose WebP, `04` ghost-free cosmic-stage WebP, and `05–16` 2.5D Live2D WebPs** (via `uv` with `pillow`, `numpy`, `scipy`, `opencv-python-headless`):
 
 ```bash
 uv run --with pillow --with numpy --with opencv-python-headless \
@@ -160,6 +162,10 @@ uv run --with pillow --with numpy --with scipy --with opencv-python-headless \
   python3 scripts/build_night_observatory_live.py
 uv run --with pillow --with numpy --with scipy --with opencv-python-headless \
   python3 scripts/build_v2_scenes_live.py
+uv run --with pillow --with numpy --with scipy --with opencv-python-headless \
+  python3 scripts/build_bedroom_scenes_live.py
+uv run --with pillow --with numpy --with scipy --with opencv-python-headless \
+  python3 scripts/build_bathroom_scenes_live.py
 ```
 
 5. **Build the deterministic runtime-only release ZIP** (excludes source PNGs, `docs/`, and `scripts/`):
@@ -170,7 +176,7 @@ python3 scripts/build_release.py --write-sha-file
 
 ### Static power-saving presets for Animated WebP
 
-Because `@media (prefers-reduced-motion: reduce)` does not pause Animated WebP playback inside an `<img>` element, the build extracts frame 1 of each Animated WebP with `webpmux -get frame 1` into a lightweight still WebP (`36.7–80.4 KiB`) and registers a paired `-static` preset with reduced-motion `chat` and `chatColumn` layers.
+Because `@media (prefers-reduced-motion: reduce)` does not pause Animated WebP playback inside an `<img>` element, the build extracts frame 1 of each Animated WebP with `webpmux -get frame 1` into a lightweight still WebP (`36.7–96.6 KiB`) and registers a paired `-static` preset with reduced-motion `chat` and `chatColumn` layers.
 
 ## How to validate and troubleshoot
 

@@ -150,7 +150,10 @@ def validate_webp(path: Path, webpmux: str | None) -> None:
     print(f"OK WebP {path.name}: {size / 1024 / 1024:.2f} MiB{extra}")
 
 
-def validate_themes() -> None:
+def validate_themes(manifest: dict) -> set[str]:
+    referenced: set[str] = set()
+    if manifest.get("logo"):
+        referenced.add(manifest["logo"])
     theme_files = sorted(THEMES_DIR.glob("*.json"))
     assert theme_files, "No theme JSON files found in themes/"
     assert len(theme_files) <= 32, f"Plugin has {len(theme_files)} themes (max 32)"
@@ -183,12 +186,21 @@ def validate_themes() -> None:
         for surf, entry in wallpapers.items():
             assert surf in {"home", "chat", "chatColumn"}, f"{path.name} unknown wallpaper surface {surf}"
             resolve_contained(entry["src"])
+            referenced.add(entry["src"])
         print(f"OK theme {path.name}: {data['label']} [{data['mode']}] ({', '.join(wallpapers.keys())})")
+    return referenced
 
 
 def main() -> int:
-    validate_manifest()
-    validate_themes()
+    manifest = validate_manifest()
+    referenced = validate_themes(manifest)
+    unreferenced = [
+        p.name
+        for p in sorted(ASSETS_DIR.glob("*.svg")) + sorted(ASSETS_DIR.glob("*.webp"))
+        if f"assets/{p.name}" not in referenced
+    ]
+    assert not unreferenced, f"Unreferenced runtime assets in assets/: {unreferenced}"
+    print(f"OK referenced runtime assets: {len(referenced)} (0 orphaned SVG/WebP)")
     for svg_path in sorted(ASSETS_DIR.glob("*.svg")):
         validate_svg(svg_path)
     webpmux = shutil.which("webpmux")

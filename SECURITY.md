@@ -7,6 +7,7 @@
   - Windows：`%USERPROFILE%\.gemini\config\plugins\antigravity-gemini-chan-universe`
 - 不会修改系统环境变量、Shell 配置文件、注册表或其他插件。
 - 不会收集、上报任何遥测或用户信息。
+- 仅复制运行所需的 `plugin.json`、`themes/`、`assets/*.svg`、`assets/*.webp`、`README.md`、`LICENSE` 与 `ASSETS-LICENSE.md`（共 104 个文件），跳过源 PNG/JPG、脚本与文档。
 - 远程模式仅从 `https://github.com/thorzhu/antigravity-gemini-chan-universe/archive/<ref>.tar.gz`（或 `.zip`）下载压缩包，并在覆盖现有安装前校验 `plugin.json`、`assets/`、`themes/` 是否完整。
 
 ## 主题运行时安全边界
@@ -24,6 +25,6 @@
 
 ## English summary
 
-- `install.sh` and `install.ps1` only write to `~/.gemini/config/plugins/antigravity-gemini-chan-universe` (Windows: `%USERPROFILE%\.gemini\config\plugins\antigravity-gemini-chan-universe`), collect no telemetry, and validate archive structure before overwriting.
+- `install.sh` and `install.ps1` only write to `~/.gemini/config/plugins/antigravity-gemini-chan-universe` (Windows: `%USERPROFILE%\.gemini\config\plugins\antigravity-gemini-chan-universe`), copy only runtime manifest, themes, docs/licenses, and top-level `.svg`/`.webp` wallpaper assets (104 files), collect no telemetry, and validate archive structure before overwriting.
 - Wallpapers are rendered as passive `<img>` elements with no JavaScript execution. This plugin bundles no MCP servers, hooks, or rules.
 - Report vulnerabilities privately via GitHub **Security → Report a vulnerability** (Private Vulnerability Reporting). Do not post exploit details in public Issues.

@@ -5,6 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.3] - 2026-12-27
+
+### Changed
+- **GitHub Repository, Pages & Docs Audit** — Cleaned up outdated `v0.1.0`–`v0.7.0` numbers, typos, redundant tables, orphaned files, and installer bloat while keeping all 15 Animated WebPs, 15 static WebPs, and 32 `themes/*.json` byte-identical:
+  - Removed 4 unreferenced SVG leftovers (`assets/{01-hologram,02-twin-theater}-{chat,column}.svg`) and obsolete `scripts/build_chat_webps.py`, pruned dead builder functions/`night_bust` from `scripts/build_theme.py` and unused `base_svg` keys from `scripts/build_column_pets.py`, and added a 0-orphan runtime asset assertion in `scripts/validate_plugin.py` (68 runtime assets).
+  - Slimmed `install.sh` and pure-ASCII `install.ps1` to copy only top-level runtime `assets/*.svg` and `assets/*.webp` (104 files total, reducing installed plugin size from ~`71 MiB` to ~`54 MiB`), and updated installer prompts to reflect all 32 presets (17 animated + 15 static).
+  - Switched `.github/workflows/ci.yml` macOS runner from `macos-latest` to `macos-15-intel` to eliminate arm64 runner queue timeouts and added runtime `asset_count == 68` checks; staged `docs/social-preview.png` into `_site/` in `.github/workflows/pages.yml`.
+  - Regenerated `docs/social-preview.png` (`1280×640`) for `32/32` presets and removed patch-level text from `docs/preview-home.png` summary tile.
+  - Updated `site/index.html` (`v0.7.3`, fixed meta description `"all 8" -> "all 32"`, added OpenGraph/Twitter tags, updated AI install prompt), fixed broken link in `.github/PULL_REQUEST_TEMPLATE.md`, expanded `.github/ISSUE_TEMPLATE/bug_report.yml` to all 32 presets, added `32/32` cap note to `.github/ISSUE_TEMPLATE/theme_request.yml`, and added both templates to `scripts/init_template.py`.
+  - Polished `README.md` (fixed `扣出 -> 抠出`, `三套 -> 15 套`, removed stale duplicate 32-row English table & internal debug metrics, refreshed directory tree and WCAG AA table), `README.en.md` (added reduced-motion FAQ), `docs/GUIDE.zh-CN.md`, `docs/GUIDE.md`, `CONTRIBUTING.md`, `SECURITY.md`, `plugin.json` (`0.7.3`), and `marketplace/marketplace.json` (`0.7.3`).
+
 ## [0.7.2] - 2026-12-27
 
 ### Fixed

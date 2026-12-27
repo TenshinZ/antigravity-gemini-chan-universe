@@ -32,6 +32,7 @@ jobs:
           cp site/index.html _site/index.html
           cp themes/*.json _site/themes/
           cp assets/*.svg assets/*.webp _site/assets/
+          cp docs/social-preview.png _site/social-preview.png
           touch _site/.nojekyll
           ls -lh _site _site/themes _site/assets
       - uses: actions/configure-pages@v6

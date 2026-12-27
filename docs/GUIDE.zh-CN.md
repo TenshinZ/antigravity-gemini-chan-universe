@@ -35,7 +35,7 @@ Antigravity 将壁纸渲染在被动的 `<img>` 元素中，设计效果前请�
 | 锐利 3D 矢量线与边轨 | 原生矢量 | 光栅化 |
 | `prefers-reduced-motion` 控制 | 原生 CSS 媒体查询 | 不受 WebP 内 CSS 控制 |
 
-本仓库混合使用两种格式：`03a`、`03b`、`05–08`（突破构图）、`09–12`（卧室特辑）与 `13–16`（浴室特辑）首页均使用 `1280×800`（16:10）满屏 Animated WebP（其中 `03b`/`05–16` 均为双向 DIS 光流多姿态人物+场景连续动画，达单插件上限 **`32 / 32` 预设 = `17` 动态 + `15` 静态**），`04` 首页使用 `1280×720` 全幅宇宙舞台 Animated WebP，同时各配了单帧 `-static` 静态省电预设；`01`、`02` 首页用纯 SVG 动画；动态预设的 `chat` 在 `03a`/`03b`/`04`/`05–16` 复用满屏低透明度 WebP（`0.22–0.30`），`chatColumn` 挂载 11 帧输入框上方 Q 版桌宠与飘雪/樱花/咖啡馆/全息微粒 SVG（`*-column-pet.svg`），`-static` 预设使用轻量角落/低透明度静态背景与不变形双轨边轨（`*-column.svg`）。
+本仓库混合使用两种格式：`03a`、`03b`、`05–07`（突破构图）、`09–12`（卧室特辑）与 `13–16`（浴室特辑）首页均使用 `1280×800`（16:10）满屏 Animated WebP，`08` 使用 `1152×720`（16:10）Animated WebP（其中 `03b`/`05–16` 均为双向 DIS 光流多姿态人物+场景连续动画，达单插件上限 **`32 / 32` 预设 = `17` 动态 + `15` 静态**），`04` 首页使用 `1280×720` 全幅宇宙舞台 Animated WebP，同时各配了单帧 `-static` 静态省电预设；`01`、`02` 首页用纯 SVG 动画；动态预设的 `chat` 在 `03a`/`03b`/`04`/`05–16` 复用满屏低透明度 WebP（`0.22–0.30`），`chatColumn` 挂载 11 帧输入框上方 Q 版桌宠与飘雪/樱花/咖啡馆/全息微粒 SVG（`*-column-pet.svg`），`-static` 预设使用轻量角落/低透明度静态背景与不变形双轨边轨（`*-column.svg`）。
 
 ## 纯 SVG 特效的安全写法
 
@@ -85,6 +85,8 @@ Antigravity 将 `wallpapers.chatColumn` 贴合阅读列两侧（比正文左右�
 
 在 `900×500` 宽窗口下每侧轨道缩至约 `24px`，在 `450×800` 窄窗口下约为 `38.4px`，均停留在最外侧边距内不干扰正文。
 
+此外，17 套动态预设的 `chatColumn` 均使用**输入框上方 11 帧 Q 版桌宠伴侣模式**（见 `scripts/build_column_pets.py`）：根节点同样不写 `viewBox`，通过嵌套 `<svg x="4%" y="0" width="92%" height="100%" viewBox="0 0 780 260" preserveAspectRatio="xMidYMax meet">` 将桌宠与地面微光精确贴合在默认单行输入框上沿，同时在外侧叠加遵循 `prefers-reduced-motion` 的飘雪、樱花或散景微粒层。
+
 ## 将视频转为 `<= 4 MiB` Animated WebP
 
 ### 准备干净的源视频
@@ -131,7 +133,7 @@ python3 scripts/video_to_webp.py \
 python3 scripts/rebuild_chibi_sheet.py
 ```
 
-2. **用自备源视频重建 3 张 Animated WebP 首页**（原始视频未随仓库分发；需支持 `libwebp_anim` 的 `ffmpeg` 与 `webpmux`）：
+2. **用自备源视频重建 `03a`/`03b`/`04` 经典 Animated WebP 首页**（原始视频未随仓库分发；需支持 `libwebp_anim` 的 `ffmpeg` 与 `webpmux`）：
 
 ```bash
 python3 scripts/build_video_wallpapers.py \
@@ -140,14 +142,14 @@ python3 scripts/build_video_wallpapers.py \
   --out-dir assets
 ```
 
-3. **重建全部 SVG、7 张单帧静态 WebP 与 16 套主题 JSON**（需 `cwebp` 与 `webpmux`）：
+3. **重建全部 SVG、15 张单帧静态 WebP、17 套输入框上方桌宠与 32 套主题 JSON**（需 `cwebp` 与 `webpmux`）：
 
 ```bash
 python3 scripts/build_column_pets.py
 python3 scripts/build_theme.py
 ```
 
-4. **合成 03b 多姿态动画 / 修复 04 无重影宇宙舞台循环 / 合成 05–08 周期闭环动态壁纸**（需 `uv` 自动拉取 `pillow`/`numpy`/`scipy`/`opencv-python-headless`）：
+4. **合成 `03b` 多姿态动画 / 修复 `04` 无重影宇宙舞台循环 / 合成 `05–16` 全系列 2.5D Live2D 动态壁纸**（需 `uv` 自动拉取 `pillow`/`numpy`/`scipy`/`opencv-python-headless`）：
 
 ```bash
 uv run --with pillow --with numpy --with opencv-python-headless \
@@ -156,6 +158,10 @@ uv run --with pillow --with numpy --with scipy --with opencv-python-headless \
   python3 scripts/build_night_observatory_live.py
 uv run --with pillow --with numpy --with scipy --with opencv-python-headless \
   python3 scripts/build_v2_scenes_live.py
+uv run --with pillow --with numpy --with scipy --with opencv-python-headless \
+  python3 scripts/build_bedroom_scenes_live.py
+uv run --with pillow --with numpy --with scipy --with opencv-python-headless \
+  python3 scripts/build_bathroom_scenes_live.py
 ```
 
 5. **构建确定性纯净运行时 Release ZIP**（不含源 PNG、`docs/`、`scripts/`）：
@@ -166,7 +172,7 @@ python3 scripts/build_release.py --write-sha-file
 
 ### 为 Animated WebP 提供静态省电预设
 
-因为 `@media (prefers-reduced-motion: reduce)` 无法暂停 `<img>` 里的 Animated WebP 播放，脚本通过 `webpmux -get frame 1` 提取每张动态壁纸的第 1 帧作为轻量静态 WebP（`36.7–80.4 KiB`），并注册成对的 `-static` 预设，同时搭配遵循 `prefers-reduced-motion` 的静态背景/角落 SVG 与边轨。
+因为 `@media (prefers-reduced-motion: reduce)` 无法暂停 `<img>` 里的 Animated WebP 播放，脚本通过 `webpmux -get frame 1` 提取每张动态壁纸的第 1 帧作为轻量静态 WebP（`36.7–96.6 KiB`），并注册成对的 `-static` 预设，同时搭配遵循 `prefers-reduced-motion` 的静态背景/角落 SVG 与边轨。
 
 ## 校验与排错
 

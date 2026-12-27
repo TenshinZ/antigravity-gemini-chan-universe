@@ -66,7 +66,7 @@ jobs:
   install-unix:
     strategy:
       matrix:
-        os: [ubuntu-latest, macos-latest]
+        os: [ubuntu-latest, macos-15-intel]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -92,6 +92,10 @@ jobs:
           theme_count="$(ls -1 "$TARGET/themes"/*.json | wc -l | tr -d ' ')"
           echo "theme_count=$theme_count"
           test "$theme_count" -eq 32
+
+          asset_count="$(find "$TARGET/assets" -type f | wc -l | tr -d ' ')"
+          echo "asset_count=$asset_count"
+          test "$asset_count" -eq 68
 
           HOME="$TEST_HOME" bash install.sh --uninstall
           test ! -e "$TARGET"
@@ -122,6 +126,8 @@ jobs:
           if ($diff) { throw "Unexpected entries: $($diff | Out-String)" }
           $count = (Get-ChildItem (Join-Path $target "themes\*.json")).Count
           if ($count -ne 32) { throw "Expected 32 themes, got $count" }
+          $acount = (Get-ChildItem -Recurse -File (Join-Path $target "assets")).Count
+          if ($acount -ne 68) { throw "Expected 68 runtime assets, got $acount" }
 
           & .\install.ps1 -Uninstall
           if (Test-Path $target) { throw "Uninstall did not remove $target" }

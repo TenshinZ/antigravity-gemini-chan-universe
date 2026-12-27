@@ -791,11 +791,6 @@ def build_webp_assets(tmp_dir: Path) -> dict[str, str]:
     night_png = ASSETS_DIR / "gemini-night.png"
     day_png = ASSETS_DIR / "gemini-day.png"
 
-    nw, nh, n_rgba = read_rgba_png(night_png)
-    bw, bh, bust_rgba = crop_rgba(nw, nh, n_rgba, 182, 20, 500, 500)
-    night_bust_png = tmp_dir / "night-bust.png"
-    write_rgba_png(night_bust_png, bw, bh, bust_rgba)
-
     chibi_names = [
         "chibi-1-toss.png",
         "chibi-2-typing.png",
@@ -825,7 +820,6 @@ def build_webp_assets(tmp_dir: Path) -> dict[str, str]:
     return {
         "night_home": encode_webp_b64(night_png, tmp_dir, "night_home", 86, 95, 0, 880),
         "night_chat": encode_webp_b64(night_png, tmp_dir, "night_chat", 84, 92, 0, 540),
-        "night_bust": encode_webp_b64(night_bust_png, tmp_dir, "night_bust", 86, 95, 360, 360),
         "day_home": encode_webp_b64(day_png, tmp_dir, "day_home", 86, 95, 0, 880),
         "day_chat": encode_webp_b64(day_png, tmp_dir, "day_chat", 84, 92, 0, 540),
         "chibi_strip_4": encode_webp_b64(chibi_strip_png, tmp_dir, "chibi_strip_4", 88, 96, 1120, 346),
@@ -1111,64 +1105,6 @@ def make_01_hologram_home(b64_night: str) -> str:
 """
 
 
-def make_01_hologram_chat(b64_bust: str) -> str:
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
-  <defs>
-    <style>
-      @keyframes chat-cw {{ from {{ transform: rotate(0deg); }} to {{ transform: rotate(360deg); }} }}
-      @keyframes chat-ccw {{ from {{ transform: rotate(360deg); }} to {{ transform: rotate(0deg); }} }}
-      @keyframes chat-dash {{ from {{ stroke-dashoffset: 240; }} to {{ stroke-dashoffset: 0; }} }}
-      @keyframes comms-dot {{ 0%, 100% {{ opacity: 0.4; transform: scale(0.85); }} 50% {{ opacity: 1; transform: scale(1.2); }} }}
-      .bezel-cw {{ animation: chat-cw 34s linear infinite; transform-origin: 1360px 790px; }}
-      .bezel-ccw {{ animation: chat-ccw 22s linear infinite; transform-origin: 1360px 790px; }}
-      .chat-sonar {{ animation: chat-cw 8s linear infinite; transform-origin: 1360px 790px; }}
-      .bezel-flow {{ stroke-dasharray: 42 198; animation: chat-dash 4s linear infinite; }}
-      .comms-live {{ animation: comms-dot 2.4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }}
-      @media (prefers-reduced-motion: reduce) {{
-        .bezel-cw, .bezel-ccw, .chat-sonar, .bezel-flow, .comms-live {{ animation: none !important; }}
-        .comms-live {{ opacity: 0.9; }}
-      }}
-    </style>
-    <clipPath id="comms-clip">
-      <circle cx="1360" cy="790" r="108"/>
-    </clipPath>
-    <radialGradient id="comms-glow" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#5561E0" stop-opacity="0.58"/>
-      <stop offset="75%" stop-color="#1A203A" stop-opacity="0.35"/>
-      <stop offset="100%" stop-color="#0B0E1A" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="chat-sonar-g" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.4"/>
-      <stop offset="100%" stop-color="#7DD3FC" stop-opacity="0"/>
-    </linearGradient>
-    <pattern id="chat-scan" width="6" height="4" patternUnits="userSpaceOnUse">
-      <rect width="6" height="1" fill="#7DD3FC" fill-opacity="0.16"/>
-    </pattern>
-    <image id="night-bust" width="216" height="216" href="data:image/webp;base64,{b64_bust}"/>
-  </defs>
-
-  <!-- Central reading column (x=340..1240) kept 100% clean -->
-  <g opacity="0.18">
-    <circle cx="1360" cy="790" r="112" fill="url(#comms-glow)"/>
-    <g clip-path="url(#comms-clip)">
-      <use href="#night-bust" x="1252" y="684"/>
-      <path class="chat-sonar" d="M1360 790 L1360 682 A108 108 0 0 1 1454 736 Z" fill="url(#chat-sonar-g)"/>
-      <rect x="1252" y="682" width="216" height="216" fill="url(#chat-scan)"/>
-    </g>
-    <circle cx="1360" cy="790" r="108" fill="none" stroke="#7DD3FC" stroke-width="1.6"/>
-    <circle class="bezel-flow" cx="1360" cy="790" r="114" fill="none" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round"/>
-    <g class="bezel-cw" fill="none" stroke="#8294FF">
-      <circle cx="1360" cy="790" r="121" stroke-width="1.2" stroke-dasharray="16 8 4 8"/>
-    </g>
-    <g class="bezel-ccw" fill="none" stroke="#FF66A8">
-      <circle cx="1360" cy="790" r="131" stroke-width="1" stroke-dasharray="6 10"/>
-    </g>
-    <circle class="comms-live" cx="1444" cy="706" r="5" fill="#5CE1B8"/>
-  </g>
-</svg>
-"""
-
-
 def make_02_twin_theater_home(b64_strip: str) -> str:
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
   <defs>
@@ -1384,43 +1320,6 @@ def make_02_twin_theater_home(b64_strip: str) -> str:
     <rect x="10" y="30" width="36" height="5" fill="#C49BFF"/>
     <rect x="52" y="30" width="20" height="5" fill="#7CA2FF"/>
     <rect class="px-cur" x="77" y="30" width="6" height="5" fill="#E8ECF8"/>
-  </g>
-</svg>
-"""
-
-
-def make_02_twin_theater_chat(b64_typing: str) -> str:
-    return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="100%" height="100%" preserveAspectRatio="xMidYMid slice">
-  <defs>
-    <style>
-      @keyframes quiet-bob {{ 0%, 100% {{ transform: translateY(0px); }} 50% {{ transform: translateY(-3px); }} }}
-      @keyframes spark-up {{ 0%, 100% {{ transform: translateY(0px) scale(0.8); opacity: 0.3; }} 50% {{ transform: translateY(-10px) scale(1.1); opacity: 0.95; }} }}
-      @keyframes base-flow {{ from {{ stroke-dashoffset: 180; }} to {{ stroke-dashoffset: 0; }} }}
-      .typing-companion {{ animation: quiet-bob 4s ease-in-out infinite; }}
-      .mini-spark {{ animation: spark-up 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }}
-      .mini-flow {{ stroke-dasharray: 48 132; animation: base-flow 3.2s linear infinite; }}
-      @media (prefers-reduced-motion: reduce) {{
-        .typing-companion, .mini-spark, .mini-flow {{ animation: none !important; }}
-      }}
-    </style>
-    <image id="chibi-type" width="185" height="228" href="data:image/webp;base64,{b64_typing}"/>
-  </defs>
-
-  <!-- Faint outer corner circuit ticks only; central reading column completely clear -->
-  <g fill="none" stroke="#8294FF" stroke-opacity="0.14" stroke-width="1.4">
-    <path d="M28 110 L28 28 L120 28"/>
-    <path d="M1572 110 L1572 28 L1480 28"/>
-    <path d="M28 890 L28 972 L120 972"/>
-  </g>
-
-  <g opacity="0.25">
-    <g class="typing-companion">
-      <use href="#chibi-type" x="1295" y="730"/>
-      <rect class="mini-spark" x="1330" y="736" width="5" height="5" fill="#F2C96B"/>
-      <rect class="mini-spark" x="1354" y="722" width="4" height="4" fill="#FF66A8"/>
-    </g>
-    <line x1="1280" y1="958" x2="1505" y2="958" stroke="#8294FF" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 4"/>
-    <line class="mini-flow" x1="1280" y1="958" x2="1505" y2="958" stroke="#7DD3FC" stroke-width="2" stroke-linecap="round"/>
   </g>
 </svg>
 """
@@ -2072,97 +1971,6 @@ def make_04_overclock_chat(b64_typing: str) -> str:
       </g>
     </g>
   </g>
-</svg>
-"""
-
-
-def make_01_hologram_column() -> str:
-    return """<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
-  <defs>
-    <style>
-      @keyframes col-flow { from { stroke-dashoffset: 280; } to { stroke-dashoffset: 0; } }
-      @keyframes col-pulse { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.95; } }
-      .holo-stream { stroke-dasharray: 44 236; animation: col-flow 4.2s linear infinite; }
-      .holo-stream-rev { stroke-dasharray: 36 244; animation: col-flow 5.6s linear infinite reverse; }
-      .holo-node { animation: col-pulse 3.2s ease-in-out infinite; }
-      .smil-static { opacity: 0; }
-      @media (prefers-reduced-motion: reduce) {
-        .holo-stream, .holo-stream-rev, .holo-node { animation: none !important; }
-        .smil-live { display: none; }
-        .smil-static { opacity: 0.85; }
-      }
-    </style>
-    <path id="scan-rail-l" d="M 14 70 L 14 930" fill="none"/>
-    <path id="scan-rail-r" d="M 34 930 L 34 70" fill="none"/>
-  </defs>
-  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMinYMid meet">
-    <g opacity="0.38">
-      <path d="M 14 40 L 14 960" fill="none" stroke="#252E4D" stroke-width="1.5"/>
-      <path d="M 38 36 L 14 36 L 14 96" fill="none" stroke="#7DD3FC" stroke-width="2"/>
-      <path d="M 38 964 L 14 964 L 14 904" fill="none" stroke="#8294FF" stroke-width="2"/>
-      <path class="holo-stream" d="M 14 60 L 14 940" fill="none" stroke="#7DD3FC" stroke-width="2.4" stroke-linecap="round"/>
-      <line x1="8" y1="260" x2="20" y2="260" stroke="#8294FF" stroke-width="1.2"/>
-      <line x1="8" y1="500" x2="22" y2="500" stroke="#7DD3FC" stroke-width="1.4"/>
-      <line x1="8" y1="740" x2="20" y2="740" stroke="#8294FF" stroke-width="1.2"/>
-      <circle class="holo-node" cx="14" cy="500" r="3.5" fill="#7DD3FC"/>
-      <g class="smil-live">
-        <circle r="3.2" fill="#5CE1B8"><animateMotion dur="7s" repeatCount="indefinite"><mpath href="#scan-rail-l"/></animateMotion></circle>
-      </g>
-      <circle class="smil-static" cx="14" cy="300" r="3" fill="#5CE1B8"/>
-    </g>
-  </svg>
-  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMaxYMid meet">
-    <g opacity="0.38">
-      <path d="M 34 40 L 34 960" fill="none" stroke="#252E4D" stroke-width="1.5"/>
-      <path d="M 10 36 L 34 36 L 34 96" fill="none" stroke="#FF66A8" stroke-width="2"/>
-      <path d="M 10 964 L 34 964 L 34 904" fill="none" stroke="#8294FF" stroke-width="2"/>
-      <path class="holo-stream-rev" d="M 34 60 L 34 940" fill="none" stroke="#FF66A8" stroke-width="2.4" stroke-linecap="round"/>
-      <line x1="28" y1="260" x2="40" y2="260" stroke="#8294FF" stroke-width="1.2"/>
-      <line x1="26" y1="500" x2="40" y2="500" stroke="#FF66A8" stroke-width="1.4"/>
-      <line x1="28" y1="740" x2="40" y2="740" stroke="#8294FF" stroke-width="1.2"/>
-      <circle class="holo-node" cx="34" cy="500" r="3.5" fill="#FF66A8"/>
-      <g class="smil-live">
-        <circle r="3.2" fill="#7DD3FC"><animateMotion dur="7s" repeatCount="indefinite"><mpath href="#scan-rail-r"/></animateMotion></circle>
-      </g>
-      <circle class="smil-static" cx="34" cy="700" r="3" fill="#7DD3FC"/>
-    </g>
-  </svg>
-</svg>
-"""
-
-
-def make_02_twin_theater_column() -> str:
-    return """<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
-  <defs>
-    <style>
-      @keyframes pkt-flow { from { stroke-dashoffset: 300; } to { stroke-dashoffset: 0; } }
-      @keyframes px-blink { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
-      .pcb-l { stroke-dasharray: 28 272; animation: pkt-flow 3.5s linear infinite; }
-      .pcb-r { stroke-dasharray: 28 272; animation: pkt-flow 3.5s linear infinite 1.7s; }
-      .px-n { animation: px-blink 2.8s ease-in-out infinite; }
-      @media (prefers-reduced-motion: reduce) {
-        .pcb-l, .pcb-r, .px-n { animation: none !important; }
-      }
-    </style>
-  </defs>
-  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMinYMid meet">
-    <g opacity="0.38">
-      <path d="M 30 34 L 12 34 L 12 220 L 20 232 L 20 760 L 12 772 L 12 966 L 30 966" fill="none" stroke="#8294FF" stroke-opacity="0.45" stroke-width="1.5"/>
-      <path class="pcb-l" d="M 30 34 L 12 34 L 12 220 L 20 232 L 20 760 L 12 772 L 12 966 L 30 966" fill="none" stroke="#FF66A8" stroke-width="2.4" stroke-linecap="square"/>
-      <rect class="px-n" x="9" y="180" width="6" height="6" fill="#7DD3FC"/>
-      <rect class="px-n" x="17" y="497" width="6" height="6" fill="#F2C96B"/>
-      <rect class="px-n" x="9" y="820" width="6" height="6" fill="#5CE1B8"/>
-    </g>
-  </svg>
-  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMaxYMid meet">
-    <g opacity="0.38">
-      <path d="M 18 34 L 36 34 L 36 220 L 28 232 L 28 760 L 36 772 L 36 966 L 18 966" fill="none" stroke="#8294FF" stroke-opacity="0.45" stroke-width="1.5"/>
-      <path class="pcb-r" d="M 18 34 L 36 34 L 36 220 L 28 232 L 28 760 L 36 772 L 36 966 L 18 966" fill="none" stroke="#7DD3FC" stroke-width="2.4" stroke-linecap="square"/>
-      <rect class="px-n" x="33" y="180" width="6" height="6" fill="#FF66A8"/>
-      <rect class="px-n" x="25" y="497" width="6" height="6" fill="#C49BFF"/>
-      <rect class="px-n" x="33" y="820" width="6" height="6" fill="#F2C96B"/>
-    </g>
-  </svg>
 </svg>
 """
 
@@ -2904,11 +2712,7 @@ def main() -> None:
     svg_outputs = {
         "logo.svg": (make_logo_svg(), False),
         "01-hologram-home.svg": (make_01_hologram_home(b64["night_home"]), True),
-        "01-hologram-chat.svg": (make_01_hologram_chat(b64["night_bust"]), True),
-        "01-hologram-column.svg": (make_01_hologram_column(), True),
         "02-twin-theater-home.svg": (make_02_twin_theater_home(b64["chibi_strip_4"]), True),
-        "02-twin-theater-chat.svg": (make_02_twin_theater_chat(b64["chibi_typing_chat"]), True),
-        "02-twin-theater-column.svg": (make_02_twin_theater_column(), True),
         "03a-day-terrace-chat.svg": (make_03a_day_terrace_chat(b64["day_chat"]), True),
         "03a-day-terrace-column.svg": (make_03a_day_terrace_column(), True),
         "03b-night-observatory-chat.svg": (make_03b_night_observatory_chat(b64["night_chat"]), True),

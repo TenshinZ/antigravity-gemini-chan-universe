@@ -7,7 +7,7 @@
 [![Code License: MIT](https://img.shields.io/badge/code-MIT-5561E0.svg)](LICENSE)
 [![Assets License: CC BY-NC 4.0](https://img.shields.io/badge/assets-CC%20BY--NC%204.0-FF66A8.svg)](ASSETS-LICENSE.md)
 
-An open-source animated UI theme plugin for Google Antigravity (**32 / 32 Full-Capacity Edition · v0.7.2 Zero-Ghost Zero-Tear Audit**): **17 animated presets plus 15 static power-saving variants**, featuring 15 full-bleed ghost-free looping Animated WebP Home wallpapers (**`03b` & `05–16` upgraded with ghost-proof inpainting, wide-feathered rigid `SO(2)` craniums, root-projected ear cones & aperture-gated 3-layer eyelids with zero double lashes**; `05–16` at 1:1 8.0s 16fps, `03b` continuous 11.0s optical flow), 2 full-effect SVG Home wallpapers, **gravity-eased 11-frame composer-top Q-chibi pets** in Chat, and unobstructed, WCAG AA high-contrast code views.
+An open-source animated UI theme plugin for Google Antigravity (**32 / 32 Full-Capacity Edition · v0.7.3**): **17 animated presets plus 15 static power-saving variants**, featuring 15 full-bleed ghost-free looping 2.5D Live2D / continuous optical-flow Animated WebP Home wallpapers (`05–16` at 1:1 `8.0s` `16 fps`, `03b` continuous `11.0s` optical flow), 2 full-effect SVG Home wallpapers, **11-frame composer-top Q-chibi pets** in Chat, and unobstructed WCAG AA high-contrast code views.
 
 > Tested with: Antigravity desktop app `2.42.0` / `agy` CLI `1.5.30` · 🌐 [Try all 32 presets live](https://thorzhu.github.io/antigravity-gemini-chan-universe/) · 📖 [Authoring Guide (EN)](docs/GUIDE.md) / [中文](docs/GUIDE.zh-CN.md)
 
@@ -45,7 +45,7 @@ Copy the prompt below and paste it directly into an Antigravity chat:
 
 ```text
 Please install the Antigravity theme plugin from https://github.com/thorzhu/antigravity-gemini-chan-universe :
-follow the repository README's standard install instructions (install only plugin.json, themes/, assets/, README.md, LICENSE, and ASSETS-LICENSE.md),
+follow the repository README's standard install instructions (install only plugin.json, themes/, assets/*.svg and *.webp, README.md, LICENSE, and ASSETS-LICENSE.md),
 verify the installed files, and tell me how to apply a preset on the plugin page.
 ```
 
@@ -63,8 +63,8 @@ When installing `https://github.com/thorzhu/antigravity-gemini-chan-universe` fo
      ```powershell
      irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.ps1 | iex
      ```
-2. If copying files manually, copy **only** `plugin.json`, `themes/`, `assets/`, `README.md`, `LICENSE`, and `ASSETS-LICENSE.md` into `~/.gemini/config/plugins/antigravity-gemini-chan-universe` (Windows: `%USERPROFILE%\.gemini\config\plugins\antigravity-gemini-chan-universe`). Do **not** copy `docs/`, `scripts/`, `marketplace/`, or `.git/`.
-3. Verify `plugin.json`, `themes/` (32 `.json` files), and `assets/` exist. If `agy` is available, `agy plugin list` should show `antigravity-gemini-chan-universe`.
+2. If copying files manually, copy **only** `plugin.json`, `themes/` (32 `.json` files), top-level runtime `assets/*.svg` and `assets/*.webp` (68 files; skip `*.png`, `*-base.jpg`, `chibi-frames/`, and `*-keyframes/`), `README.md`, `LICENSE`, and `ASSETS-LICENSE.md` (104 files total) into `~/.gemini/config/plugins/antigravity-gemini-chan-universe` (Windows: `%USERPROFILE%\.gemini\config\plugins\antigravity-gemini-chan-universe`). Do **not** copy `docs/`, `scripts/`, `marketplace/`, or `.git/`.
+3. Verify `plugin.json`, `themes/` (32 `.json` files), and `assets/` (68 `.svg`/`.webp` files) exist. If `agy` is available, `agy plugin list` should show `antigravity-gemini-chan-universe`.
 4. Reply with `[Gemini娘 · 全套星穹宇宙 (Gemini-Chan Universe)](customization://antigravity-gemini-chan-universe)` and tell the user to open **Themes**, click **Apply**, and refresh or restart Antigravity if needed.
 
 </details>
@@ -87,7 +87,7 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 > - macOS / Linux: `curl -fsSL https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.sh | bash -s -- --uninstall`
 > - Windows PowerShell: `& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.ps1'))) -Uninstall`
 
-> To pin a release tag (for example `v0.7.2`), pass `--ref v0.7.2` or download the runtime-only ZIP from [Releases](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest).
+> To pin a release tag (for example `v0.7.3`), pass `--ref v0.7.3` (Windows: `-Ref v0.7.3`) or download the runtime-only ZIP from [Releases](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest).
 
 ## Activate a preset (3 steps)
 
@@ -103,35 +103,35 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 | --- | --- | --- | --- | --- |
 | `01-gemini-hologram-dark` | Dark | Holographic radar rings & scanlines (SVG) | Clean corner + 11-frame composer-top Q-chibi runner & holo snow | Native `prefers-reduced-motion` |
 | `02-gemini-twin-theater-dark` | Dark | 4-frame chibi sprite theater (SVG) | Clean corner + 11-frame composer-top Q-chibi runner & pixel snow | Native `prefers-reduced-motion` |
-| `03a-gemini-day-terrace-light` | Light | `1280×800` 16:10 daylight terrace Animated WebP (`1.55 MiB`, 108f @ 16 fps, ping-pong) | Full-bleed WebP (`opacity: 0.3`) + 11-frame composer-top Q-chibi runner & sakura petals | Use `-static` variant below |
+| `03a-gemini-day-terrace-light` | Light | `1280×800` daylight terrace Animated WebP (`1.55 MiB`, 108f @ 16 fps, ping-pong) | Full-bleed WebP (`opacity: 0.3`) + 11-frame Q-chibi runner & sakura petals | Use `-static` variant below |
 | `03a-gemini-day-terrace-light-static` | Light | Frame-1 still WebP (`52.8 KiB`) | Static corner SVG (`16%`) + prism rail (no composer pet) | Static Home + reduced-motion Chat |
-| `03b-gemini-night-observatory-dark` | Dark | **`1280×800` 16:10 11.0s 16 fps continuous DIS loop** (`3.41 MiB`, 176f, `seam=0.96`, `max MAE=1.04`): 3-layer blink + zero double-lash transitions, stargaze + Meteor #1, warm coffee sip nod, blissful `^_^` blush + toe-tap + Meteor #2, live mug-tracking steam | Full-bleed WebP (`opacity: 0.3`) + 11-frame composer-top Q-chibi runner & winter snow | Use `-static` variant below |
+| `03b-gemini-night-observatory-dark` | Dark | `1280×800` `11.0s` continuous optical-flow loop (`3.41 MiB`, 176f @ 16 fps): gentle blink, stargaze + Meteor #1, coffee sip nod, blissful `^_^` blush + toe-tap + Meteor #2, live mug steam | Full-bleed WebP (`opacity: 0.3`) + 11-frame Q-chibi runner & winter snow | Use `-static` variant below |
 | `03b-gemini-night-observatory-dark-static` | Dark | Frame-1 still WebP (`48.4 KiB`) | Static corner SVG (`15%`) + meridian rail (no composer pet) | Static Home + reduced-motion Chat |
-| `04-gemini-overclock-dark` | Dark | `1280×720` cosmic stage Animated WebP (`2.97 MiB`, 105f @ 16 fps): nebula, vortex, fireworks, vinyl, ECC+DIS ghost-free loop bridge | Full-bleed WebP (`opacity: 0.22`) + 11-frame composer-top Q-chibi runner & starlight snow | Use `-static` variant below |
+| `04-gemini-overclock-dark` | Dark | `1280×720` cosmic stage Animated WebP (`2.97 MiB`, 105f @ 16 fps): nebula, vortex, fireworks & vinyl | Full-bleed WebP (`opacity: 0.22`) + 11-frame Q-chibi runner & starlight snow | Use `-static` variant below |
 | `04-gemini-overclock-dark-static` | Dark | Frame-1 still WebP (`36.7 KiB`) | Static corner SVG (`18%`) + energy conduit rail (no composer pet) | Static Home + reduced-motion Chat |
-| `05-gemini-rainy-cafe-dark` | Warm Dark | **`1280×800` 30° overhead café · `8.0s` kawaii 3-act + steam-heart** (`3.68 MiB`, 128f @ 16 fps, `seam=0.56`): 3-layer blink + **3D book flip** + `piku` ear twitch → **regenerated `05_window_gaze` (`cc=0.99587`)** + headlight sweep → **`^_^` rosy blush + cheek-nuzzle + `petan` ears + steam-heart** | Full-bleed WebP (`opacity: 0.28`) + 11-frame Q-chibi runner & warm café bokeh | Use `-static` variant below |
+| `05-gemini-rainy-cafe-dark` | Warm Dark | `1280×800` 30° overhead café · `8.0s` (`3.68 MiB`, 128f @ 16 fps): blink, 3D book flip & ear twitch → window gaze & headlight sweep → `^_^` blush cheek-nuzzle & steam-heart | Full-bleed WebP (`opacity: 0.28`) + 11-frame Q-chibi runner & warm café bokeh | Use `-static` variant below |
 | `05-gemini-rainy-cafe-dark-static` | Warm Dark | Frame-1 still WebP (`68.4 KiB`) | Static WebP (`opacity: 0.18`) + amber rain rail | Static Home + reduced-motion Chat |
-| `06-gemini-sunset-train-dark` | Dusk Dark | **`1280×800` 1-pt corridor train · `8.0s` planted stance + `♪ ♫` groove** (`3.57 MiB`, 128f @ 16 fps, `seam=1.71`): **wave shimmer, clouds & passing utility poles**, 8 swaying straps, **rigid headphone cranium + tear-free twin buns + planted stance** + silky breeze → **`^_^` rosy blush + `kashige` tilt + floating `♪ ♫`** | Full-bleed WebP (`opacity: 0.24`) + 11-frame Q-chibi runner & starlight sparkles | Use `-static` variant below |
+| `06-gemini-sunset-train-dark` | Dusk Dark | `1280×800` 1-pt corridor train · `8.0s` (`3.57 MiB`, 128f @ 16 fps): wave shimmer, clouds, passing utility poles, 8 swaying straps & silky breeze → `^_^` tilt + floating `♪ ♫` | Full-bleed WebP (`opacity: 0.24`) + 11-frame Q-chibi runner & starlight sparkles | Use `-static` variant below |
 | `06-gemini-sunset-train-dark-static` | Dusk Dark | Frame-1 still WebP (`79.8 KiB`) | Static WebP (`opacity: 0.16`) + dusk rail | Static Home + reduced-motion Chat |
-| `07-gemini-sakura-study-light` | Warm Light | **`1280×800` circular `marumado` · `8.0s` halo-free catch + leg rhythm** (`3.31 MiB`, 128f @ 16 fps, `seam=0.78`): **attentive leg pause** while catching hero petal → **6-petal burst + `^_^` rosy blush + `petan` ears + joyful bouncing leg kicks** (moving wall shadows) | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & sakura petals | Use `-static` variant below |
+| `07-gemini-sakura-study-light` | Warm Light | `1280×800` circular `marumado` · `8.0s` (`3.31 MiB`, 128f @ 16 fps): attentive petal catch → 6-petal swirl, `^_^` blush & joyful leg kicks (moving wall shadows) | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & sakura petals | Use `-static` variant below |
 | `07-gemini-sakura-study-light-static` | Warm Light | Frame-1 still WebP (`54.3 KiB`) | Static WebP (`opacity: 0.16`) + shoji sakura rail | Static Home + reduced-motion Chat |
-| `08-gemini-cyber-rain-dark` | Cyber Dark | **`1152×720` 20° low-angle cyber rooftop · `8.0s` silky storm + constellation** (`3.82 MiB`, 128f @ 16 fps, `seam=1.56`): **parent-tracked sweeping forearm** drawing Gemini constellation + rotating astrolabe HUD + star-wonder gaze & sparkle + silky coat wave → **`^_^` rosy blush + `kashige` smile** | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & holo particles | Use `-static` variant below |
+| `08-gemini-cyber-rain-dark` | Cyber Dark | `1152×720` 20° low-angle cyber rooftop · `8.0s` (`3.82 MiB`, 128f @ 16 fps): sweeping fingertip draws Gemini constellation & astrolabe HUD, coat wave → `^_^` smile | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & holo particles | Use `-static` variant below |
 | `08-gemini-cyber-rain-dark-static` | Cyber Dark | Frame-1 still WebP (`87.1 KiB`) | Static WebP (`opacity: 0.16`) + cyan/magenta rail | Static Home + reduced-motion Chat |
-| `09-gemini-morning-bed-light` | Warm Light | **`1280×800` 35° overhead bed · `8.0s` sleepy `"o"` yawn + `C⁰` crossed-calf curl → `u_u` doze + `"z Z"`** (`3.05 MiB`, 128f @ 16 fps, `seam=0.42`) | Full-bleed WebP (`opacity: 0.24`) + 11-frame Q-chibi runner & sakura petals | Use `-static` variant below |
+| `09-gemini-morning-bed-light` | Warm Light | `1280×800` 35° overhead bed · `8.0s` (`3.05 MiB`, 128f @ 16 fps): sleepy `"o"` yawn & stretch → `u_u` doze + floating `"z Z"` | Full-bleed WebP (`opacity: 0.24`) + 11-frame Q-chibi runner & sakura petals | Use `-static` variant below |
 | `09-gemini-morning-bed-light-static` | Warm Light | Frame-1 still WebP (`70.5 KiB`) | Static WebP (`opacity: 0.16`) + peach-rose rail | Static Home + reduced-motion Chat |
-| `10-gemini-velvet-boudoir-dark` | Rose-Plum Dark | **`1280×800` fairy-light boudoir · `8.0s` shy fluster + `3×` ribbon fidget → `> <` blush squeeze + soft plushie lift + `//`** (`2.70 MiB`, 128f @ 16 fps, `seam=0.54`) | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & starlight sparkles | Use `-static` variant below |
+| `10-gemini-velvet-boudoir-dark` | Rose-Plum Dark | `1280×800` fairy-light boudoir · `8.0s` (`2.70 MiB`, 128f @ 16 fps): shy fluster & ribbon fidget → `> <` blush plushie squeeze & `//` | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & starlight sparkles | Use `-static` variant below |
 | `10-gemini-velvet-boudoir-dark-static` | Rose-Plum Dark | Frame-1 still WebP (`61.2 KiB`) | Static WebP (`opacity: 0.16`) + rose-amber bulb rail | Static Home + reduced-motion Chat |
-| `11-gemini-vanity-mirror-dark` | Amber Dark | **`1280×800` champagne vanity · `8.0s` half-lidded alluring smirk + hair sweep → serene close + perfume sparkles** (`3.70 MiB`, 128f @ 16 fps, `seam=0.69`) | Full-bleed WebP (`opacity: 0.25`) + 11-frame Q-chibi runner & warm bokeh | Use `-static` variant below |
+| `11-gemini-vanity-mirror-dark` | Amber Dark | `1280×800` champagne vanity · `8.0s` (`3.70 MiB`, 128f @ 16 fps): half-lidded smirk & hair sweep → serene close + perfume sparkles | Full-bleed WebP (`opacity: 0.25`) + 11-frame Q-chibi runner & warm bokeh | Use `-static` variant below |
 | `11-gemini-vanity-mirror-dark-static` | Amber Dark | Frame-1 still WebP (`79.8 KiB`) | Static WebP (`opacity: 0.16`) + champagne chase rail | Static Home + reduced-motion Chat |
-| `12-gemini-gamer-canopy-dark` | Canopy Dark | **`1280×800` fully remade neon canopy bed · `8.0s` 2-handed console mash/dual meteors → wide-eyed impish `blep` + pixel-star burst** (`3.80 MiB`, 128f @ 16 fps, `q=68`, `seam=0.63`, `city=0.00`) | Full-bleed WebP (`opacity: 0.27`) + 11-frame Q-chibi runner & holo particles | Use `-static` variant below |
+| `12-gemini-gamer-canopy-dark` | Canopy Dark | `1280×800` neon canopy bed · `8.0s` (`3.80 MiB`, 128f @ 16 fps): 2-handed console mash & dual meteors → wide-eyed impish `blep` & pixel-star burst | Full-bleed WebP (`opacity: 0.27`) + 11-frame Q-chibi runner & holo particles | Use `-static` variant below |
 | `12-gemini-gamer-canopy-dark-static` | Canopy Dark | Frame-1 still WebP (`78.7 KiB`) | Static WebP (`opacity: 0.16`) + canopy cyan/pink rail | Static Home + reduced-motion Chat |
-| `13-gemini-rose-bubble-bath-light` | Pearl Light | **`1280×800` Parisian clawfoot bath · `8.0s` `"o"` bubble-blow stream → radiant `:D` laugh + prism stars** (`3.29 MiB`, 128f @ 16 fps, `seam=0.57`) | Full-bleed WebP (`opacity: 0.24`) + 11-frame Q-chibi runner & sakura petals | Use `-static` variant below |
+| `13-gemini-rose-bubble-bath-light` | Pearl Light | `1280×800` Parisian clawfoot bath · `8.0s` (`3.29 MiB`, 128f @ 16 fps): `"o"` bubble-blow stream → radiant `:D` laugh + prism stars | Full-bleed WebP (`opacity: 0.24`) + 11-frame Q-chibi runner & sakura petals | Use `-static` variant below |
 | `13-gemini-rose-bubble-bath-light-static` | Pearl Light | Frame-1 still WebP (`96.6 KiB`) | Static WebP (`opacity: 0.16`) + pearl bubble rail | Static Home + reduced-motion Chat |
-| `14-gemini-moonlit-onsen-dark` | Emerald Dark | **`1280×800` moonlit hinoki onsen · `8.0s` `"aah"` steamy bliss → moon-gazing wonder + bamboo fireflies (zero ear/bun ghosts)** (`3.60 MiB`, 128f @ 16 fps, `seam=0.94`) | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & mist snow | Use `-static` variant below |
+| `14-gemini-moonlit-onsen-dark` | Emerald Dark | `1280×800` moonlit hinoki onsen · `8.0s` (`3.60 MiB`, 128f @ 16 fps): `"aah"` steamy bliss → moon-gazing wonder + bamboo fireflies | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & mist snow | Use `-static` variant below |
 | `14-gemini-moonlit-onsen-dark-static` | Emerald Dark | Frame-1 still WebP (`69.7 KiB`) | Static WebP (`opacity: 0.16`) + jade steam rail | Static Home + reduced-motion Chat |
-| `15-gemini-penthouse-neon-spa-dark` | Neon Dark | **`1280×800` 60th-fl neon spa · `8.0s` cocky smirk → full-glass `yaeba` fang toast + fizz starburst** (`3.62 MiB`, 128f @ 16 fps, `seam=0.65`) | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & holo particles | Use `-static` variant below |
+| `15-gemini-penthouse-neon-spa-dark` | Neon Dark | `1280×800` 60th-fl neon spa · `8.0s` (`3.62 MiB`, 128f @ 16 fps): cocky smirk → full-glass `yaeba` fang toast + fizz starburst | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & holo particles | Use `-static` variant below |
 | `15-gemini-penthouse-neon-spa-dark-static` | Neon Dark | Frame-1 still WebP (`79.1 KiB`) | Static WebP (`opacity: 0.16`) + neon magenta/cyan rail | Static Home + reduced-motion Chat |
-| `16-gemini-steamy-mirror-dark` | Dual-Tone Dark | **`1280×800` steamy glass POV · `8.0s` `"caught!"` `"o"` startle jolt → tender gaze + intact fingertip heart glow** (`3.84 MiB`, 128f @ 16 fps, `q=76`, `seam=0.70`) | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & starlight sparkles | Use `-static` variant below |
+| `16-gemini-steamy-mirror-dark` | Dual-Tone Dark | `1280×800` steamy glass POV · `8.0s` (`3.84 MiB`, 128f @ 16 fps): `"caught!"` `"o"` startle jolt → tender gaze + fingertip heart glow | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & starlight sparkles | Use `-static` variant below |
 | `16-gemini-steamy-mirror-dark-static` | Dual-Tone Dark | Frame-1 still WebP (`67.6 KiB`) | Static WebP (`opacity: 0.16`) + coral/sapphire mist rail | Static Home + reduced-motion Chat |
 
 ![17-preset animated Home overview](docs/preview-home.png)
@@ -141,9 +141,10 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 ## FAQ
 
 - **Why no `npx` installer?** `npx` requires Node.js. A one-sentence Antigravity prompt or a zero-dependency script works out of the box for everyone.
-- **Are the scripts safe?** Both [install.sh](install.sh) and [install.ps1](install.ps1) are open source, write **only** to `~/.gemini/config/plugins/antigravity-gemini-chan-universe` (Windows: `%USERPROFILE%\.gemini\config\plugins\antigravity-gemini-chan-universe`), collect no telemetry, and verify archive contents before overwriting. See [SECURITY.md](SECURITY.md).
+- **Are the scripts safe?** Both [install.sh](install.sh) and [install.ps1](install.ps1) are open source, write **only** to `~/.gemini/config/plugins/antigravity-gemini-chan-universe` (Windows: `%USERPROFILE%\.gemini\config\plugins\antigravity-gemini-chan-universe`), copy only the 104 runtime files (skipping source images, scripts, and docs), collect no telemetry, and verify archive contents before overwriting. See [SECURITY.md](SECURITY.md).
+- **What about reduced motion or laptop battery life?** `01`, `02`, and all Chat SVGs honor `prefers-reduced-motion: reduce` natively. Because Animated WebP frames are not paused by CSS media queries, all 15 Animated WebP themes include paired `-static` power-saving presets selectable in **Themes**.
 - **How do I update or uninstall?** Re-run the installer to update (it prints old and new versions). Use `--uninstall` / `-Uninstall` or delete the plugin folder to uninstall, then switch back to `Default`.
-- **Download failed or slow?** Grab the runtime-only ZIP (~`53.75 MiB`, 104 files, no source PNGs or docs) from [Releases](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest), extract it to the plugin folder above, and restart Antigravity.
+- **Download failed or slow?** Grab the runtime-only ZIP (~`53.74 MiB`, 104 files, no source PNGs or docs) from [Releases](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest), extract it to the plugin folder above, and restart Antigravity.
 
 ## License & Disclaimer
 
@@ -168,7 +169,7 @@ Contributions are welcome, and you can click **Use this template** to build your
 git clone https://github.com/thorzhu/antigravity-gemini-chan-universe.git
 cd antigravity-gemini-chan-universe
 bash install.sh                              # or pwsh -File install.ps1
-python3 scripts/validate_plugin.py           # Schema, SVG, WebP, and WCAG AA validator
+python3 scripts/validate_plugin.py           # Schema, 0-orphan check, SVG, WebP, and WCAG AA validator
 agy plugin validate --strict .               # Official Antigravity strict validator
 python3 scripts/build_release.py             # Deterministic runtime-only ZIP + SHA-256
 ```

@@ -46,7 +46,6 @@ STRIP_W = DISP_W * len(FRAME_SPECS)  # 836
 THEME_CONFIGS = [
     {
         "id": "01-hologram",
-        "base_svg": "01-hologram-column.svg",
         "out_svg": "01-hologram-column-pet.svg",
         "rim_mode": "line",
         "rim_colors": ("#7DD3FC", "#8294FF", "#FF66A8"),
@@ -64,7 +63,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "02-twin-theater",
-        "base_svg": "02-twin-theater-column.svg",
         "out_svg": "02-twin-theater-column-pet.svg",
         "rim_mode": "line",
         "rim_colors": ("#8294FF", "#FF66A8", "#7DD3FC"),
@@ -82,7 +80,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "03a-day-terrace",
-        "base_svg": "03a-day-terrace-column.svg",
         "out_svg": "03a-day-terrace-column-pet.svg",
         "rim_mode": "line",
         "rim_colors": ("#4353D6", "#C2186A", "#38BDF8"),
@@ -100,7 +97,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "03b-night-observatory",
-        "base_svg": "03b-night-observatory-column.svg",
         "out_svg": "03b-night-observatory-column-pet.svg",
         "rim_mode": "frost",
         "rim_colors": ("#DCEEFF", "#7DD3FC", "#C49BFF"),
@@ -118,7 +114,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "04-overclock",
-        "base_svg": "04-overclock-column.svg",
         "out_svg": "04-overclock-column-pet.svg",
         "rim_mode": "line",
         "rim_colors": ("#FF66A8", "#7DD3FC", "#F2C96B"),
@@ -136,7 +131,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "05-rainy-cafe",
-        "base_svg": "05-rainy-cafe-column.svg",
         "out_svg": "05-rainy-cafe-column-pet.svg",
         "rim_mode": "line",
         "rim_colors": ("#F2A872", "#F7CA88", "#FF8FA3"),
@@ -154,7 +148,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "06-sunset-train",
-        "base_svg": "06-sunset-train-column.svg",
         "out_svg": "06-sunset-train-column-pet.svg",
         "rim_mode": "line",
         "rim_colors": ("#FF9D7E", "#FF82A9", "#D3A4FF"),
@@ -172,7 +165,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "07-sakura-study",
-        "base_svg": "07-sakura-study-column.svg",
         "out_svg": "07-sakura-study-column-pet.svg",
         "rim_mode": "line",
         "rim_colors": ("#B83760", "#F472B6", "#245499"),
@@ -190,7 +182,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "08-cyber-rain",
-        "base_svg": "08-cyber-rain-column.svg",
         "out_svg": "08-cyber-rain-column-pet.svg",
         "rim_mode": "line",
         "rim_colors": ("#5CE4FF", "#72F2E0", "#FF6EB4"),
@@ -208,7 +199,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "09-morning-bed",
-        "base_svg": "09-morning-bed-column.svg",
         "out_svg": "09-morning-bed-column-pet.svg",
         "rim_mode": "line",
         "rim_colors": ("#FFB6C9", "#F6B98A", "#B53063"),
@@ -226,7 +216,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "10-velvet-boudoir",
-        "base_svg": "10-velvet-boudoir-column.svg",
         "out_svg": "10-velvet-boudoir-column-pet.svg",
         "rim_mode": "line",
         "rim_colors": ("#FFD485", "#FF82B6", "#DFA8FF"),
@@ -244,7 +233,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "11-vanity-mirror",
-        "base_svg": "11-vanity-mirror-column.svg",
         "out_svg": "11-vanity-mirror-column-pet.svg",
         "rim_mode": "line",
         "rim_colors": ("#F7D192", "#FFB891", "#FF91A9"),
@@ -262,7 +250,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "12-gamer-canopy",
-        "base_svg": "12-gamer-canopy-column.svg",
         "out_svg": "12-gamer-canopy-column-pet.svg",
         "rim_mode": "line",
         "rim_colors": ("#82D6FF", "#D1A3FF", "#FF7AB8"),
@@ -280,7 +267,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "13-rose-bubble-bath",
-        "base_svg": "13-rose-bubble-bath-column.svg",
         "out_svg": "13-rose-bubble-bath-column-pet.svg",
         "rim_mode": "line",
         "rim_colors": ("#FFB6D5", "#B82B64", "#7DD3FC"),
@@ -298,7 +284,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "14-moonlit-onsen",
-        "base_svg": "14-moonlit-onsen-column.svg",
         "out_svg": "14-moonlit-onsen-column-pet.svg",
         "rim_mode": "frost",
         "rim_colors": ("#7BE8C8", "#F5D28A", "#DCEEFF"),
@@ -316,7 +301,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "15-penthouse-neon-spa",
-        "base_svg": "15-penthouse-neon-spa-column.svg",
         "out_svg": "15-penthouse-neon-spa-column-pet.svg",
         "rim_mode": "line",
         "rim_colors": ("#68E5FF", "#D19EFF", "#FF72C2"),
@@ -334,7 +318,6 @@ THEME_CONFIGS = [
     },
     {
         "id": "16-steamy-mirror",
-        "base_svg": "16-steamy-mirror-column.svg",
         "out_svg": "16-steamy-mirror-column-pet.svg",
         "rim_mode": "line",
         "rim_colors": ("#FF9E8A", "#FF7FA8", "#8CE2FF"),

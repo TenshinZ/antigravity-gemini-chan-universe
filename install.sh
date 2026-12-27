@@ -135,7 +135,8 @@ mkdir -p "${TARGET_DIR}"
 rm -rf "${TARGET_DIR}/assets" "${TARGET_DIR}/themes"
 
 cp "${SRC_DIR}/plugin.json" "${TARGET_DIR}/plugin.json"
-cp -R "${SRC_DIR}/assets" "${TARGET_DIR}/assets"
+mkdir -p "${TARGET_DIR}/assets"
+cp "${SRC_DIR}/assets/"*.svg "${SRC_DIR}/assets/"*.webp "${TARGET_DIR}/assets/"
 cp -R "${SRC_DIR}/themes" "${TARGET_DIR}/themes"
 
 if [ -f "${SRC_DIR}/README.md" ]; then
@@ -158,6 +159,6 @@ else
 fi
 echo "接下来只需 3 步："
 echo "  1. 打开 Antigravity 左侧 Customizations / Plugins（插件）-> Gemini娘 · 全套星穹宇宙。"
-echo "  2. 打开 Themes，选一套喜欢的预设并点击 Apply（应用）。"
+echo "  2. 打开 Themes，在 32 套预设（17 套动态 + 15 套静态省电）中任选一套点击 Apply（应用）。"
 echo "  3. 打开 New chat 预览动态首页；随时可在 Settings > Appearance > Preset 切换或切回 Default。"
 echo "提示：如果刚装完列表里还没出现，刷新或重启一次 Antigravity 即可。"

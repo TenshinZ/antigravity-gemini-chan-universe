@@ -10,4 +10,4 @@
 - [ ] `chat` / `chatColumn` 中央阅读区无遮挡，未引入 `feGaussianBlur`
 - [ ] 单个 SVG `<= 512 KiB`，单个 WebP/PNG `<= 4 MiB`，主题 JSON `<= 64 KiB`
 - [ ] 已同步更新 `CHANGELOG.md`（如有用户可见变化）
-- [ ] 新增视觉素材符合 [ASSETS-LICENSE.md](ASSETS-LICENSE.md)（CC BY-NC 4.0）且无私人路径/邮箱泄露
+- [ ] 新增视觉素材符合 [ASSETS-LICENSE.md](https://github.com/thorzhu/antigravity-gemini-chan-universe/blob/main/ASSETS-LICENSE.md)（CC BY-NC 4.0）且无私人路径/邮箱泄露

@@ -4,7 +4,13 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Gemini娘 · 全套星穹宇宙 — Live Theme Playground</title>
-  <meta name="description" content="Interactive live preview for all 8 Gemini-Chan Universe themes for Google Antigravity." />
+  <meta name="description" content="Interactive live preview for all 32 animated &amp; static Gemini-Chan Universe themes for Google Antigravity." />
+  <meta property="og:title" content="Gemini娘 · 全套星穹宇宙 — Live Theme Playground" />
+  <meta property="og:description" content="Interactive live preview for all 32 animated &amp; static Gemini-Chan Universe themes for Google Antigravity." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://thorzhu.github.io/antigravity-gemini-chan-universe/" />
+  <meta property="og:image" content="https://thorzhu.github.io/antigravity-gemini-chan-universe/social-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="icon" href="./assets/logo.svg" type="image/svg+xml" />
   <style>
     :root {
@@ -574,7 +580,7 @@
               <div class="composer">
                 <div class="composer-placeholder" id="composer-ph">输入任务或粘贴代码，Gemini 娘随时待命…</div>
                 <div class="composer-footer">
-                  <span id="composer-meta">Antigravity · v0.7.2</span>
+                  <span id="composer-meta">Antigravity · v0.7.3</span>
                   <span class="send-pill" id="composer-send">发送</span>
                 </div>
               </div>
@@ -702,7 +708,7 @@
         badgeCmt: "注释",
         kindLabel: { svg: "SVG 动态", webp: "WebP 动态", static: "静态省电" },
         modeLabel: { dark: "深色", light: "浅色" },
-        aiPrompt: `请帮我安装 Antigravity 主题插件 ${REPO_URL} ：按仓库 README 的标准安装指令把插件装好（仅安装 plugin.json、themes/、assets/、README.md、LICENSE、ASSETS-LICENSE.md），安装完成后检查文件完整，并告诉我怎么在插件页面点「应用」。`
+        aiPrompt: `请帮我安装 Antigravity 主题插件 ${REPO_URL} ：按仓库 README 的标准安装指令把插件装好（仅安装 plugin.json、themes/、assets/*.svg 与 *.webp、README.md、LICENSE、ASSETS-LICENSE.md），安装完成后检查文件完整，并告诉我怎么在插件页面点「应用」。`
       },
       en: {
         langBtn: "中文",
@@ -726,7 +732,7 @@
         badgeCmt: "Comment",
         kindLabel: { svg: "SVG Anim", webp: "WebP Anim", static: "Static" },
         modeLabel: { dark: "Dark", light: "Light" },
-        aiPrompt: `Please install the Antigravity theme plugin from ${REPO_URL} : follow the repository README's standard install instructions (install only plugin.json, themes/, assets/, README.md, LICENSE, and ASSETS-LICENSE.md), verify the installed files, and tell me how to apply a preset on the plugin page.`
+        aiPrompt: `Please install the Antigravity theme plugin from ${REPO_URL} : follow the repository README's standard install instructions (install only plugin.json, themes/, assets/*.svg and *.webp, README.md, LICENSE, and ASSETS-LICENSE.md), verify the installed files, and tell me how to apply a preset on the plugin page.`
       }
     };
 
