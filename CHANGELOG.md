@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.1] - 2026-12-27
+
+### Changed
+- **Full Remake of `12 · 霓虹纱帐夜猫窝` (`12-gemini-gamer-canopy-dark`)** — Replaced the desaturated single-handed-console base illustration and static chalk-streak sky with a brand-new `1280×800` neon canopy key visual, 3 sub-`0.4 px` aligned facial keyframes, and upgraded animation rig:
+  - **New Base Illustration (`assets/12-gamer-canopy-base.jpg`)**: canonical Gemini-Chan lying forward over a dark-indigo & berry bolster pillow with **both hands symmetrically gripping** a glowing pink-to-cyan translucent handheld console (5 clean fingers per hand, zero floating hardware), cat-paw RGB headphones, lavender off-shoulder cardigan & dark thigh-high stockings, full-width tri-color fairy-light sheer gauze canopy arches + far-right tie-back drape, electric magenta/cyan gamepad + crescent-star neon wall sign, glowing pixel-star windowsill lamp + pastel iced drink, and a crisp meteor-free starry cyberpunk city skyline (`city_mean_diff = 0.00`).
+  - **3 New ORB+RANSAC+ECC Aligned Keyframes (`assets/v3-keyframes/12_*.webp`, `220×198`, ROI `(390, 610, 290, 488)`)**:
+    - `12_gamer_focus.webp` (`kf1`, downward-right console glare, determined brows, cute puffed-cheek pout): `inliers=511`, `cc_loc=0.99605`, `roi_outer_p95=0.31 px`.
+    - `12_impish_blep.webp` (`kf2`, sparkling wide-eyed upward gaze, rosy victory blush, cheeky pink `blep` tongue grin): `inliers=370`, `cc_loc=0.99617`, `roi_outer_p95=0.36 px`.
+    - `12_canopy_smile.webp` (`blink_kf`, BOTH eyes symmetrically closed into smooth curved lashes, calm matching smile): `inliers=375`, `cc_loc=0.99585`, `roi_outer_p95=0.35 px`.
+  - **Upgraded Rig & Choreography (`scripts/build_bedroom_scenes_live.py`)**: native-hue `_detect_neon_bulbs` (detects 38 pink/cyan/gold canopy bulbs), symmetric `base -> half -> closed -> half -> base` blink timeline, carved wooden headboard V-gap & bedpost finial exclusions, bolster-safe `torso_w` (`y<=656`), rigid flat-core 2-handed `console_w` plateau (`±1.8°`, `4×` mash recoil & victory lift), hip-pivoted curled legs sway (`±3.3°`), double `ぴくぴく` ear twitch (`1.25s, 2.35s`) → perked ears & `3×` ahoge wag, neon sign breathing halo + hair rim tint, windowsill lamp glow, 6 rising pixel stars, and 2 animated diagonal shooting stars across rooftop-hugging `sky_mask`.
+  - **Rebuilt Assets**: `assets/12-gamer-canopy-home.webp` (`3.44 MiB`, `1280×800 @ 16 fps`, `q=62`, `128f`, `loop=0`, `med=0.60 / p95=2.61 / max=3.87`, `loop_seam=0.64`, `static=73.9 KiB`, `full_flow_p95=16.24 px`, `max=37.30 px`, `city_mean_diff=0.00`). All other WebPs (`03a`, `03b`, `04`–`11`, `13`–`16`) remain byte-identical.
+  - Refreshed `docs/preview-{home,chat,webp-frames}.png`, `site/index.html` (`v0.7.1`), `plugin.json` (`0.7.1`), `marketplace/marketplace.json` (`0.7.1`), `README.md`, and `README.en.md`.
+
 ## [0.7.0] - 2026-12-27
 
 ### Fixed

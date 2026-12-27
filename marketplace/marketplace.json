@@ -5,9 +5,9 @@
     {
       "name": "antigravity-gemini-chan-universe",
       "displayName": "Gemini娘 · 全套星穹宇宙 (Gemini-Chan Universe)",
-      "version": "0.7.0",
-      "description": "Gemini娘全套星穹宇宙电影级动态主题插件（32/32 满额典藏版 · v0.7.0 极致丝滑动画打磨）：内置 17 套动态主题预设（15 套满屏无重影 Animated WebP 动态壁纸，1:1 真实 8.0s 时间轴、SO(2) 刚性头颈运动学、细尺度光流半闭眼、全关节零重影与重绘对齐 05_window_gaze，03b 为 11.0s 连续光流，2 套纯 SVG 动态壁纸）与 15 套静态省电变体（共 32 套预设），动态聊天区配备重力抛物线 11 帧输入框上方 Q 版桌宠伴侣。",
-      "logo": "https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/v0.7.0/assets/logo.svg",
+      "version": "0.7.1",
+      "description": "Gemini娘全套星穹宇宙电影级动态主题插件（32/32 满额典藏版 · v0.7.1 霓虹纱帐夜猫窝重绘）：内置 17 套动态主题预设（15 套满屏无重影 Animated WebP 动态壁纸，1:1 真实 8.0s 时间轴、SO(2) 刚性头颈运动学、细尺度光流半闭眼、全关节零重影与全面重绘的 12 号霓虹纱帐夜猫窝，03b 为 11.0s 连续光流，2 套纯 SVG 动态壁纸）与 15 套静态省电变体（共 32 套预设），动态聊天区配备重力抛物线 11 帧输入框上方 Q 版桌宠伴侣。",
+      "logo": "https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/v0.7.1/assets/logo.svg",
       "author": {
         "name": "thorzhu",
         "url": "https://github.com/thorzhu"
@@ -24,8 +24,8 @@
       ],
       "source": {
         "type": "archive",
-        "url": "https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/download/v0.7.0/antigravity-gemini-chan-universe-v0.7.0.zip",
-        "sha256": "52387756cb989611da20af0bb20e5bcd9a6a5e9007ab95d7cb96b273f9a3ed00"
+        "url": "https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/download/v0.7.1/antigravity-gemini-chan-universe-v0.7.1.zip",
+        "sha256": "8e1d18cee5c7412d19065371c18cf8b4c387343cb84d2cf7f7d41bea5643f0d5"
       }
     }
   ]

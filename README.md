@@ -7,7 +7,7 @@
 [![Code License: MIT](https://img.shields.io/badge/code-MIT-5561E0.svg)](LICENSE)
 [![Assets License: CC BY-NC 4.0](https://img.shields.io/badge/assets-CC%20BY--NC%204.0-FF66A8.svg)](ASSETS-LICENSE.md)
 
-Google Antigravity 的开源自定义动态主题插件（**`32 / 32` 满额典藏版 · `v0.7.0` 极致丝滑动画打磨**）：内置 **17 套动态预设 + 15 套静态省电预设（共 32 套）**——含 15 套满屏无重影闭环动态壁纸（其中 **`05–08` 突破构图、`09–12` 卧室特辑与 `13–16` 浴室特辑均为 1:1 真实 `8.0s` `16 fps` 三幕剧 KyoAni 2.5D Live2D，搭载 `SO(2)` 刚性头颈运动学、细尺度光流半闭眼、全关节零重影与重绘对齐 `05_window_gaze`**，`03b` 为 `11.0s` 连续光流动画）与 2 套纯 SVG 星轨/剧场动画首页，动态预设聊天区均搭载 **重力抛物线 11 帧输入框上方 Q 版桌宠伴侣**，护眼高对比度、不挡代码。
+Google Antigravity 的开源自定义动态主题插件（**`32 / 32` 满额典藏版 · `v0.7.1` 霓虹纱帐夜猫窝重绘**）：内置 **17 套动态预设 + 15 套静态省电预设（共 32 套）**——含 15 套满屏无重影闭环动态壁纸（其中 **`05–08` 突破构图、`09–12` 卧室特辑与 `13–16` 浴室特辑均为 1:1 真实 `8.0s` `16 fps` 三幕剧 KyoAni 2.5D Live2D，搭载 `SO(2)` 刚性头颈运动学、细尺度光流半闭眼、全关节零重影与全面重绘的 12 号霓虹纱帐夜猫窝**，`03b` 为 `11.0s` 连续光流动画）与 2 套纯 SVG 星轨/剧场动画首页，动态预设聊天区均搭载 **重力抛物线 11 帧输入框上方 Q 版桌宠伴侣**，护眼高对比度、不挡代码。
 
 > 已测试版本：Antigravity 桌面端 `2.42.0` / `agy` CLI `1.5.30` · 🌐 [在线试穿全部 32 套主题](https://thorzhu.github.io/antigravity-gemini-chan-universe/) · 📖 [中文制作指南](docs/GUIDE.zh-CN.md)
 
@@ -87,7 +87,7 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 > - macOS / Linux：`curl -fsSL https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.sh | bash -s -- --uninstall`
 > - Windows PowerShell：`& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.ps1'))) -Uninstall`
 
-> 如需锁定某个发布版本（如 `v0.7.0`），可加 `--ref v0.7.0` 或直接到 [Releases 页面](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest)下载纯净运行时 ZIP。
+> 如需锁定某个发布版本（如 `v0.7.1`），可加 `--ref v0.7.1` 或直接到 [Releases 页面](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest)下载纯净运行时 ZIP。
 
 ## 装完怎么切换主题（3 步）
 
@@ -123,8 +123,8 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 | **微醺丝绒床畔 · 静态省电** | 暗紫深色 | 微醺丝绒静态帧（`62.7 KiB`，省电/防晕动） | 低透明度静态背景（`0.16`）+ 粉紫仙女灯细轨（SVG 跟随减少动画设置） |
 | **香槟暮夜梳妆镜** | 琥珀深色 | **暖灯圆镜双焦构图 · `8.0s` 半垂眼帘魅惑抿笑抚发 + 安然长睫闭目/香水星雾**（`1280×800`，128f @ 16 fps，`3.68 MiB`，`seam=0.65`） | 全屏低透明度暖棕动态背景（`0.25`）+ 输入框上方 **11 帧 Q 版桌宠与暖金散景** |
 | **香槟暮夜梳妆镜 · 静态省电** | 琥珀深色 | 香槟梳妆静态帧（`79.6 KiB`，省电/防晕动） | 低透明度静态背景（`0.16`）+ 琥珀流光细轨（SVG 跟随减少动画设置） |
-| **霓虹纱帐夜猫窝** | 星纱深色 | **广角星纱飘窗窝 · `8.0s` 专注鼓腮搓掌机/青粉闪屏 + 瞪眼吐舌 `blep` 星爆流星**（`1280×800`，128f @ 16 fps，`3.22 MiB`，`seam=0.53`） | 全屏低透明度深靛动态背景（`0.27`）+ 输入框上方 **11 帧 Q 版桌宠与全息微粒** |
-| **霓虹纱帐夜猫窝 · 静态省电** | 星纱深色 | 夜猫窝静态帧（`65.8 KiB`，省电/防晕动） | 低透明度静态背景（`0.16`）+ 星蓝莓粉细轨（SVG 跟随减少动画设置） |
+| **霓虹纱帐夜猫窝** | 星纱深色 | **全面重绘霓虹纱帐飘窗窝 · `8.0s` 双手对称掌机/青粉闪屏/双流星 + 瞪眼吐舌 `blep` 星爆**（`1280×800`，128f @ 16 fps，`3.44 MiB`，`seam=0.64`，`city=0.00`） | 全屏低透明度深靛动态背景（`0.27`）+ 输入框上方 **11 帧 Q 版桌宠与全息微粒** |
+| **霓虹纱帐夜猫窝 · 静态省电** | 星纱深色 | 夜猫窝静态帧（`73.9 KiB`，省电/防晕动） | 低透明度静态背景（`0.16`）+ 星蓝莓粉细轨（SVG 跟随减少动画设置） |
 | **欧式玫瑰泡泡浴** | 珍珠浅色 | **35° 俯拍爪足浴缸 · `8.0s` 抬头 `"o"` 吹虹彩泡流 + `:D` 开怀大笑棱镜星芒**（`1280×800`，128f @ 16 fps，`3.31 MiB`，`seam=0.54`） | 全屏低透明度珍珠浅背景（`0.24`）+ 输入框上方 **11 帧 Q 版桌宠与樱花瓣** |
 | **欧式玫瑰泡泡浴 · 静态省电** | 珍珠浅色 | 玫瑰泡泡浴静态帧（`97.7 KiB`，省电/防晕动） | 低透明度静态背景（`0.16`）+ 粉青气泡细轨（SVG 跟随减少动画设置） |
 | **秘境月夜露天温泉** | 翡翠深色 | **日式秘境露天风吕 · `8.0s` 微醺叹息泡汤 + 望月柔亮惊叹/竹林萤火虫**（`1280×800`，128f @ 16 fps，`3.53 MiB`，`seam=0.89`） | 全屏低透明度墨绿背景（`0.26`）+ 输入框上方 **11 帧 Q 版桌宠与翡翠微雪** |
@@ -147,7 +147,7 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 - **我开启了系统「减少动画」或用笔记本电池模式怎么办？** `01`、`02` 和所有聊天区 SVG 都原生遵循 `prefers-reduced-motion: reduce`；三套动态 WebP 首页不受 CSS 媒体查询控制，因此单独提供了 **「静态省电」** 预设，在 **Themes** 里一键切换即可。
 - **怎么更新到最新版本？** 再执行一遍安装命令（会提示「已从 v旧版本 更新到 v新版本」），或再发一次方式一的提示词给 AI。
 - **怎么彻底卸载？** 执行上面的卸载命令（或手动删除插件目录），再在 **Settings → Appearance → Preset** 切回 `Default`。
-- **网络下载慢或打不开 `raw.githubusercontent.com` 怎么办？** 打开 [Releases 页面](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest)下载**纯净运行时 ZIP**（当前打包约 `52.26 MiB` / 104 个文件，不含源图与文档），解压到 `~/.gemini/config/plugins/antigravity-gemini-chan-universe`（Windows 为 `%USERPROFILE%\.gemini\config\plugins\antigravity-gemini-chan-universe`），然后重启 Antigravity。
+- **网络下载慢或打不开 `raw.githubusercontent.com` 怎么办？** 打开 [Releases 页面](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest)下载**纯净运行时 ZIP**（当前打包约 `52.49 MiB` / 104 个文件，不含源图与文档），解压到 `~/.gemini/config/plugins/antigravity-gemini-chan-universe`（Windows 为 `%USERPROFILE%\.gemini\config\plugins\antigravity-gemini-chan-universe`），然后重启 Antigravity。
 
 ## 版权与免责声明
 

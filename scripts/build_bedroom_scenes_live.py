@@ -87,14 +87,14 @@ CHAR_CONFIGS = {
         "prop_zoom": (645, 790, 265, 535),
     },
     "12": {
-        "roi": (120, 520, 40, 440),
+        "roi": (390, 610, 290, 488),
         "kf1": "12_gamer_focus",
         "kf2": "12_impish_blep",
         "blink_kf": "12_canopy_smile",
-        "eyes": [(260, 226, 322, 284), (332, 238, 390, 296)],
-        "face_oval": (252, 200, 396, 336),
-        "zoom": (220, 448, 86, 355),
-        "prop_zoom": (360, 560, 320, 480),
+        "eyes": [(440, 342, 506, 422), (524, 342, 588, 422)],
+        "face_oval": (438, 316, 586, 466),
+        "zoom": (368, 632, 174, 488),
+        "prop_zoom": (495, 760, 486, 658),
     },
 }
 
@@ -155,8 +155,9 @@ SCENE_TIMELINES = {
         (0.00, 0.32, "hold", "base", "base"),
         (0.32, 0.41, "morph", "base", "half"),
         (0.41, 0.48, "morph", "half", "closed"),
-        (0.48, 0.56, "morph", "closed", "base"),
-        (0.56, 0.74, "hold", "base", "base"),
+        (0.48, 0.55, "morph", "closed", "half"),
+        (0.55, 0.64, "morph", "half", "base"),
+        (0.64, 0.74, "hold", "base", "base"),
         (0.74, 1.08, "morph", "base", "kf1"),
         (1.08, 3.52, "hold", "kf1", "kf1"),
         (3.52, 3.68, "morph", "kf1", "closed"),
@@ -232,12 +233,12 @@ FACE_RIGS = {
         "cheeks": [(786.0, 284.0, 23.0, 13.0), (876.0, 286.0, 23.0, 13.0)],
     },
     "12": {
-        "ear_l": {"box": (232, 92, 304, 174), "root": (282.0, 158.0)},
-        "ear_r": {"box": (368, 104, 434, 184), "root": (390.0, 168.0)},
-        "ahoge": {"box": (320, 88, 376, 148), "root": (346.0, 140.0)},
-        "irises": [(290.0, 256.0, 14.0), (360.0, 268.0, 14.0)],
-        "brows": [(270, 210, 312, 228), (344, 222, 386, 240)],
-        "cheeks": [(284.0, 282.0, 22.0, 13.0), (362.0, 294.0, 22.0, 13.0)],
+        "ear_l": {"box": (392, 192, 474, 272), "root": (430.0, 258.0)},
+        "ear_r": {"box": (542, 214, 616, 294), "root": (576.0, 272.0)},
+        "ahoge": {"box": (482, 174, 548, 240), "root": (512.0, 232.0)},
+        "irises": [(471.5, 382.5, 18.0), (556.0, 382.5, 16.5)],
+        "brows": [(455, 320, 516, 352), (526, 320, 578, 352)],
+        "cheeks": [(462.0, 418.0, 24.0, 14.0), (552.0, 416.0, 22.0, 13.0)],
     },
 }
 
@@ -982,20 +983,47 @@ def render_vanity_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
 #           Rising Pixel-Stars/Hearts, Wink kf1, ^_^ Smile kf2 & Shooting Star
 # =============================================================================
 
+def _detect_neon_bulbs(rgb: np.ndarray, arch_mask: np.ndarray) -> list[tuple[float, float, float, tuple[float, float, float]]]:
+    """Auto-detect tri-color fairy-light bulbs (#FF7AB8 pink, #82D6FF cyan, #FFD680 gold) preserving native hues."""
+    luma = 0.299 * rgb[..., 0] + 0.587 * rgb[..., 1] + 0.114 * rgb[..., 2]
+    sat = rgb.max(axis=2) - rgb.min(axis=2)
+    bw = ((luma > 205.0) & (sat > 18.0) & (arch_mask > 0.5)).astype(np.uint8)
+    bw = cv2.morphologyEx(bw, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n_lab, labels, stats, centroids = cv2.connectedComponentsWithStats(bw)
+    out: list[tuple[float, float, float, tuple[float, float, float]]] = []
+    for i in range(1, n_lab):
+        area = int(stats[i, cv2.CC_STAT_AREA])
+        if 6 <= area <= 450:
+            cx, cy = float(centroids[i, 0]), float(centroids[i, 1])
+            patch = rgb[labels == i]
+            med = np.median(patch, axis=0)
+            # Push chroma slightly so pink/cyan/gold fairy glints pop cleanly on indigo canopy
+            mean_c = float(med.mean())
+            vivid = np.clip(mean_c + (med - mean_c) * 1.45, 95.0, 255.0)
+            rad = float(np.clip(math.sqrt(area) * 2.4, 10.0, 28.0))
+            out.append((cx, cy, rad, (float(vivid[0]), float(vivid[1]), float(vivid[2]))))
+    out.sort(key=lambda b: b[0])
+    return out[:36]
+
+
 def build_canopy_state(base: np.ndarray, build_rig: bool = True) -> dict:
     char_poly = [[
-        (320, 88), (376, 94), (392, 118), (424, 116), (434, 178), (464, 198), (466, 260),
-        (434, 300), (416, 356), (518, 356), (534, 412), (598, 408), (642, 476), (628, 560),
-        (542, 628), (418, 696), (344, 758), (222, 742), (178, 650), (168, 534), (102, 504),
-        (82, 412), (128, 314), (170, 254), (180, 178), (232, 128), (256, 92),
+        (504, 174), (546, 176), (558, 224), (608, 218), (618, 286), (620, 344), (608, 404),
+        (596, 466), (632, 496), (696, 502), (732, 540), (728, 608), (692, 650), (542, 694),
+        (430, 742), (346, 738), (190, 686), (66, 668), (44, 616), (92, 558), (108, 488),
+        (46, 392), (42, 330), (96, 344), (118, 412), (138, 318), (168, 294), (190, 356), (170, 444), (156, 514),
+        (216, 510), (252, 476), (298, 422), (326, 360), (330, 282), (368, 258), (394, 248), (402, 190),
+        (456, 206), (484, 214),
     ]]
     force_fg = [
-        [(210, 130), (415, 130), (435, 360), (420, 680), (210, 680), (195, 360)],
-        [(376, 354), (528, 354), (528, 444), (376, 444)],
+        [(396, 256), (586, 256), (606, 470), (576, 670), (320, 670), (336, 420)],
+        [(526, 536), (696, 504), (728, 570), (692, 622), (546, 636)],
     ]
     force_bg = [
-        [(640, 20), (1270, 20), (1270, 440), (640, 440)],
-        [(0, 40), (96, 40), (96, 280), (0, 280)],
+        [(622, 108), (812, 108), (812, 326), (622, 326)],
+        [(840, 20), (1272, 20), (1272, 540), (840, 540)],
+        [(82, 322), (142, 308), (130, 404), (114, 404)],
+        [(170, 420), (290, 270), (324, 270), (322, 358), (290, 422), (208, 516)],
     ]
     fg_alpha, bg_clean, fg_base = v2.extract_fg_bg(
         base, char_poly, force_fg_polys=force_fg, force_bg_polys=force_bg,
@@ -1003,21 +1031,40 @@ def build_canopy_state(base: np.ndarray, build_rig: bool = True) -> dict:
     )
 
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
-    torso_w = v2.poly_mask([(160, 710), (185, 290), (540, 290), (560, 710)], blur=22.0)
-    head_w = v2.make_cranium_mask((200, 80, 466, 360), neck_y_top=328.0, neck_y_bot=356.0, blur=4.0)
-    hair_l = v2.poly_mask([(75, 230), (228, 230), (230, 560), (70, 560)], blur=18.0) * (1.0 - head_w)
+    torso_w = v2.poly_mask([(290, 656), (306, 435), (618, 435), (688, 642)], blur=20.0)
+    head_w = v2.make_cranium_mask((320, 168, 624, 480), neck_y_top=444.0, neck_y_bot=474.0, blur=4.0)
+    hair_l = v2.poly_mask([(215, 320), (398, 320), (382, 650), (205, 650)], blur=18.0) * (1.0 - head_w)
+    hair_r = v2.poly_mask([(574, 300), (646, 300), (644, 512), (570, 512)], blur=14.0) * (1.0 - head_w)
     console_w = v2.make_plateau_poly_mask(
-        [(374, 356), (496, 338), (522, 398), (392, 442)],
+        [(546, 546), (694, 508), (728, 566), (696, 616), (564, 636), (518, 608)],
         inner_erode=4, blur=6.0,
     ) * (1.0 - head_w)
-    knee_w = v2.ellipse_mask((470, 398, 650, 590), blur=16.0)
-    canopy_w = v2.poly_mask([(0, 0), (650, 0), (650, 330), (0, 330)], blur=24.0)
+    legs_w = v2.poly_mask([(30, 286), (196, 286), (202, 546), (146, 636), (34, 636)], blur=16.0) * (1.0 - torso_w)
 
-    bulbs = detect_bright_bulbs(base, canopy_w, luma_thresh=208.0, min_area=6, max_area=320, max_count=20)
-    sky_mask = v2.poly_mask([(650, 0), (1245, 0), (1245, 345), (650, 345)], blur=12.0)
+    # Sheer gauze canopy curtains on left arch & far-right tie-back drape (window city stays byte-locked!)
+    canopy_l = v2.poly_mask([(0, 0), (620, 0), (620, 148), (298, 168), (138, 224), (82, 534), (0, 648)], blur=22.0)
+    canopy_r = v2.poly_mask([(1126, 0), (1280, 0), (1280, 800), (1176, 800), (1152, 412), (1108, 140)], blur=22.0)
+    canopy_w = np.clip(canopy_l + canopy_r, 0.0, 1.0)
+
+    arch_mask = v2.poly_mask([(0, 0), (1280, 0), (1280, 168), (0, 168)], blur=6.0)
+    bulbs = _detect_neon_bulbs(base, arch_mask)
+
+    # Sky polygons strictly hugging rooftop silhouettes so skyscrapers stay 100% razor-sharp byte-locked!
+    sky_l = v2.poly_mask(
+        [(862, 56), (1072, 56), (1072, 354), (1002, 354), (998, 316), (940, 316), (936, 280), (862, 280)],
+        blur=4.0,
+    )
+    sky_r = v2.poly_mask(
+        [(1088, 56), (1194, 56), (1194, 288), (1146, 288), (1146, 344), (1088, 344)],
+        blur=4.0,
+    )
+    sky_mask = np.clip(sky_l + sky_r, 0.0, 1.0)
 
     rng = np.random.default_rng(1212)
-    twinkles = [(float(rng.uniform(735, 1220)), float(rng.uniform(25, 295)), float(rng.uniform(1.8, 3.8)), float(rng.uniform(0, 2 * math.pi))) for _ in range(12)]
+    twinkles = [
+        (float(rng.uniform(874, 1184)), float(rng.uniform(68, 274)), float(rng.uniform(1.8, 3.9)), float(rng.uniform(0, 2 * math.pi)))
+        for _ in range(18)
+    ]
 
     return {
         "clean": fg_base,
@@ -1028,13 +1075,21 @@ def build_canopy_state(base: np.ndarray, build_rig: bool = True) -> dict:
         "torso_w": torso_w,
         "head_w": head_w,
         "hair_l": hair_l,
+        "hair_r": hair_r,
         "console_w": console_w,
-        "knee_w": knee_w,
+        "legs_w": legs_w,
         "canopy_w": canopy_w,
         "bulbs": bulbs,
         "sky_mask": sky_mask,
         "twinkles": twinkles,
     }
+
+
+def _ear_twitch(t: float, t0: float, dur: float = 0.24) -> float:
+    if not (t0 <= t <= t0 + dur):
+        return 0.0
+    u = (t - t0) / dur
+    return math.sin(u * 2.0 * math.pi) * math.sin(u * math.pi)
 
 
 def render_canopy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -> np.ndarray:
@@ -1043,29 +1098,43 @@ def render_canopy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
     br = v2.organic_breath(phase)
     focus_env, blep_env = v2.dual_act_envs(t, 0.74, 1.08, 3.52, 3.84, 6.58, 6.98)
 
-    # Subtle canopy gauze curtain breeze (right city skyline stays 100% byte-locked!)
-    curtain_dx = st["canopy_w"] * np.sin(ang + yy / 155.0) * 3.8
+    # Sheer canopy gauze breeze on left arch + right tie-back drape (city skyline byte-locked!)
+    curtain_dx = st["canopy_w"] * np.sin(ang + yy / 155.0) * 4.2
     buf = v2.apply_warp(st["bg_clean"], xx, yy, curtain_dx, np.zeros_like(curtain_dx))
 
-    # Fairy lights twinkling along sheer starlight canopy
-    for idx, (bx, by, br_r) in enumerate(st["bulbs"]):
-        tw = 0.05 + 0.14 * (0.5 + 0.5 * math.sin(2.0 * ang + idx * 1.1))
-        col = (255, 198, 224) if idx % 3 == 0 else (154, 232, 255) if idx % 3 == 1 else (255, 224, 158)
+    # Native-hue tri-color fairy lights twinkling along the full-width canopy arch
+    for idx, (bx, by, br_r, col) in enumerate(st["bulbs"]):
+        tw = 0.06 + 0.16 * (0.5 + 0.5 * math.sin(2.0 * ang + idx * 0.95))
         v2.add_radial_glow(buf, xx, yy, bx, by, br_r, br_r, col, tw)
 
-    # Twinkling stars + 1 sleek diagonal shooting star across night bay window (masked to sky!)
+    # Neon wall sign breathing halo (gamepad magenta/cyan + crescent moon gold)
+    sign_p = 0.5 + 0.5 * math.sin(ang + 0.6)
+    v2.add_radial_glow(buf, xx, yy, 706.0, 232.0, 128.0, 96.0, (255, 108, 206), 0.05 + 0.09 * sign_p)
+    v2.add_radial_glow(buf, xx, yy, 696.0, 226.0, 110.0, 88.0, (118, 232, 255), 0.04 + 0.08 * (1.0 - sign_p))
+    v2.add_radial_glow(buf, xx, yy, 712.0, 152.0, 58.0, 44.0, (255, 226, 138), 0.04 + 0.06 * (0.5 + 0.5 * math.sin(2.0 * ang)))
+
+    # Windowsill pixel-star lamp warm breathing glow + subtle iced drink accent
+    lamp_p = 0.5 + 0.5 * math.sin(ang - 0.5)
+    v2.add_radial_glow(buf, xx, yy, 876.0, 442.0, 74.0, 74.0, (255, 224, 132), 0.08 + 0.09 * lamp_p)
+    v2.add_radial_glow(buf, xx, yy, 972.0, 496.0, 40.0, 54.0, (164, 218, 255), 0.04 + 0.05 * lamp_p)
+
+    # Twinkling stars + 2 sleek diagonal shooting stars masked cleanly to sky_mask above buildings!
     ov_sky = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     sd = ImageDraw.Draw(ov_sky)
     for sx, sy, sr, sph in st["twinkles"]:
         sp = 0.25 + 0.75 * (0.5 + 0.5 * math.sin(2.0 * ang + sph))
-        v2.draw_star4(sd, sx, sy, sr * (0.7 + 0.5 * sp), (214, 238, 255, int(195 * sp)))
-    if 4.05 <= t <= 5.65:
-        u = (t - 4.05) / 1.60
-        mx0 = 1205.0 - u * 355.0
-        my0 = 56.0 + u * 138.0
-        al = v2.smoothstep(u / 0.15) * (1.0 - v2.smoothstep((u - 0.65) / 0.35))
-        sd.line([(mx0, my0), (mx0 + 78.0, my0 - 30.0)], fill=(190, 242, 255, int(205 * al)), width=3)
-        sd.ellipse([mx0 - 3, my0 - 3, mx0 + 3, my0 + 3], fill=(255, 255, 255, int(235 * al)))
+        v2.draw_star4(sd, sx, sy, sr * (0.65 + 0.52 * sp), (218, 240, 255, int(205 * sp)))
+    for t0, t1, x0, y0, dx_m, dy_m, tail_col, core_col in [
+        (1.55, 2.85, 1188.0, 86.0, -322.0, 146.0, (150, 236, 255), (255, 255, 255)),
+        (4.20, 5.75, 1146.0, 108.0, -268.0, 142.0, (255, 162, 220), (255, 244, 198)),
+    ]:
+        if t0 <= t <= t1:
+            u = (t - t0) / (t1 - t0)
+            mx0 = x0 + u * dx_m
+            my0 = y0 + u * dy_m
+            al = v2.smoothstep(u / 0.16) * (1.0 - v2.smoothstep((u - 0.62) / 0.38))
+            sd.line([(mx0, my0), (mx0 - dx_m * 0.24, my0 - dy_m * 0.24)], fill=(*tail_col, int(215 * al)), width=3)
+            sd.ellipse([mx0 - 3, my0 - 3, mx0 + 3, my0 + 3], fill=(*core_col, int(242 * al)))
     sky_arr = np.array(ov_sky, dtype=np.float32)
     sa = (sky_arr[..., 3:4] / 255.0) * st["sky_mask"][..., None]
     buf = buf * (1.0 - sa) + sky_arr[..., :3] * sa
@@ -1076,65 +1145,76 @@ def render_canopy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         fg_rgb,
         st["face_micro"],
         open_w=open_w,
-        gaze_dx=2.2 * focus_env,
-        gaze_dy=1.8 * focus_env,
+        gaze_dx=2.6 * focus_env,
+        gaze_dy=2.2 * focus_env,
         sparkle_str=0.40 + 0.60 * blep_env,
-        brow_lift_px=-0.8 * focus_env + 2.0 * blep_env,
-        blush_str=0.06 * focus_env + 0.12 * blep_env,
+        brow_lift_px=-0.9 * focus_env + 1.8 * blep_env,
+        blush_str=0.05 * focus_env + 0.12 * blep_env,
     )
 
-    torso_deg = math.sin(ang) * 0.9 + 1.2 * focus_env - 1.4 * blep_env
-    torso_dy = -2.2 * br - 2.0 * blep_env
-    head_rel_deg = math.sin(ang + 0.4) * 1.0 + 3.2 * focus_env - 3.4 * blep_env
+    # Hierarchical rigid SO(2) torso -> cranium kinematics (+2.8 deg down focus, -3.2 deg up blep)
+    torso_deg = math.sin(ang) * 0.7 + 1.0 * focus_env - 1.2 * blep_env
+    torso_dy = -2.0 * br - 1.8 * blep_env
+    head_rel_deg = math.sin(ang + 0.4) * 0.9 + 2.8 * focus_env - 3.2 * blep_env
     dx, dy, _, _ = v2.hierarchical_body_head_disp(
-        xx, yy, (320.0, 560.0), torso_deg, torso_dy, st["torso_w"],
-        (326.0, 324.0), head_rel_deg, st["head_w"],
-        max_torso_deg=1.8, max_head_deg=3.6,
+        xx, yy, (462.0, 636.0), torso_deg, torso_dy, st["torso_w"],
+        (498.0, 456.0), head_rel_deg, st["head_w"],
+        max_torso_deg=1.6, max_head_deg=3.4,
     )
 
-    # Rigid flat-core handheld console bounce (clamped +/-2.2 deg, zero straight-edge bending!)
-    c_deg = max(-2.2, min(2.2, 2.2 * focus_env * math.sin(4.0 * ang) + 1.4 * blep_env * math.sin(2.0 * ang)))
-    cdx, cdy = v2.rot_disp(xx, yy, 444.0, 396.0, c_deg, st["console_w"])
+    # Rigid flat-core 2-handed console plateau (+/-1.8 deg, 4x mash recoil, victory lift!)
+    c_deg = max(-1.8, min(1.8, 1.8 * focus_env * math.sin(4.0 * ang) + 1.2 * blep_env * math.sin(2.0 * ang)))
+    cdx, cdy = v2.rot_disp(xx, yy, 626.0, 568.0, c_deg, st["console_w"])
     dx += cdx
-    dy += cdy - st["console_w"] * (1.8 * focus_env + 2.8 * blep_env)
-    kdx, kdy = v2.rot_disp(xx, yy, 540.0, 565.0, math.sin(ang * 2.0) * 3.8 * (0.4 + 0.6 * blep_env), st["knee_w"])
-    dx += kdx
-    dy += kdy
+    dy += cdy - st["console_w"] * (2.2 * focus_env * (0.5 + 0.5 * math.sin(4.0 * ang)) + 3.6 * blep_env)
 
-    # Perked triumphant ears & excited bouncy ahoge wag during impish blep
-    ear_l_deg = 2.5 * focus_env + 4.2 * blep_env
-    ear_r_deg = -2.5 * focus_env - 4.2 * blep_env
+    # Playful curled-legs sway/cushion bob pivoting cleanly at hip/thigh
+    leg_deg = math.sin(ang * 2.0) * (1.5 + 1.8 * blep_env) + 0.9 * focus_env * math.sin(4.0 * ang)
+    ldx, ldy = v2.rot_disp(xx, yy, 184.0, 608.0, leg_deg, st["legs_w"])
+    dx += ldx
+    dy += ldy
+
+    # Focused double ぴくぴく ear twitch (1.25s, 2.35s) -> perked triumphant ears + 3x ahoge wag on blep
+    piku = _ear_twitch(t, 1.25) + _ear_twitch(t, 2.35)
+    ear_l_deg = 2.4 * focus_env + 4.4 * blep_env + 7.5 * piku
+    ear_r_deg = -2.4 * focus_env - 4.4 * blep_env - 7.5 * piku
     ahoge_deg = math.sin(ang) * 5.0 - 4.0 * focus_env + 16.0 * blep_env * math.sin(3.0 * ang)
     dx, dy = v2.add_kemonomimi_disp(dx, dy, xx, yy, st["face_micro"], ear_l_deg, ear_r_deg, ahoge_deg)
 
-    dx += st["hair_l"] * v2.silky_wave(yy, ang, 230.0, 260.0, 13.5 + 5.5 * blep_env, secondary_amp=0.28)
+    # Soft flowing twin hair waves (left cascade + subtle right strand)
+    dx += st["hair_l"] * v2.silky_wave(yy, ang, 320.0, 290.0, 10.5 + 4.2 * blep_env, secondary_amp=0.26)
+    dx += st["hair_r"] * v2.silky_wave(yy, ang + 0.8, 300.0, 220.0, 4.5 + 2.2 * blep_env, secondary_amp=0.22)
 
     buf = v2.warp_and_composite(buf, fg_rgb, st["fg_alpha"], xx, yy, dx, dy)
 
-    # Alternating pulsing cyan/magenta console screen flash during rapid 4x button mash
+    # Alternating cyan/magenta console up-light combo flash -> golden-cyan victory glow + chin bounce
     flash = 0.5 + 0.5 * math.sin(4.0 * ang)
-    cyan_p = (0.06 + 0.14 * flash * focus_env + 0.08 * blep_env)
-    mag_p = (0.05 + 0.14 * (1.0 - flash) * focus_env + 0.08 * blep_env)
-    v2.add_radial_glow(buf, xx, yy, 442.0, 388.0, 96.0, 68.0, (148, 232, 255), cyan_p)
-    v2.add_radial_glow(buf, xx, yy, 388.0, 360.0, 72.0, 58.0, (255, 136, 206), mag_p)
+    cyan_p = 0.06 + 0.14 * flash * focus_env + 0.10 * blep_env
+    mag_p = 0.05 + 0.14 * (1.0 - flash) * focus_env + 0.08 * blep_env
+    v2.add_radial_glow(buf, xx, yy, 616.0, 560.0, 106.0, 74.0, (132, 232, 255), cyan_p)
+    v2.add_radial_glow(buf, xx, yy, 562.0, 536.0, 84.0, 62.0, (255, 132, 206), mag_p)
+    v2.add_radial_glow(buf, xx, yy, 520.0, 466.0, 68.0, 48.0, (158, 232, 255), 0.04 + 0.06 * focus_env + 0.05 * blep_env)
+    # Soft neon-sign rim kiss on viewer's right edge of her lavender hair & right cat ear
+    v2.add_radial_glow(buf, xx, yy, 608.0, 286.0, 56.0, 86.0, (255, 118, 212), 0.04 + 0.06 * sign_p)
 
-    # Crisp cyan/gold/pink pixel-star victory burst rising from console during impish blep (no hearts!)
+    # 6 crisp cyan/gold/pink 4-point pixel stars rising from console during impish blep victory
     if 3.92 <= t <= 6.85:
         ov_p = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         pd = ImageDraw.Draw(ov_p)
         specs = [
-            (412.0, 332.0, 0.00, (130, 234, 255), 5.4),
-            (456.0, 338.0, 0.22, (255, 224, 132), 4.8),
-            (436.0, 326.0, 0.45, (255, 142, 206), 4.2),
-            (474.0, 344.0, 0.68, (158, 240, 255), 4.0),
-            (398.0, 346.0, 0.84, (255, 212, 148), 3.6),
+            (580.0, 514.0, 0.00, (130, 234, 255), 5.8),
+            (632.0, 504.0, 0.17, (255, 224, 132), 5.2),
+            (606.0, 498.0, 0.34, (255, 142, 206), 4.6),
+            (668.0, 512.0, 0.51, (158, 240, 255), 4.4),
+            (558.0, 524.0, 0.68, (255, 212, 148), 4.0),
+            (646.0, 520.0, 0.84, (255, 152, 218), 4.2),
         ]
         for bx0, by0, off, col, sz in specs:
             u = ((t - 3.92) / 1.65 + off) % 1.0
-            px = bx0 + math.sin(u * 2.5 * math.pi + off * 7.0) * 20.0
-            py = by0 - u * 102.0
+            px = bx0 + math.sin(u * 2.5 * math.pi + off * 7.0) * 22.0
+            py = by0 - u * 116.0
             fade = v2.smoothstep(u / 0.14) * (1.0 - v2.smoothstep((u - 0.65) / 0.35)) * blep_env
-            al = int(222 * fade)
+            al = int(228 * fade)
             if al >= 8:
                 v2.draw_star4(pd, px, py, sz * (0.85 + 0.35 * u), (*col, al))
         p_arr = np.array(ov_p, dtype=np.float32)

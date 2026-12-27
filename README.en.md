@@ -7,7 +7,7 @@
 [![Code License: MIT](https://img.shields.io/badge/code-MIT-5561E0.svg)](LICENSE)
 [![Assets License: CC BY-NC 4.0](https://img.shields.io/badge/assets-CC%20BY--NC%204.0-FF66A8.svg)](ASSETS-LICENSE.md)
 
-An open-source animated UI theme plugin for Google Antigravity (**32 / 32 Full-Capacity Edition · v0.7.0 Animation Polish**): **17 animated presets plus 15 static power-saving variants**, featuring 15 full-bleed ghost-free looping Animated WebP Home wallpapers (**`05–08` breakthrough scenes, `09–12` Bedroom Series & `13–16` Bathroom Series all running 1:1 8.0s 16fps KyoAni 3-act 2.5D Live2D with rigid `SO(2)` cranium kinematics, fine-scale DIS half-blinks, hole-free forearm warps, zero double props & regenerated `05_window_gaze`**, `03b` continuous 11.0s optical flow), 2 full-effect SVG Home wallpapers, **gravity-eased 11-frame composer-top Q-chibi pets** in Chat, and unobstructed, WCAG AA high-contrast code views.
+An open-source animated UI theme plugin for Google Antigravity (**32 / 32 Full-Capacity Edition · v0.7.1 Gamer Canopy Remake**): **17 animated presets plus 15 static power-saving variants**, featuring 15 full-bleed ghost-free looping Animated WebP Home wallpapers (**`05–08` breakthrough scenes, `09–12` Bedroom Series & `13–16` Bathroom Series all running 1:1 8.0s 16fps KyoAni 3-act 2.5D Live2D with rigid `SO(2)` cranium kinematics, fine-scale DIS half-blinks, hole-free forearm warps, zero double props & fully remade `12-gamer-canopy`**, `03b` continuous 11.0s optical flow), 2 full-effect SVG Home wallpapers, **gravity-eased 11-frame composer-top Q-chibi pets** in Chat, and unobstructed, WCAG AA high-contrast code views.
 
 > Tested with: Antigravity desktop app `2.42.0` / `agy` CLI `1.5.30` · 🌐 [Try all 32 presets live](https://thorzhu.github.io/antigravity-gemini-chan-universe/) · 📖 [Authoring Guide (EN)](docs/GUIDE.md) / [中文](docs/GUIDE.zh-CN.md)
 
@@ -87,7 +87,7 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 > - macOS / Linux: `curl -fsSL https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.sh | bash -s -- --uninstall`
 > - Windows PowerShell: `& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.ps1'))) -Uninstall`
 
-> To pin a release tag (for example `v0.7.0`), pass `--ref v0.7.0` or download the runtime-only ZIP from [Releases](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest).
+> To pin a release tag (for example `v0.7.1`), pass `--ref v0.7.1` or download the runtime-only ZIP from [Releases](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest).
 
 ## Activate a preset (3 steps)
 
@@ -123,8 +123,8 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 | `10-gemini-velvet-boudoir-dark-static` | Rose-Plum Dark | Frame-1 still WebP (`62.7 KiB`) | Static WebP (`opacity: 0.16`) + rose-amber bulb rail | Static Home + reduced-motion Chat |
 | `11-gemini-vanity-mirror-dark` | Amber Dark | **`1280×800` champagne vanity · `8.0s` half-lidded alluring smirk + hair sweep → serene close + perfume sparkles** (`3.68 MiB`, 128f @ 16 fps, `seam=0.65`) | Full-bleed WebP (`opacity: 0.25`) + 11-frame Q-chibi runner & warm bokeh | Use `-static` variant below |
 | `11-gemini-vanity-mirror-dark-static` | Amber Dark | Frame-1 still WebP (`79.6 KiB`) | Static WebP (`opacity: 0.16`) + champagne chase rail | Static Home + reduced-motion Chat |
-| `12-gemini-gamer-canopy-dark` | Canopy Dark | **`1280×800` starry canopy bed · `8.0s` focused rigid console mash + flash → wide-eyed impish `blep` + star burst** (`3.22 MiB`, 128f @ 16 fps, `seam=0.53`) | Full-bleed WebP (`opacity: 0.27`) + 11-frame Q-chibi runner & holo particles | Use `-static` variant below |
-| `12-gemini-gamer-canopy-dark-static` | Canopy Dark | Frame-1 still WebP (`65.8 KiB`) | Static WebP (`opacity: 0.16`) + canopy cyan/pink rail | Static Home + reduced-motion Chat |
+| `12-gemini-gamer-canopy-dark` | Canopy Dark | **`1280×800` fully remade neon canopy bed · `8.0s` 2-handed console mash/dual meteors → wide-eyed impish `blep` + pixel-star burst** (`3.44 MiB`, 128f @ 16 fps, `seam=0.64`, `city=0.00`) | Full-bleed WebP (`opacity: 0.27`) + 11-frame Q-chibi runner & holo particles | Use `-static` variant below |
+| `12-gemini-gamer-canopy-dark-static` | Canopy Dark | Frame-1 still WebP (`73.9 KiB`) | Static WebP (`opacity: 0.16`) + canopy cyan/pink rail | Static Home + reduced-motion Chat |
 | `13-gemini-rose-bubble-bath-light` | Pearl Light | **`1280×800` Parisian clawfoot bath · `8.0s` `"o"` bubble-blow stream → radiant `:D` laugh + prism stars** (`3.31 MiB`, 128f @ 16 fps, `seam=0.54`) | Full-bleed WebP (`opacity: 0.24`) + 11-frame Q-chibi runner & sakura petals | Use `-static` variant below |
 | `13-gemini-rose-bubble-bath-light-static` | Pearl Light | Frame-1 still WebP (`97.7 KiB`) | Static WebP (`opacity: 0.16`) + pearl bubble rail | Static Home + reduced-motion Chat |
 | `14-gemini-moonlit-onsen-dark` | Emerald Dark | **`1280×800` moonlit hinoki onsen · `8.0s` `"aah"` steamy bliss → moon-gazing wonder + bamboo fireflies** (`3.53 MiB`, 128f @ 16 fps, `seam=0.89`) | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & mist snow | Use `-static` variant below |
@@ -143,7 +143,7 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 - **Why no `npx` installer?** `npx` requires Node.js. A one-sentence Antigravity prompt or a zero-dependency script works out of the box for everyone.
 - **Are the scripts safe?** Both [install.sh](install.sh) and [install.ps1](install.ps1) are open source, write **only** to `~/.gemini/config/plugins/antigravity-gemini-chan-universe` (Windows: `%USERPROFILE%\.gemini\config\plugins\antigravity-gemini-chan-universe`), collect no telemetry, and verify archive contents before overwriting. See [SECURITY.md](SECURITY.md).
 - **How do I update or uninstall?** Re-run the installer to update (it prints old and new versions). Use `--uninstall` / `-Uninstall` or delete the plugin folder to uninstall, then switch back to `Default`.
-- **Download failed or slow?** Grab the runtime-only ZIP (~`52.26 MiB`, 104 files, no source PNGs or docs) from [Releases](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest), extract it to the plugin folder above, and restart Antigravity.
+- **Download failed or slow?** Grab the runtime-only ZIP (~`52.49 MiB`, 104 files, no source PNGs or docs) from [Releases](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest), extract it to the plugin folder above, and restart Antigravity.
 
 ## License & Disclaimer
 
