@@ -497,6 +497,7 @@ def build_morning_state(base: np.ndarray, build_rig: bool = True) -> dict:
         "hair_r": hair_r,
         "hair_l": hair_l,
         "sunbeams": np.clip(ray1 + 0.72 * ray2, 0.0, 1.0) * window_zone,
+        "rim_sun": v2.build_rim_light_mask(fg_alpha, (0.95, -0.45), width_px=8.0, y_range=(60, 460)),
         "motes": motes,
         "steam_wisps": steam_wisps,
     }
@@ -558,6 +559,7 @@ def render_morning_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float)
         brow_lift_px=1.8 * yawn_env - 0.6 * doze_env,
         blush_str=0.10 * yawn_env + 0.08 * doze_env,
     )
+    fg_rgb = v2.apply_rim_light(fg_rgb, st["rim_sun"], (255, 224, 172), 0.10 + 0.08 * (0.5 + 0.5 * math.sin(ang)))
 
     # Rigid hierarchical torso -> cranium anchored at palm-cheek pivot (318, 368), clamped <= 2.1 deg
     torso_deg = math.sin(ang) * 0.6 + 1.0 * yawn_env - 0.7 * doze_env
@@ -603,6 +605,7 @@ def render_morning_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float)
 
     # Soft painterly pastel lavender-gold "z z" sleep wisps floating above ahoge during drowsy doze
     if 3.95 <= t <= 6.80:
+        v2.add_radial_glow(buf, xx, yy, 380.0, 88.0, 48.0, 38.0, (216, 192, 248), 0.075 * doze_env)
         for idx, (ox, sz, off, col) in enumerate([
             (356.0, 13.0, 0.00, (176, 152, 232)),
             (380.0, 18.0, 0.32, (238, 186, 112)),
@@ -614,6 +617,17 @@ def render_morning_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float)
             fade = v2.smoothstep(u / 0.22) * (1.0 - v2.smoothstep((u - 0.68) / 0.32)) * doze_env
             if fade > 0.04:
                 draw_sleep_z(fd, px * ss, py * ss, sz * (0.85 + 0.25 * u) * ss, (*col, int(196 * fade)), width=(10 if sz >= 17 else 8))
+
+    for idx, (gx, gy, gr, gph) in enumerate([
+        (782.0, 128.0, 3.6, 0.2),
+        (884.0, 196.0, 3.2, 1.5),
+        (724.0, 268.0, 3.8, 2.8),
+        (942.0, 274.0, 3.0, 4.1),
+        (660.0, 342.0, 3.4, 5.2),
+    ]):
+        sp = max(0.0, math.sin(2.0 * ang + gph)) ** 3
+        if sp > 0.14:
+            v2.draw_star4(fd, gx * ss, gy * ss, gr * (0.65 + 0.6 * sp) * ss, (255, 244, 206, int(196 * sp)))
 
     fg_arr = v2.resolve_ss_overlay(ov_fg, ss, blur_px=0.55)
     fa = fg_arr[..., 3:4] / 255.0
@@ -690,6 +704,7 @@ def build_velvet_state(base: np.ndarray, build_rig: bool = True) -> dict:
         "head_w": head_w,
         "hair_r": hair_r,
         "plush_w": plush_w,
+        "rim_warm": v2.build_rim_light_mask(fg_alpha, (-0.90, -0.35), width_px=8.0, y_range=(35, 540)),
         "bulbs": bulbs,
         "motes": motes,
     }
@@ -714,7 +729,8 @@ def render_velvet_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         px = mx + math.sin(ang + mph) * 9.0
         py = my - math.cos(ang + mph) * 6.0
         al = int(85 * (0.35 + 0.65 * (0.5 + 0.5 * math.sin(2.0 * ang + mph))))
-        bd.ellipse([px - mr, py - mr, px + mr, py + mr], fill=(255, 218, 172, al))
+        bd.ellipse([px - mr * 2.1, py - mr * 2.1, px + mr * 2.1, py + mr * 2.1], fill=(255, 198, 192, int(al * 0.28)))
+        bd.ellipse([px - mr, py - mr, px + mr, py + mr], fill=(255, 224, 184, al))
     bg_arr = np.array(ov_bg.filter(ImageFilter.GaussianBlur(radius=1.2)), dtype=np.float32)
     ba = bg_arr[..., 3:4] / 255.0
     buf = buf * (1.0 - ba) + bg_arr[..., :3] * ba
@@ -735,6 +751,7 @@ def render_velvet_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         brow_lift_px=1.6 * fluster_env - 1.2 * squeeze_env,
         blush_str=0.14 * fluster_env + 0.22 * squeeze_env,
     )
+    fg_rgb = v2.apply_rim_light(fg_rgb, st["rim_warm"], (255, 198, 138), 0.10 + 0.08 * (0.5 + 0.5 * math.sin(ang)) + 0.05 * squeeze_env)
 
     torso_deg = math.sin(ang) * 0.7 + 0.9 * fluster_env - 1.0 * squeeze_env
     torso_dy = -1.9 * br + 1.0 * squeeze_env
@@ -857,6 +874,8 @@ def build_vanity_state(base: np.ndarray, build_rig: bool = True) -> dict:
         "head_w": head_w,
         "hair_r": hair_r,
         "robe_w": robe_w,
+        "rim_bulb": v2.build_rim_light_mask(fg_alpha, (-1.0, -0.20), width_px=8.5, y_range=(45, 620)),
+        "mirror_inner": inner,
         "bulbs": bulbs,
         "glints": glints,
         "motes": motes,
@@ -876,6 +895,16 @@ def render_vanity_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
     for idx, (bx, by, br_r) in enumerate(st["bulbs"]):
         tw = 0.04 + 0.13 * (0.5 + 0.5 * math.sin(ang - (idx / n_b) * 2.0 * math.pi))
         v2.add_radial_glow(buf, xx, yy, bx, by, br_r * 1.15, br_r * 1.15, (255, 214, 138), tw)
+
+    if 1.20 <= t <= 3.60:
+        su = v2.smoothstep((t - 1.20) / 2.40)
+        sc = 115.0 + su * 440.0
+        sy0, sy1, sx0, sx1 = 115, 505, 230, 500
+        xs_m = xx[sy0:sy1, sx0:sx1]
+        ys_m = yy[sy0:sy1, sx0:sx1]
+        band = np.exp(-(((xs_m - sc) + (ys_m - 308.0) * 0.45) / 36.0) ** 2) * st["mirror_inner"][sy0:sy1, sx0:sx1]
+        fade_m = math.sin(su * math.pi)
+        buf[sy0:sy1, sx0:sx1] += (band * 18.0 * fade_m)[..., None] * np.array([1.0, 0.94, 0.84], dtype=np.float32)
 
     # Crystal perfume bottle sparkle glints + drifting champagne perfume-mist cluster + window bokeh (2x supersampled AA)
     ov_bg, bd, ss = v2.new_ss_overlay(2)
@@ -915,6 +944,7 @@ def render_vanity_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         brow_lift_px=1.0 * alluring_env,
         blush_str=0.09 * alluring_env + 0.10 * serene_env,
     )
+    fg_rgb = v2.apply_rim_light(fg_rgb, st["rim_bulb"], (255, 218, 148), 0.11 + 0.09 * (0.5 + 0.5 * math.sin(ang)) + 0.06 * alluring_env)
 
     torso_deg = math.sin(ang) * 0.6 - 0.8 * alluring_env + 0.8 * serene_env
     torso_dy = -1.9 * br
@@ -1013,12 +1043,11 @@ def build_canopy_state(base: np.ndarray, build_rig: bool = True) -> dict:
     legs_w = v2.poly_mask([(30, 286), (196, 286), (202, 546), (146, 636), (34, 636)], blur=18.0) * (1.0 - torso_w)
 
     # Sheer gauze canopy curtains on left arch & far-right tie-back drape (window city stays byte-locked!)
-    canopy_l = v2.poly_mask([(0, 0), (620, 0), (620, 148), (298, 168), (138, 224), (82, 534), (0, 648)], blur=22.0)
-    canopy_r = v2.poly_mask([(1126, 0), (1280, 0), (1280, 800), (1176, 800), (1152, 412), (1108, 140)], blur=22.0)
-    canopy_w = np.clip(canopy_l + canopy_r, 0.0, 1.0)
+    canopy_l = v2.poly_mask([(0, 0), (420, 0), (410, 148), (240, 180), (138, 224), (82, 534), (0, 648)], blur=22.0)
+    canopy_w = canopy_l
 
     arch_mask = v2.poly_mask([(0, 0), (1280, 0), (1280, 168), (0, 168)], blur=6.0)
-    bulbs = _detect_neon_bulbs(base, arch_mask)
+    bulbs = _detect_neon_bulbs(base, arch_mask)[::2]
 
     # Sky polygons strictly hugging rooftop silhouettes so skyscrapers stay 100% razor-sharp byte-locked!
     sky_l = v2.poly_mask(
@@ -1050,6 +1079,8 @@ def build_canopy_state(base: np.ndarray, build_rig: bool = True) -> dict:
         "console_w": console_w,
         "legs_w": legs_w,
         "canopy_w": canopy_w,
+        "rim_screen": v2.build_rim_light_mask(fg_alpha, (0.85, 0.55), width_px=7.5, y_range=(280, 620)),
+        "rim_neon": v2.build_rim_light_mask(fg_alpha, (0.90, -0.40), width_px=7.5, y_range=(175, 440)),
         "bulbs": bulbs,
         "sky_mask": sky_mask,
         "twinkles": twinkles,
@@ -1070,13 +1101,12 @@ def render_canopy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
     focus_env, blep_env = v2.dual_act_envs(t, 0.74, 1.42, 3.38, 4.18, 6.42, 7.12)
 
     # Sheer canopy gauze breeze on left arch + right tie-back drape (city skyline byte-locked!)
-    curtain_dx = st["canopy_w"] * np.sin(ang + yy / 155.0) * 4.2
+    curtain_dx = st["canopy_w"] * np.sin(ang + yy / 155.0) * 2.8
     buf = v2.apply_warp(st["bg_clean"], xx, yy, curtain_dx, np.zeros_like(curtain_dx))
 
-    # Native-hue tri-color fairy lights twinkling along the full-width canopy arch
     for idx, (bx, by, br_r, col) in enumerate(st["bulbs"]):
-        tw = 0.06 + 0.16 * (0.5 + 0.5 * math.sin(2.0 * ang + idx * 0.95))
-        v2.add_radial_glow(buf, xx, yy, bx, by, br_r, br_r, col, tw)
+        tw = 0.06 + 0.15 * (0.5 + 0.5 * math.sin(2.0 * ang + idx * 0.95))
+        v2.add_radial_glow(buf, xx, yy, bx, by, br_r * 0.72, br_r * 0.72, col, tw)
 
     # Neon wall sign breathing halo (gamepad magenta/cyan + crescent moon gold)
     sign_p = 0.5 + 0.5 * math.sin(ang + 0.6)
@@ -1094,6 +1124,15 @@ def render_canopy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
     for sx, sy, sr, sph in st["twinkles"]:
         sp = 0.25 + 0.75 * (0.5 + 0.5 * math.sin(2.0 * ang + sph))
         v2.draw_star4(sd, sx * ss, sy * ss, sr * (0.65 + 0.52 * sp) * ss, (218, 240, 255, int(205 * sp)))
+    for bx_w, by_w, b_col, b_ph in [
+        (912.0, 218.0, (142, 232, 255), 0.4),
+        (968.0, 196.0, (255, 168, 224), 1.9),
+        (1038.0, 236.0, (255, 226, 152), 3.4),
+        (1118.0, 208.0, (162, 238, 255), 4.7),
+    ]:
+        bp = max(0.0, math.sin(2.0 * ang + b_ph)) ** 2
+        sd.ellipse([(bx_w - 5.5) * ss, (by_w - 5.5) * ss, (bx_w + 5.5) * ss, (by_w + 5.5) * ss], fill=(*b_col, int(92 * bp)))
+        sd.ellipse([(bx_w - 2.0) * ss, (by_w - 2.0) * ss, (bx_w + 2.0) * ss, (by_w + 2.0) * ss], fill=(255, 255, 255, int(165 * bp)))
     for t0, t1, x0, y0, dx_m, dy_m, tail_col, core_col in [
         (1.55, 2.85, 1188.0, 86.0, -322.0, 146.0, (150, 236, 255), (255, 255, 255)),
         (4.20, 5.75, 1146.0, 108.0, -268.0, 142.0, (255, 162, 220), (255, 244, 198)),
@@ -1120,6 +1159,14 @@ def render_canopy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         brow_lift_px=-0.9 * focus_env + 1.8 * blep_env,
         blush_str=0.05 * focus_env + 0.12 * blep_env,
     )
+    flash_c = 0.5 + 0.5 * math.sin(4.0 * ang)
+    scr_col = (
+        132.0 * flash_c + 255.0 * (1.0 - flash_c),
+        232.0 * flash_c + 132.0 * (1.0 - flash_c),
+        255.0 * flash_c + 206.0 * (1.0 - flash_c),
+    )
+    fg_rgb = v2.apply_rim_light(fg_rgb, st["rim_screen"], scr_col, 0.08 + 0.10 * focus_env + 0.07 * blep_env)
+    fg_rgb = v2.apply_rim_light(fg_rgb, st["rim_neon"], (255, 122, 212), 0.09 + 0.08 * sign_p)
 
     # Hierarchical rigid SO(2) torso -> cranium kinematics (+1.9 deg down focus, -2.0 deg up blep)
     torso_deg = math.sin(ang) * 0.6 + 0.8 * focus_env - 0.9 * blep_env
@@ -1336,7 +1383,7 @@ def build_scene(key: str, audit_dir: Path | None) -> None:
                     "-loop", "0",
                     "-pix_fmt", "yuv420p",
                     "-q:v", str(q),
-                    "-compression_level", "4",
+                    "-compression_level", "5",
                     str(cand),
                 ],
                 check=True,

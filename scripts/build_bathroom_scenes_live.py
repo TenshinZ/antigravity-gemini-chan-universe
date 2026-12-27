@@ -423,6 +423,7 @@ def build_bubble_state(base: np.ndarray, build_rig: bool = True) -> dict:
         "hair_l": hair_l,
         "candles": candles,
         "sunbeams": np.clip(ray, 0.0, 1.0) * ray_zone,
+        "rim_sun": v2.build_rim_light_mask(fg_alpha, (0.90, -0.45), width_px=8.0, y_range=(35, 520)),
         "bubbles": bubbles,
     }
 
@@ -456,6 +457,7 @@ def render_bubble_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         brow_lift_px=1.6 * max(blow_env, laugh_env),
         blush_str=0.08 * blow_env + 0.16 * laugh_env,
     )
+    fg_rgb = v2.apply_rim_light(fg_rgb, st["rim_sun"], (255, 228, 198), 0.10 + 0.08 * (0.5 + 0.5 * math.sin(ang)) + 0.05 * laugh_env)
 
     # Rigid hierarchical torso -> cranium + smooth gentle forearm warp (<=1.5 deg)
     torso_deg = math.sin(ang) * 0.7 + 0.9 * blow_env - 0.9 * laugh_env
@@ -507,6 +509,17 @@ def render_bubble_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
             sp = max(0.0, math.sin(3.0 * ang + i * 1.4)) * laugh_env
             if sp > 0.12:
                 v2.draw_star4(od, sx0 * ss, (sy0 - 12.0 * sp) * ss, sr * (0.7 + 0.5 * sp) * ss, (*col, int(206 * sp)))
+    for idx_c, (cx_t, cy_t, rx_t, ph_t, col_t) in enumerate([
+        (610.0, 562.0, 16.0, 0.1, (255, 232, 240)),
+        (724.0, 598.0, 12.0, 1.3, (198, 246, 255)),
+        (838.0, 554.0, 18.0, 2.5, (255, 242, 206)),
+        (942.0, 616.0, 14.0, 3.8, (255, 214, 238)),
+        (1026.0, 574.0, 13.0, 4.9, (214, 248, 255)),
+    ]):
+        cp = max(0.0, math.sin(2.0 * ang + ph_t)) ** 2
+        if cp > 0.10:
+            od.ellipse([(cx_t - rx_t) * ss, (cy_t - rx_t * 0.28) * ss, (cx_t + rx_t) * ss, (cy_t + rx_t * 0.28) * ss], fill=(*col_t, int(112 * cp)))
+            v2.draw_star4(od, cx_t * ss, cy_t * ss, 3.0 * (0.7 + 0.5 * cp) * ss, (255, 255, 255, int(162 * cp)))
     ov_arr = v2.resolve_ss_overlay(ov, ss, blur_px=0.55)
     oa = ov_arr[..., 3:4] / 255.0
     buf = buf * (1.0 - oa) + ov_arr[..., :3] * oa
@@ -551,11 +564,11 @@ def build_onsen_state(base: np.ndarray, build_rig: bool = True) -> dict:
     head_w = v2.make_cranium_mask((748, 32, 1186, 408), neck_y_top=364.0, neck_y_bot=408.0, blur=14.0)
     hair_r = v2.poly_mask([(1098, 290), (1265, 290), (1268, 625), (1098, 625)], blur=18.0) * (1.0 - head_w)
     tray_w = v2.ellipse_mask((598, 490, 768, 632), blur=12.0)
-    bamboo_w = v2.poly_mask([(0, 0), (540, 0), (540, 360), (0, 360)], blur=22.0)
-    water_mask = v2.poly_mask([(0, 470), (740, 470), (740, 800), (0, 800)], blur=16.0)
+    bamboo_w = v2.poly_mask([(0, 0), (310, 0), (260, 210), (0, 220)], blur=22.0)
+    water_mask = v2.poly_mask([(180, 495), (610, 495), (610, 680), (180, 680)], blur=16.0)
 
     rng = np.random.default_rng(1414)
-    steam_wisps = [(float(rng.uniform(140, 660)), float(rng.uniform(470, 610)), float(rng.uniform(0, 1)), float(rng.uniform(34, 68))) for _ in range(10)]
+    steam_wisps = [(float(rng.uniform(180, 600)), float(rng.uniform(475, 590)), float(rng.uniform(0, 1)), float(rng.uniform(26, 48))) for _ in range(6)]
     stream_drops = [(float(rng.uniform(0, 1)), float(rng.uniform(-4, 4))) for _ in range(14)]
 
     return {
@@ -570,6 +583,8 @@ def build_onsen_state(base: np.ndarray, build_rig: bool = True) -> dict:
         "tray_w": tray_w,
         "bamboo_w": bamboo_w,
         "water_mask": water_mask,
+        "rim_moon": v2.build_rim_light_mask(fg_alpha, (-0.90, -0.50), width_px=8.0, y_range=(55, 520)),
+        "rim_lantern": v2.build_rim_light_mask(fg_alpha, (-1.0, 0.15), width_px=7.0, y_range=(240, 560)),
         "steam_wisps": steam_wisps,
         "stream_drops": stream_drops,
     }
@@ -582,7 +597,7 @@ def render_onsen_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
     bliss_env, wonder_env = v2.dual_act_envs(t, 1.28, 2.04, 3.48, 4.53, 6.44, 7.18)
 
     # Gentle bamboo breeze + subtle emerald water shimmer & milk tray bobbing
-    bg_dx = st["bamboo_w"] * np.sin(ang + yy / 140.0) * 3.8 + st["water_mask"] * np.sin(2.0 * ang + yy / 16.0) * 2.2
+    bg_dx = st["bamboo_w"] * np.sin(ang + yy / 140.0) * 2.4 + st["water_mask"] * np.sin(2.0 * ang + yy / 16.0) * 1.4
     bg_dy = st["tray_w"] * (math.sin(ang * 2.0) * 2.6)
     buf = v2.apply_warp(st["bg_clean"], xx, yy, bg_dx, bg_dy)
 
@@ -597,6 +612,9 @@ def render_onsen_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
         rx, ry = 20.0 + u * 115.0, 6.0 + u * 28.0
         al = int(96 * (1.0 - u) * v2.smoothstep(u / 0.12))
         wd.ellipse([(416 - rx) * ss, (514 - ry) * ss, (416 + rx) * ss, (514 + ry) * ss], outline=(196, 255, 240, al), width=3)
+    for ca_i, (a0, a1, rr_c, ph_c) in enumerate([(18, 92, 54.0, 0.0), (145, 224, 72.0, 1.9), (262, 336, 44.0, 3.6)]):
+        cp_e = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(2.0 * ang + ph_c))
+        wd.arc([(416 - rr_c) * ss, (514 - rr_c * 0.25) * ss, (416 + rr_c) * ss, (514 + rr_c * 0.25) * ss], start=a0, end=a1, fill=(142, 255, 228, int(124 * cp_e)), width=3)
     for u0, xj in st["stream_drops"]:
         u = (phase * 4.0 + u0) % 1.0
         px = 352.0 + u * 64.0 + xj * (0.5 + 0.5 * u)
@@ -634,6 +652,11 @@ def render_onsen_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
             fx = fx0 + math.sin(ang * 2.0 + i * 1.1) * 28.0
             fy = fy0 + math.cos(ang + i * 1.5) * 18.0
             pulse = (0.35 + 0.65 * (0.5 + 0.5 * math.sin(3.0 * ang + off * 9.0))) * ff_env
+            for tr_k in (1, 2):
+                pa_t = ang - tr_k * 0.12
+                tx = fx0 + math.sin(pa_t * 2.0 + i * 1.1) * 28.0
+                ty = fy0 + math.cos(pa_t + i * 1.5) * 18.0
+                v2.add_radial_glow(buf, xx, yy, tx, ty, 5.5 - tr_k, 5.5 - tr_k, col, (0.20 / tr_k) * pulse)
             v2.add_radial_glow(buf, xx, yy, fx, fy, 18.0, 18.0, col, 0.26 * pulse)
             v2.add_radial_glow(buf, xx, yy, fx, fy, 3.8, 3.8, (255, 255, 232), 0.75 * pulse)
 
@@ -645,6 +668,8 @@ def render_onsen_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -
         brow_lift_px=-0.6 * bliss_env + 1.6 * wonder_env,
         blush_str=0.20 * bliss_env + 0.08 * wonder_env,
     )
+    fg_rgb = v2.apply_rim_light(fg_rgb, st["rim_moon"], (182, 245, 238), 0.10 + 0.08 * wonder_env)
+    fg_rgb = v2.apply_rim_light(fg_rgb, st["rim_lantern"], (255, 206, 134), 0.07 + 0.06 * (0.5 + 0.5 * math.sin(2.0 * ang)))
 
     # Deep slow bath-relax breathing -> rigid cranium (washcloth locked 100% to skull!)
     torso_deg = math.sin(ang) * 0.6 + 0.9 * bliss_env - 0.9 * wonder_env
@@ -741,6 +766,8 @@ def build_penthouse_state(base: np.ndarray, build_rig: bool = True) -> dict:
         "legs_w": legs_w,
         "pool_mask": pool_mask,
         "window_mask": window_mask,
+        "rim_pool": v2.build_rim_light_mask(fg_alpha, (0.50, 0.85), width_px=8.0, y_range=(280, 660)),
+        "rim_neon": v2.build_rim_light_mask(fg_alpha, (-0.90, -0.40), width_px=7.5, y_range=(35, 440)),
         "rain": rain,
     }
 
@@ -767,6 +794,16 @@ def render_penthouse_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: floa
         py = (ry0 + u * 450.0) % 465.0
         if py > 10:
             od.line([(px * ss, py * ss), ((px - rlen * 0.14) * ss, (py + rlen) * ss)], fill=(196, 238, 255, 92), width=2)
+    for idx_b, (bx_p, by_p, br_p, bcol_p, bph_p) in enumerate([
+        (650.0, 140.0, 3.2, (124, 240, 255), 0.3),
+        (792.0, 210.0, 2.8, (255, 134, 214), 1.4),
+        (930.0, 128.0, 3.4, (132, 236, 255), 2.8),
+        (1062.0, 254.0, 2.9, (255, 126, 206), 4.1),
+        (1178.0, 182.0, 3.3, (148, 244, 255), 5.0),
+    ]):
+        bp = 0.35 + 0.65 * (0.5 + 0.5 * math.sin(2.0 * ang + bph_p))
+        od.ellipse([(bx_p - br_p * 1.6) * ss, (by_p - br_p * 1.6) * ss, (bx_p + br_p * 1.6) * ss, (by_p + br_p * 1.6) * ss], fill=(*bcol_p, int(88 * bp)))
+        od.ellipse([(bx_p - br_p * 0.7) * ss, (by_p - br_p * 0.7) * ss, (bx_p + br_p * 0.7) * ss, (by_p + br_p * 0.7) * ss], fill=(255, 255, 255, int(196 * bp)))
     ov_arr = v2.resolve_ss_overlay(ov, ss, blur_px=0.25)
     oa = (ov_arr[..., 3:4] / 255.0) * st["window_mask"][..., None]
     buf = buf * (1.0 - oa) + ov_arr[..., :3] * oa
@@ -790,6 +827,8 @@ def render_penthouse_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: floa
         brow_lift_px=1.2 * smirk_env + 1.8 * toast_env,
         blush_str=0.05 * smirk_env + 0.12 * toast_env,
     )
+    fg_rgb = v2.apply_rim_light(fg_rgb, st["rim_pool"], (92, 240, 255), 0.10 + 0.09 * (0.5 + 0.5 * math.sin(2.0 * ang)))
+    fg_rgb = v2.apply_rim_light(fg_rgb, st["rim_neon"], (255, 114, 204), 0.09 + 0.06 * toast_env)
 
     torso_deg = math.sin(ang) * 0.7 - 0.8 * smirk_env + 0.9 * toast_env
     torso_dy = -2.0 * b_val - 1.5 * toast_env
@@ -822,14 +861,25 @@ def render_penthouse_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: floa
     buf = v2.warp_and_composite(buf, fg_rgb, st["body_alpha"], xx, yy, dx, dy)
 
     # Delicate painterly 4x-supersampled specular rim glint + soft radial glow locked to rotated glass rim (522, 258)
-    if 3.90 <= t <= 6.85:
+    if 3.60 <= t <= 6.85:
         atx, aty = v2.child_joint_offset((484.0, 424.0), (360.0, 540.0), torso_deg, torso_dy, st["torso_w"])
         fx_x, fx_y = v2.rot_point(522.0 + atx, 258.0 + aty - 2.8 * toast_env, 484.0 + atx, 424.0 + aty, toast_deg)
+        fiz_env = v2.smoothstep((t - 3.60) / 0.35) * (1.0 - v2.smoothstep((t - 6.45) / 0.40))
         flare = toast_env * (0.45 + 0.55 * (0.5 + 0.5 * math.sin(4.0 * ang)))
-        v2.add_radial_glow(buf, xx, yy, fx_x, fx_y, 22.0, 22.0, (152, 244, 255), 0.14 * flare)
-        v2.add_radial_glow(buf, xx, yy, fx_x, fx_y, 16.0, 16.0, (255, 134, 214), 0.10 * flare)
+        if flare > 0.02:
+            v2.add_radial_glow(buf, xx, yy, fx_x, fx_y, 22.0, 22.0, (152, 244, 255), 0.14 * flare)
+            v2.add_radial_glow(buf, xx, yy, fx_x, fx_y, 16.0, 16.0, (255, 134, 214), 0.10 * flare)
         ov_ch, cd, cs = v2.new_ss_overlay(4)
-        v2.draw_star4(cd, fx_x * cs, fx_y * cs, (3.2 + 1.6 * flare) * cs, (236, 252, 255, int(198 * flare)))
+        if flare > 0.02:
+            v2.draw_star4(cd, fx_x * cs, fx_y * cs, (3.2 + 1.6 * flare) * cs, (236, 252, 255, int(198 * flare)))
+        for bi in range(8):
+            bu = ((t - 3.60) / 1.45 + bi * 0.125) % 1.0
+            bx_f = fx_x + (bi % 3 - 1) * 7.0 + math.sin(bu * 3.0 * math.pi + bi) * 6.5
+            by_f = fx_y - 6.0 - bu * 78.0
+            bf = v2.smoothstep(bu / 0.16) * (1.0 - v2.smoothstep((bu - 0.68) / 0.32)) * fiz_env
+            br_f = 1.6 + (bi % 3) * 0.9
+            bc_f = (255, 228, 178) if bi % 2 == 0 else (188, 248, 255)
+            cd.ellipse([(bx_f - br_f) * cs, (by_f - br_f) * cs, (bx_f + br_f) * cs, (by_f + br_f) * cs], fill=(*bc_f, int(186 * bf)), outline=(255, 255, 255, int(218 * bf)), width=2)
         ch_arr = v2.resolve_ss_overlay(ov_ch, cs, blur_px=0.45)
         ca = ch_arr[..., 3:4] / 255.0
         buf = buf * (1.0 - ca) + ch_arr[..., :3] * ca
@@ -902,6 +952,8 @@ def build_steamy_state(base: np.ndarray, build_rig: bool = True) -> dict:
         "head_w": head_w,
         "hair_r": hair_r,
         "shower_mask": shower_mask,
+        "rim_heart": v2.build_rim_light_mask(fg_alpha, (-1.0, -0.15), width_px=8.5, y_range=(55, 560)),
+        "rim_shower": v2.build_rim_light_mask(fg_alpha, (1.0, -0.25), width_px=8.0, y_range=(45, 620)),
         "droplets": droplets,
         "steam_r": steam_r,
     }
@@ -946,6 +998,9 @@ def render_steamy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         brow_lift_px=2.2 * startle_env - 0.4 * tender_env,
         blush_str=0.18 * startle_env + 0.14 * tender_env,
     )
+    hb_pulse = 0.5 + 0.5 * math.sin(2.0 * ang)
+    fg_rgb = v2.apply_rim_light(fg_rgb, st["rim_heart"], (255, 166, 192), 0.08 + 0.10 * hb_pulse + 0.10 * tender_env)
+    fg_rgb = v2.apply_rim_light(fg_rgb, st["rim_shower"], (132, 212, 255), 0.08 + 0.07 * (0.5 + 0.5 * math.sin(ang + 1.5)))
 
     # Crisp "caught!" startle jolt -> rigid cranium relaxation into tender gaze
     torso_deg = math.sin(ang) * 0.6 + 0.8 * startle_env - 0.9 * tender_env
@@ -980,6 +1035,7 @@ def render_steamy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) 
         fade = v2.smoothstep(u / 0.15) * (1.0 - v2.smoothstep((u - 0.80) / 0.20))
         dd.line([(dx0 * ss, (py - 24.0) * ss), (dx0 * ss, py * ss)], fill=(208, 236, 255, int(68 * fade)), width=2)
         dd.ellipse([(dx0 - dr * 0.7) * ss, (py - dr) * ss, (dx0 + dr * 0.7) * ss, (py + dr) * ss], fill=(235, 248, 255, int(155 * fade)))
+        dd.ellipse([(dx0 - dr * 0.34) * ss, (py - dr * 0.58) * ss, (dx0 - dr * 0.05) * ss, (py - dr * 0.22) * ss], fill=(255, 255, 255, int(228 * fade)))
     d_arr = v2.resolve_ss_overlay(ov_d, ss, blur_px=0.35)
     da = (d_arr[..., 3:4] / 255.0) * st["shower_mask"][..., None]
     buf = buf * (1.0 - da) + d_arr[..., :3] * da
@@ -1111,7 +1167,7 @@ def build_scene(key: str, audit_dir: Path | None) -> None:
             vf_args = ["-vf", f"scale={out_w}:{out_h}:flags=lanczos"] if (out_w, out_h) != (W, H) else []
             subprocess.run(
                 [ffmpeg, "-y", "-v", "error", "-framerate", str(fps), "-i", str(fdir / "f_%03d.png"), *vf_args,
-                 "-c:v", "libwebp_anim", "-loop", "0", "-pix_fmt", "yuv420p", "-q:v", str(q), "-compression_level", "4", str(cand)],
+                 "-c:v", "libwebp_anim", "-loop", "0", "-pix_fmt", "yuv420p", "-q:v", str(q), "-compression_level", "5", str(cand)],
                 check=True,
             )
             sz = cand.stat().st_size

@@ -35,7 +35,7 @@ Use SVG when you need razor-sharp geometry, small file sizes (`2 KiB` to `180 Ki
 | Crisp 3D vector lines and rails | Native | Rasterized |
 | `prefers-reduced-motion` control | Native CSS media query | Not controlled by CSS inside WebP |
 
-This repository uses Animated WebPs across all 17 dynamic presets: `01` and `02` run `1280×800` `6.0s @ 30 fps` Kling 4.5 Preview + RIFE 4.6 loops on `home`; `03a`, `03b`, and `05–16` (`05–08` breakthrough scenes, `09–12` Bedroom Series, and `13–16` Bathroom Series) run `1280×800` loops on `home` (`03b` and `05–16` use continuous bidirectional DIS optical-flow character + scene animations, reaching the **`32 / 32` per-plugin preset cap: `17` animated + `15` static**); and `04` uses a `1280×720` cosmic-stage Animated WebP on `home`. In Chat, all 17 dynamic presets (`01`–`16`) reuse those full-bleed WebPs at low opacity (`0.22–0.30`) while mounting a **150-frame `30 fps` transparent sitting typing pet** (`assets/chibi-frames/pet.webp` + `pet-still.webp` fallback under `prefers-reduced-motion`) with seasonal snow/petals/bokeh/holo particles in `chatColumn` (`*-column-pet.svg`, no side rails). The 15 `-static` presets pair still WebPs with reduced-motion static/corner backgrounds and `*-column.svg` rails.
+This repository uses unified **`1280×800` (16:10), `20–30 fps`** Animated WebPs across all 17 dynamic presets (reaching the **`32 / 32` per-plugin preset cap: `17` animated + `15` static**): `01` and `02` run `6.0s @ 30 fps` Kling 4.5 Preview + RIFE 4.6 loops on `home`; `03a` runs a forward-only seamless `5.17s @ 24 fps` DIS loop; `04` runs a `6.0s @ 24 fps` cosmic-stage loop (`1280×800`); and `03b` and `05–16` (`05–08` breakthrough scenes, `09–12` Bedroom Series, and `13–16` Bathroom Series) run `20–24 fps` razor-sharp, rim-lit continuous bidirectional DIS optical-flow animations on `home`. In Chat, all 17 dynamic presets (`01`–`16`) reuse those full-bleed WebPs at low opacity (`0.22–0.30`) while mounting a **150-frame `30 fps` transparent sitting typing pet** (`assets/chibi-frames/pet.webp` + `pet-still.webp` fallback under `prefers-reduced-motion`) with seasonal snow/petals/bokeh/holo particles in `chatColumn` (`*-column-pet.svg`, no side rails). The 15 `-static` presets pair still WebPs with reduced-motion static/corner backgrounds and `*-column.svg` rails.
 
 ## How to build pure SVG effects safely
 
@@ -97,11 +97,11 @@ If your source video already contains mock UI chrome, record the pixel coordinat
 
 ### Pick the loop mode
 
-- Use `--loop-mode pingpong` for reversible cyclic motion such as eye blinking, gentle head sway, or drifting clouds (`03a-day-terrace-home.webp` uses ping-pong).
+- Use `--loop-mode pingpong` for reversible cyclic motion such as eye blinking, gentle head sway, or drifting clouds (or replace ping-pong with a forward-only DIS bridge as `scripts/build_day_terrace_live.py` does for `03a-day-terrace-home.webp` at `24 fps`).
 - Use `--loop-mode xfade` for directional motion such as rising mug steam, falling petals, or expanding fireworks (so steam never flows backward).
 - **Ghost-free advanced loops** (avoid raw `xfade` double-head / double-mug artifacts):
-  - For subtle character drift at the loop seam (`04-overclock-home.webp`), align the face with `cv2.findTransformECC` (`MOTION_TRANSLATION`) and blend across an 8-frame bidirectional DIS optical-flow bridge (`scripts/upgrade_overclock_home.py --video <mp4>`).
-  - For multi-expression character animations (`03b-night-observatory-home.webp`), keep adjacent keyframe displacements `<= 20 px` around a shared silhouette (e.g., two-handed mug-holding poses) and run slow continuous bidirectional DIS optical flow at `16 fps` for silky real-video motion with zero slideshow snaps or ghosting (`scripts/build_night_observatory_live.py`).
+  - For subtle character drift at the loop seam (`04-overclock-home.webp`, `1280×800 @ 24 fps`), align the face with `cv2.findTransformECC` (`MOTION_TRANSLATION`) and blend across an `INTER_CUBIC` bidirectional DIS optical-flow bridge (`scripts/upgrade_overclock_home.py --video <mp4>`).
+  - For multi-expression character animations (`03b-night-observatory-home.webp`, `7.5s @ 24 fps`, `180` frames), keep adjacent keyframe displacements `<= 20 px` around a shared silhouette (e.g., two-handed mug-holding poses) and run continuous bidirectional DIS optical flow at `24 fps` for silky real-video motion with zero slideshow snaps or ghosting (`scripts/build_night_observatory_live.py`).
 
 ### Run `scripts/video_to_webp.py`
 
@@ -153,9 +153,11 @@ python3 scripts/build_column_pets.py
 python3 scripts/build_theme.py
 ```
 
-4. **Rebuild `03b` multi-pose WebP, `04` ghost-free cosmic-stage WebP, and `05–16` 2.5D Live2D WebPs** (via `uv` with `pillow`, `numpy`, `scipy`, `opencv-python-headless`):
+4. **Rebuild `03a` forward-only terrace WebP, `03b` multi-pose WebP, `04` ghost-free cosmic-stage WebP, and `05–16` 2.5D Live2D WebPs** (via `uv` with `pillow`, `numpy`, `scipy`, `opencv-python-headless`):
 
 ```bash
+uv run --with pillow --with numpy --with opencv-python-headless \
+  python3 scripts/build_day_terrace_live.py --video path/to/day-night.mp4
 uv run --with pillow --with numpy --with opencv-python-headless \
   python3 scripts/upgrade_overclock_home.py --video path/to/overclock.mp4
 uv run --with pillow --with numpy --with scipy --with opencv-python-headless \
@@ -176,7 +178,7 @@ python3 scripts/build_release.py --write-sha-file
 
 ### Static power-saving presets for Animated WebP
 
-Because `@media (prefers-reduced-motion: reduce)` does not pause Animated WebP playback inside an `<img>` element, the build extracts frame 1 of each Animated WebP with `webpmux -get frame 1` into a lightweight still WebP (`36.7–96.6 KiB`) and registers a paired `-static` preset with reduced-motion `chat` and `chatColumn` layers.
+Because `@media (prefers-reduced-motion: reduce)` does not pause Animated WebP playback inside an `<img>` element, the build extracts frame 1 of each Animated WebP with `webpmux -get frame 1` into a lightweight still WebP (`26.3–114.0 KiB`) and registers a paired `-static` preset with reduced-motion `chat` and `chatColumn` layers.
 
 ## How to validate and troubleshoot
 

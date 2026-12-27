@@ -35,7 +35,7 @@ Antigravity 将壁纸渲染在被动的 `<img>` 元素中，设计效果前请�
 | 锐利 3D 矢量线与边轨 | 原生矢量 | 光栅化 |
 | `prefers-reduced-motion` 控制 | 原生 CSS 媒体查询 | 不受 WebP 内 CSS 控制 |
 
-本仓库全部 17 套动态预设首页均已采用 Animated WebP：`01`/`02` 为 `1280×800` `6.0s @ 30 fps` 可灵 4.5 Preview + RIFE 4.6 精修动态镜头；`03a`、`03b` 与 `05–16`（`05–08` 突破构图、`09–12` 卧室特辑与 `13–16` 浴室特辑）使用 `1280×800`（16:10）满屏 Animated WebP（其中 `03b`/`05–16` 均为双向 DIS 光流多姿态人物+场景连续动画，达单插件上限 **`32 / 32` 预设 = `17` 动态 + `15` 静态**）；`04` 使用 `1280×720` 全幅宇宙舞台 Animated WebP，`03a`–`16` 各配了单帧 `-static` 静态省电预设。全部 17 套动态预设（`01`–`16`）的 `chat` 均复用满屏低透明度 WebP（`0.22–0.30`），`chatColumn` 挂载 **150 帧 `30 fps` 透明坐姿打字桌宠**（`assets/chibi-frames/pet.webp` + `pet-still.webp` 静态降级）与飘雪/樱花/咖啡馆/全息微粒 SVG（`*-column-pet.svg`），`-static` 预设使用轻量角落/低透明度静态背景与不变形双轨边轨（`*-column.svg`）。
+本仓库全部 17 套动态预设首页均已统一为 **`1280×800`（16:10）、`20–30 fps`** Animated WebP（达单插件上限 **`32 / 32` 预设 = `17` 动态 + `15` 静态**）：`01`/`02` 为 `6.0s @ 30 fps` 可灵 4.5 Preview + RIFE 4.6 精修动态镜头；`03a` 为单向无缝 `5.17s @ 24 fps` 晴空露台 DIS 闭环；`04` 已统一升至 `1280×800 @ 24 fps`（`6.0s`）宇宙舞台 Animated WebP；`03b` 与 `05–16`（`05–08` 突破构图、`09–12` 卧室特辑与 `13–16` 浴室特辑）使用 `20–24 fps` 高锐度双向轮廓光 + 连续光流动态壁纸；`03a`–`16` 各配了单帧 `-static` 静态省电预设。全部 17 套动态预设（`01`–`16`）的 `chat` 均复用满屏低透明度 WebP（`0.22–0.30`），`chatColumn` 挂载 **150 帧 `30 fps` 透明坐姿打字桌宠**（`assets/chibi-frames/pet.webp` + `pet-still.webp` 静态降级）与飘雪/樱花/咖啡馆/全息微粒 SVG（`*-column-pet.svg`），`-static` 预设使用轻量角落/低透明度静态背景与不变形双轨边轨（`*-column.svg`）。
 
 ## 纯 SVG 特效的安全写法
 
@@ -95,11 +95,11 @@ Antigravity 将 `wallpapers.chatColumn` 贴合阅读列两侧（比正文左右�
 
 ### 选择循环模式
 
-- `--loop-mode pingpong`：适合眨眼、轻微晃动、云层飘动等可逆往返动作（如 `03a-day-terrace-home.webp`）。
+- `--loop-mode pingpong`：适合眨眼、轻微晃动、云层飘动等可逆往返动作（`03a-day-terrace-home.webp` 现已升级为 `scripts/build_day_terrace_live.py` 生成的 `24 fps` 单向无缝 DIS 闭环）。
 - `--loop-mode xfade`：适合热气上升、花瓣飘落、烟花扩散等单向动作（避免热气倒流）。
 - **无重影进阶闭环**（避免直接 `xfade` 产生双头/双杯重影）：
-  - 位移极小的视频首尾桥接（如 `04-overclock-home.webp`）：先用 `cv2.findTransformECC`（`MOTION_TRANSLATION`）对齐角色头部偏移，再通过双向 DIS 光流过渡 `f142 -> f45`（见 `scripts/upgrade_overclock_home.py --video <mp4>`）。
-  - 含多表情/微动作的关键帧动画（如 `03b-night-observatory-home.webp`）：把相邻关键帧最大光流位移控制在 `<= 20 px` 内（如统一双手捧杯微距构图），再以 `16 fps` 慢速双向 DIS 光流全程连续插帧，彻底避免大位移切帧的「鬼畜」跳跃感与重影（见 `scripts/build_night_observatory_live.py`）。
+  - 位移极小的视频首尾桥接（如 `04-overclock-home.webp`，`1280×800 @ 24 fps`）：先用 `cv2.findTransformECC`（`MOTION_TRANSLATION`）对齐角色头部偏移，再通过 `INTER_CUBIC` 双向 DIS 光流桥接循环接缝（见 `scripts/upgrade_overclock_home.py --video <mp4>`）。
+  - 含多表情/微动作的关键帧动画（如 `03b-night-observatory-home.webp`，`7.5s @ 24 fps`，`180` 帧）：把相邻关键帧最大光流位移控制在 `<= 20 px` 内（如统一双手捧杯微距构图），再以 `24 fps` 双向 DIS 光流全程连续插帧，彻底避免大位移切帧的「鬼畜」跳跃感与重影（见 `scripts/build_night_observatory_live.py`）。
 
 ### 运行 `scripts/video_to_webp.py`
 
@@ -149,9 +149,11 @@ python3 scripts/build_column_pets.py
 python3 scripts/build_theme.py
 ```
 
-4. **合成 `03b` 多姿态动画 / 修复 `04` 无重影宇宙舞台循环 / 合成 `05–16` 全系列 2.5D Live2D 动态壁纸**（需 `uv` 自动拉取 `pillow`/`numpy`/`scipy`/`opencv-python-headless`）：
+4. **合成 `03a` 单向晴空露台、`03b` 多姿态动画 / `04` 无重影 `1280×800` 宇宙舞台 / `05–16` 全系列 2.5D Live2D 动态壁纸**（需 `uv` 自动拉取 `pillow`/`numpy`/`scipy`/`opencv-python-headless`）：
 
 ```bash
+uv run --with pillow --with numpy --with opencv-python-headless \
+  python3 scripts/build_day_terrace_live.py --video path/to/day-night.mp4
 uv run --with pillow --with numpy --with opencv-python-headless \
   python3 scripts/upgrade_overclock_home.py --video path/to/overclock.mp4
 uv run --with pillow --with numpy --with scipy --with opencv-python-headless \
@@ -172,7 +174,7 @@ python3 scripts/build_release.py --write-sha-file
 
 ### 为 Animated WebP 提供静态省电预设
 
-因为 `@media (prefers-reduced-motion: reduce)` 无法暂停 `<img>` 里的 Animated WebP 播放，脚本通过 `webpmux -get frame 1` 提取每张动态壁纸的第 1 帧作为轻量静态 WebP（`36.7–96.6 KiB`），并注册成对的 `-static` 预设，同时搭配遵循 `prefers-reduced-motion` 的静态背景/角落 SVG 与边轨。
+因为 `@media (prefers-reduced-motion: reduce)` 无法暂停 `<img>` 里的 Animated WebP 播放，脚本通过 `webpmux -get frame 1` 提取每张动态壁纸的第 1 帧作为轻量静态 WebP（`26.3–114.0 KiB`），并注册成对的 `-static` 预设，同时搭配遵循 `prefers-reduced-motion` 的静态背景/角落 SVG 与边轨。
 
 ## 校验与排错
 

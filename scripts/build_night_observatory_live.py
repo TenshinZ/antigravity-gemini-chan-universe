@@ -30,7 +30,7 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
-from build_v2_scenes_live import make_geometric_half_eye, new_ss_overlay, resolve_ss_overlay, rot_disp  # noqa: E402
+from build_v2_scenes_live import apply_rim_light, apply_warp, make_geometric_half_eye, new_ss_overlay, resolve_ss_overlay, rot_disp, sharpen_luma_fg  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS_DIR = ROOT / "assets"
@@ -44,16 +44,17 @@ W, H = 1280, 800
 RX0, RX1, RY0, RY1 = 720, 1260, 24, 560
 RW, RH = RX1 - RX0, RY1 - RY0
 
-LOOP_SEC = 11.0
-TARGET_BYTES = int(3.85 * 1024 * 1024)
-MAX_BYTES = 4 * 1024 * 1024
+STORY_SEC = 11.0
+LOOP_SEC = 7.5
+TARGET_BYTES = int(3.88 * 1024 * 1024)
+MAX_BYTES = int(3.96 * 1024 * 1024)
 
 LADDER = [
-    (16, 78),
-    (16, 74),
-    (16, 70),
-    (14, 72),
-    (12, 74),
+    (24, 84),
+    (24, 80),
+    (24, 76),
+    (24, 72),
+    (20, 76),
 ]
 
 # Verified (mug_cx, mug_rim_y, steam_strength) in full 1280x800 coordinates
@@ -130,15 +131,15 @@ def build_steam_knots() -> list[tuple[float, float, float, float]]:
 
 
 def sample_steam(t: float, knots: list[tuple[float, float, float, float]]) -> tuple[float, float, float]:
-    t = t % LOOP_SEC
+    t = t % STORY_SEC
     n = len(knots)
     for i in range(n):
         t0, x0, y0, s0 = knots[i]
         t1, x1, y1, s1 = knots[(i + 1) % n]
-        span = (t1 - t0) % LOOP_SEC
+        span = (t1 - t0) % STORY_SEC
         if span <= 1e-4:
             continue
-        dt = (t - t0) % LOOP_SEC
+        dt = (t - t0) % STORY_SEC
         if dt <= span:
             u = 0.5 - 0.5 * math.cos(math.pi * (dt / span))
             return x0 + (x1 - x0) * u, y0 + (y1 - y0) * u, s0 + (s1 - s0) * u
@@ -288,10 +289,51 @@ def morph_roi(
         return a
     if u >= 0.998:
         return b
-    wa = cv2.remap(a, gx + u * f_ba[..., 0], gy + u * f_ba[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
-    wb = cv2.remap(b, gx + (1.0 - u) * f_ab[..., 0], gy + (1.0 - u) * f_ab[..., 1], cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    wa = np.clip(cv2.remap(a, gx + u * f_ba[..., 0], gy + u * f_ba[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), 0.0, 255.0)
+    wb = np.clip(cv2.remap(b, gx + (1.0 - u) * f_ab[..., 0], gy + (1.0 - u) * f_ab[..., 1], cv2.INTER_CUBIC, borderMode=cv2.BORDER_REPLICATE), 0.0, 255.0)
     blend = smoothstep(u)
     return wa * (1.0 - blend) + wb * blend
+
+
+def build_constellation_edges(star_nodes: list[tuple[float, float, float, float]]) -> list[tuple[int, int, float]]:
+    edges: list[tuple[int, int, float]] = []
+    seen: set[tuple[int, int]] = set()
+    for i, (x0, y0, _, p0) in enumerate(star_nodes):
+        cands = []
+        for j, (x1, y1, _, _) in enumerate(star_nodes):
+            if i == j:
+                continue
+            d = math.hypot(x1 - x0, y1 - y0)
+            if 42.0 <= d <= 165.0:
+                cands.append((d, j))
+        cands.sort(key=lambda item: item[0])
+        for _, j in cands[:2]:
+            key = (min(i, j), max(i, j))
+            if key not in seen:
+                seen.add(key)
+                edges.append((key[0], key[1], p0))
+    return edges
+
+
+def build_left_char_rim_mask(pose_open: np.ndarray, roi_mask_2d: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    luma = 0.299 * pose_open[..., 0] + 0.587 * pose_open[..., 1] + 0.114 * pose_open[..., 2]
+    is_char = np.clip((luma - 44.0) / 28.0, 0.0, 1.0) * (roi_mask_2d > 0.35).astype(np.float32)
+    is_char = cv2.GaussianBlur(is_char, (0, 0), 1.4)
+    m = np.array([[1.0, 0.0, 7.5], [0.0, 1.0, 2.0]], dtype=np.float32)
+    shifted = cv2.warpAffine(is_char, m, (RW, RH), flags=cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=0.0)
+    rim = np.clip(is_char - shifted, 0.0, 1.0) * is_char
+    rim = cv2.GaussianBlur(rim, (0, 0), 2.0) * (is_char ** 1.15)
+    mx = float(rim.max())
+    if mx > 1e-4:
+        rim /= mx
+    full_rim = np.zeros((H, W), dtype=np.float32)
+    yy_r = np.arange(RY0, RY1, dtype=np.float32)[:, None]
+    y_gate = np.clip((430.0 - yy_r) / 65.0, 0.0, 1.0) * np.clip((yy_r - 45.0) / 30.0, 0.0, 1.0)
+    full_rim[RY0:RY1, RX0:RX1] = np.clip(rim * y_gate, 0.0, 1.0)
+
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    mug_bounce = np.exp(-(((xx - 1012.0) / 38.0) ** 2 + ((yy - 238.0) / 30.0) ** 2) * 1.55)
+    return full_rim, mug_bounce.astype(np.float32)
 
 
 def detect_constellation_stars(base: np.ndarray, sky_mask: np.ndarray) -> list[tuple[float, float, float, float]]:
@@ -410,6 +452,9 @@ def render_frame(
     masks: dict[str, np.ndarray],
     sky_mask: np.ndarray,
     star_nodes: list[tuple[float, float, float, float]],
+    const_edges: list[tuple[int, int, float]],
+    rim_mask: np.ndarray,
+    mug_bounce: np.ndarray,
     sparkles: list[tuple[float, float, float, tuple[int, int, int], float, int]],
     motes: list[tuple[float, float, float, float, float, tuple[int, int, int]]],
     gx: np.ndarray,
@@ -418,7 +463,7 @@ def render_frame(
     xx: np.ndarray,
     t: float,
 ) -> np.ndarray:
-    phase = t / LOOP_SEC
+    phase = t / STORY_SEC
     omega = 2.0 * math.pi * phase
 
     kind, pa, pb, u = sample_timeline(t)
@@ -453,7 +498,19 @@ def render_frame(
 
     src = clean_base.copy()
     rm = masks["roi"]
-    src[RY0:RY1, RX0:RX1] = src[RY0:RY1, RX0:RX1] * (1.0 - rm) + roi_rgb * rm
+    luma_roi = 0.299 * roi_rgb[..., 0] + 0.587 * roi_rgb[..., 1] + 0.114 * roi_rgb[..., 2]
+    char_hi = np.clip((luma_roi - 55.0) / 40.0, 0.0, 1.0) * rm[..., 0]
+    roi_sharp = sharpen_luma_fg(roi_rgb, char_hi, amount=0.22, sigma=0.85, max_delta=16.0)
+    src[RY0:RY1, RX0:RX1] = src[RY0:RY1, RX0:RX1] * (1.0 - rm) + roi_sharp * rm
+
+    m1_env = window_env(t, 2.35, 3.55, 0.28, 0.36)
+    m2_env = window_env(t, 9.05, 10.25, 0.28, 0.36)
+    sip_warm = window_env(t, 5.4, 8.2, 0.55, 0.65)
+    src = apply_rim_light(src, rim_mask, (145, 225, 255), 0.16 * m1_env)
+    src = apply_rim_light(src, rim_mask, (248, 208, 152), 0.16 * m2_env)
+    if sip_warm > 0.01:
+        bw = (mug_bounce * (0.075 * sip_warm))[..., None]
+        src += (255.0 - src) * bw * np.array([1.0, 0.78, 0.52], dtype=np.float32)[None, None, :]
 
     # 2. Continuous subpixel secondary physics (breathing, nod, sway, ears, hair, plant, curtain, toe-tap)
     dx = np.zeros((H, W), dtype=np.float32)
@@ -519,12 +576,15 @@ def render_frame(
         dx += masks["shoe_l"] * ((ca * fx - sa * fy) - fx)
         dy += masks["shoe_l"] * ((sa * fx + ca * fy) - fy)
 
-    sy = np.clip(yy - dy, 0.0, H - 1.001)
-    sx = np.clip(xx - dx, 0.0, W - 1.001)
-    frame = cv2.remap(src, sx, sy, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    frame = apply_warp(src, xx, yy, dx, dy)
 
-    # 3. Twinkling stars + 2 shooting stars strictly behind mullions, plant & girl (2x supersampled AA)
+    # 3. Twinkling stars + constellation star-threads + 2 shooting stars strictly behind mullions, plant & girl (2x supersampled AA)
     sky_ov, sd, ss = new_ss_overlay(2)
+    for i0, i1, ep in const_edges:
+        x0, y0, _, _ = star_nodes[i0]
+        x1, y1, _, _ = star_nodes[i1]
+        al = int(12 + 36 * (0.5 + 0.5 * math.sin(omega * 2.0 + ep)))
+        sd.line([(x0 * ss, y0 * ss), (x1 * ss, y1 * ss)], fill=(125, 211, 252, al), width=2)
     for nx, ny, nr, nphase in star_nodes:
         tw = 0.5 + 0.5 * math.sin(omega * 2.0 + nphase)
         gr = nr * (0.85 + 0.55 * tw)
@@ -560,7 +620,6 @@ def render_frame(
     m_arr = resolve_ss_overlay(mote_ov, ms, blur_px=0.65)
     ma = (m_arr[..., 3] / 255.0)[..., None]
     frame = frame * (1.0 - ma) + m_arr[..., :3] * ma
-    frame *= 1.0 + 0.020 * math.sin(omega)
 
     return np.clip(frame, 0.0, 255.0).astype(np.uint8)
 
@@ -667,6 +726,8 @@ def main() -> None:
     sky_mask = build_sky_mask(base)
     masks = build_region_masks()
     star_nodes = detect_constellation_stars(base, sky_mask)
+    const_edges = build_constellation_edges(star_nodes)
+    rim_mask, mug_bounce = build_left_char_rim_mask(pose_rois["sip_open"], masks["roi"][..., 0])
     sparkles = make_twinkling_sparkles()
     motes = make_dust_motes()
     yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
@@ -675,20 +736,25 @@ def main() -> None:
     with tempfile.TemporaryDirectory() as td:
         tmp = Path(td)
         chosen = None
+        rendered_cache: dict[int, tuple[Path, list[np.ndarray], int]] = {}
         for fps, q in LADDER:
             n_frames = int(round(LOOP_SEC * fps))
-            fdir = tmp / f"f_{fps}_{q}"
-            fdir.mkdir(parents=True, exist_ok=True)
-            print(f"Rendering {n_frames} frames at {fps}fps (q={q})...")
-            frames = []
-            for i in range(n_frames):
-                t = (i / n_frames) * LOOP_SEC
-                arr = render_frame(
-                    clean_base, pose_rois, flows, steam_knots, masks, sky_mask,
-                    star_nodes, sparkles, motes, gx, gy, yy, xx, t,
-                )
-                frames.append(arr)
-                Image.fromarray(arr, mode="RGB").save(fdir / f"f_{i:03d}.png")
+            if fps not in rendered_cache:
+                fdir = tmp / f"f_{fps}"
+                fdir.mkdir(parents=True, exist_ok=True)
+                print(f"Rendering {n_frames} frames at {fps}fps (cached for all q rungs)...")
+                frames = []
+                for i in range(n_frames):
+                    t = (i / n_frames) * STORY_SEC
+                    arr = render_frame(
+                        clean_base, pose_rois, flows, steam_knots, masks, sky_mask,
+                        star_nodes, const_edges, rim_mask, mug_bounce,
+                        sparkles, motes, gx, gy, yy, xx, t,
+                    )
+                    frames.append(arr)
+                    Image.fromarray(arr, mode="RGB").save(fdir / f"f_{i:03d}.png")
+                rendered_cache[fps] = (fdir, frames, n_frames)
+            fdir, frames, n_frames = rendered_cache[fps]
 
             cand = tmp / f"03b_silky_{fps}_{q}.webp"
             subprocess.run(
@@ -700,7 +766,7 @@ def main() -> None:
                     "-loop", "0",
                     "-pix_fmt", "yuv420p",
                     "-q:v", str(q),
-                    "-compression_level", "4",
+                    "-compression_level", "5",
                     str(cand),
                 ],
                 check=True,
