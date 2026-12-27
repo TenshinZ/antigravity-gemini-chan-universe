@@ -429,13 +429,16 @@ def build_chibi_strip_b64() -> str:
 
 
 def fmt_kf(name: str, entries: list[tuple[float, str]]) -> str:
-    """Format keyframe block cleanly with strictly sorted unique stops."""
+    """Format keyframe block cleanly with strictly sorted unique stops (offset duplicates by +0.02%)."""
     lines = [f"      @keyframes {name} {{"]
     last_p = -1.0
     for p, body in entries:
         p_clamped = max(0.0, min(100.0, round(p, 2)))
         if p_clamped <= last_p:
-            continue
+            if last_p >= 100.0:
+                lines[-1] = f"        100% {{ {body} }}"
+                continue
+            p_clamped = min(100.0, round(last_p + 0.02, 2))
         last_p = p_clamped
         p_str = f"{p_clamped:g}%"
         lines.append(f"        {p_str} {{ {body} }}")
@@ -459,8 +462,9 @@ def generate_choreography_keyframes() -> str:
     def push_face(p: float, sx: int) -> None:
         face_kfs.append((p, f"transform: scaleX({sx}); animation-timing-function: steps(1, end);"))
 
-    def push_track(p: float, x: float, y: float) -> None:
-        track_kfs.append((p, f"transform: translate({x:.1f}px, {y:.1f}px);"))
+    def push_track(p: float, x: float, y: float, easing: str | None = None) -> None:
+        ease_css = f" animation-timing-function: {easing};" if easing else ""
+        track_kfs.append((p, f"transform: translate({x:.1f}px, {y:.1f}px);{ease_css}"))
 
     def push_body(p: float, rot: float, sx: float, sy: float) -> None:
         body_kfs.append((p, f"transform: rotate({rot:.1f}deg) scale({sx:.3f}, {sy:.3f});"))
@@ -518,9 +522,9 @@ def generate_choreography_keyframes() -> str:
     shadow_kfs.append((29.0, "transform: translate(570px, 0px) scale(1.08); opacity: 0.95;"))
 
     push_frame(29.8, "cheer")
-    push_track(29.8, 570.0, 70.0)
+    push_track(29.8, 570.0, 70.0, easing="cubic-bezier(0.22, 1, 0.36, 1)")
     push_body(29.8, 0.0, 0.93, 1.08)
-    push_track(31.5, 570.0, 39.0)
+    push_track(31.5, 570.0, 39.0, easing="cubic-bezier(0.55, 0, 0.85, 0.36)")
     push_body(31.5, 0.0, 0.97, 1.03)
     shadow_kfs.append((31.5, "transform: translate(570px, 0px) scale(0.68); opacity: 0.42;"))
     buddy_kfs.append((31.5, "transform: translate(634px, 86px);"))
@@ -532,9 +536,9 @@ def generate_choreography_keyframes() -> str:
     shadow_kfs.append((33.8, "transform: translate(570px, 0px) scale(1.08); opacity: 0.95;"))
 
     push_frame(34.4, "cheer")
-    push_track(34.4, 570.0, 70.0)
+    push_track(34.4, 570.0, 70.0, easing="cubic-bezier(0.22, 1, 0.36, 1)")
     push_body(34.4, 0.0, 0.94, 1.06)
-    push_track(35.7, 570.0, 47.0)
+    push_track(35.7, 570.0, 47.0, easing="cubic-bezier(0.55, 0, 0.85, 0.36)")
     push_body(35.7, 0.0, 0.98, 1.02)
     shadow_kfs.append((35.7, "transform: translate(570px, 0px) scale(0.75); opacity: 0.50;"))
 

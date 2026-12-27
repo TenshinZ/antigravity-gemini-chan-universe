@@ -17,6 +17,7 @@ import math
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -24,6 +25,12 @@ import cv2
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+from build_v2_scenes_live import make_geometric_half_eye, rot_disp  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS_DIR = ROOT / "assets"
@@ -422,11 +429,20 @@ def render_frame(
     else:
         roi_rgb = pose_rois[pa].copy()
 
-    # Soft natural blink on resting sip_open hold (t=0.25..0.65s) using sip_open_closed eye bridge
-    if kind == "hold" and pa == "sip_open":
-        blink_w = window_env(t, 0.25, 0.65, 0.14, 0.14)
-        if blink_w > 0.01:
-            roi_rgb = roi_rgb * (1.0 - blink_w) + pose_rois["sip_open_closed"] * blink_w
+    # Natural 3-stage resting blink on sip_open hold (t=0.24..0.64s) via geometric half-lid (zero double-pupil!)
+    if kind == "hold" and pa == "sip_open" and 0.24 <= t <= 0.64:
+        if t < 0.36:
+            bu = smoothstep((t - 0.24) / 0.12)
+            roi_rgb = morph_roi(pose_rois["sip_open"], pose_rois["sip_open_half"], *flows[("sip_open", "sip_open_half")], gx, gy, bu)
+        elif t < 0.43:
+            bu = smoothstep((t - 0.36) / 0.07)
+            roi_rgb = morph_roi(pose_rois["sip_open_half"], pose_rois["sip_open_closed"], *flows[("sip_open_half", "sip_open_closed")], gx, gy, bu)
+        elif t < 0.51:
+            bu = smoothstep((t - 0.43) / 0.08)
+            roi_rgb = morph_roi(pose_rois["sip_open_closed"], pose_rois["sip_open_half"], *flows[("sip_open_closed", "sip_open_half")], gx, gy, bu)
+        else:
+            bu = smoothstep((t - 0.51) / 0.13)
+            roi_rgb = morph_roi(pose_rois["sip_open_half"], pose_rois["sip_open"], *flows[("sip_open_half", "sip_open")], gx, gy, bu)
 
     src = clean_base.copy()
     rm = masks["roi"]
@@ -459,18 +475,20 @@ def render_frame(
     dx += masks["ahoge"] * (2.2 * math.sin(omega * 2.0 - 0.6))
     dy += masks["ahoge"] * (-1.4 * math.cos(omega * 2.0 - 0.5))
 
-    # Playful right cat-ear double-twitch while watching Meteor #1 (t=2.60..3.25s)
+    # Root-pivoted right cat-ear double-twitch while watching Meteor #1 (t=2.60..3.25s)
     if 2.60 <= t <= 3.25:
         eu = (t - 2.60) / 0.65
         flick = math.sin(eu * math.pi * 3.0) * (1.0 - eu)
-        dx += masks["ear_r"] * (4.0 * flick)
-        dy += masks["ear_r"] * (-2.4 * abs(flick))
-    # Cute left cat-ear perk during blissful sip_happy smile (t=9.45..10.05s)
+        edx, edy = rot_disp(xx, yy, 1068.0, 116.0, 8.5 * flick, masks["ear_r"])
+        dx += edx
+        dy += edy
+    # Cute root-pivoted left cat-ear perk during blissful sip_happy smile (t=9.45..10.05s)
     if 9.45 <= t <= 10.05:
         eu = (t - 9.45) / 0.60
         perk = math.sin(eu * math.pi) ** 1.6
-        dx += masks["ear_l"] * (-3.4 * perk)
-        dy += masks["ear_l"] * (-3.0 * perk)
+        edx, edy = rot_disp(xx, yy, 992.0, 118.0, -7.2 * perk, masks["ear_l"])
+        dx += edx
+        dy += edy
 
     hl_p = np.clip((yy - 165.0) / 225.0, 0.0, 1.0)
     dx += masks["hair_l"] * (np.sin(omega * 2.0 - hl_p * 3.8) * 3.0 * (hl_p ** 1.15))
@@ -615,28 +633,34 @@ def main() -> None:
         assert p.is_file(), f"Missing pose keyframe patch: {p}"
         pose_rois[name] = np.array(Image.open(p).convert("RGB"), dtype=np.float32)
 
-    # Synthesize 3 eye-bridge variants in memory using 3px-feathered eye ovals
+    # Synthesize closed blink & geometric opaque upper-lid half-eye (zero translucent double-pupil!)
+    eye_boxes = [(980, 173, 1022, 206), (1037, 168, 1086, 203)]
     em = Image.new("L", (RW, RH), 0)
     ed = ImageDraw.Draw(em)
-    ed.ellipse([980 - RX0, 173 - RY0, 1022 - RX0, 206 - RY0], fill=255)
-    ed.ellipse([1037 - RX0, 168 - RY0, 1086 - RX0, 203 - RY0], fill=255)
+    for x0, y0, x1, y1 in eye_boxes:
+        ed.ellipse([x0 - RX0, y0 - RY0, x1 - RX0, y1 - RY0], fill=255)
     eye_m = (np.array(em.filter(ImageFilter.GaussianBlur(radius=3.0)), dtype=np.float32) / 255.0)[..., None]
 
     pose_rois["sip_approach_closed"] = pose_rois["sip_approach"] * (1.0 - eye_m) + pose_rois["sip_drink"] * eye_m
-    pose_rois["sip_open_half"] = pose_rois["sip_open"] * (1.0 - eye_m) + pose_rois["sip_approach"] * eye_m
     pose_rois["sip_open_closed"] = pose_rois["sip_open"] * (1.0 - eye_m) + pose_rois["sip_drink"] * eye_m
+    pose_rois["sip_open_half"] = make_geometric_half_eye(pose_rois["sip_open"], pose_rois["sip_open_closed"], eye_boxes, RX0, RY0, close_frac=0.52)
 
-    print("Computing bidirectional DIS optical flows (6 tight pairs)...")
+    print("Computing bidirectional DIS optical flows (8 tight pairs)...")
     f_os_ab, f_os_ba = compute_dis_flow(pose_rois["sip_open"], pose_rois["sip_stargaze"])
+    f_oh_ab, f_oh_ba = compute_dis_flow(pose_rois["sip_open"], pose_rois["sip_open_half"])
+    f_hc_ab, f_hc_ba = compute_dis_flow(pose_rois["sip_open_half"], pose_rois["sip_open_closed"])
     flows = {
         ("sip_open", "sip_stargaze"): (f_os_ab, f_os_ba),
         ("sip_stargaze", "sip_open"): (f_os_ba, f_os_ab),
+        ("sip_open", "sip_open_half"): (f_oh_ab, f_oh_ba),
+        ("sip_open_half", "sip_open"): (f_oh_ba, f_oh_ab),
+        ("sip_open_half", "sip_open_closed"): (f_hc_ab, f_hc_ba),
+        ("sip_open_closed", "sip_open_half"): (f_hc_ba, f_hc_ab),
         ("sip_open", "sip_approach"): compute_dis_flow(pose_rois["sip_open"], pose_rois["sip_approach"]),
         ("sip_approach", "sip_drink"): compute_dis_flow(pose_rois["sip_approach"], pose_rois["sip_drink"]),
         ("sip_drink", "sip_approach_closed"): compute_dis_flow(pose_rois["sip_drink"], pose_rois["sip_approach_closed"]),
         ("sip_approach_closed", "sip_happy"): compute_dis_flow(pose_rois["sip_approach_closed"], pose_rois["sip_happy"]),
         ("sip_happy", "sip_open_half"): compute_dis_flow(pose_rois["sip_happy"], pose_rois["sip_open_half"]),
-        ("sip_open_half", "sip_open"): compute_dis_flow(pose_rois["sip_open_half"], pose_rois["sip_open"]),
     }
     print("  all DIS flows ready")
 

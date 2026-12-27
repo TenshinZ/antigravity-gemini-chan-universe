@@ -1186,7 +1186,8 @@ def make_02_twin_theater_home(b64_strip: str) -> str:
         25% {{ transform: translateX(-588px); animation-timing-function: steps(1, end); }}
         50% {{ transform: translateX(-392px); animation-timing-function: steps(1, end); }}
         75% {{ transform: translateX(-588px); animation-timing-function: steps(1, end); }}
-        92% {{ transform: translateX(0px); animation-timing-function: steps(1, end); }}
+        91% {{ transform: translateX(-392px); animation-timing-function: steps(1, end); }}
+        98% {{ transform: translateX(0px); animation-timing-function: steps(1, end); }}
         100% {{ transform: translateX(0px); }}
       }}
       @keyframes twin-a-motion {{
@@ -1197,15 +1198,17 @@ def make_02_twin_theater_home(b64_strip: str) -> str:
         35% {{ transform: translate(0px, -12px); opacity: 1; }}
         44% {{ transform: translate(0px, 0px); opacity: 1; }}
         50% {{ transform: translate(0px, 0px); opacity: 1; }}
-        56% {{ transform: translate(46px, -10px); opacity: 1; }}
-        62% {{ transform: translate(92px, 0px); opacity: 1; }}
-        68% {{ transform: translate(138px, -10px); opacity: 1; }}
+        54% {{ transform: translate(31px, -9px); opacity: 1; }}
+        58% {{ transform: translate(62px, 0px); opacity: 1; }}
+        62% {{ transform: translate(92px, -11px); opacity: 1; }}
+        66% {{ transform: translate(124px, 0px); opacity: 1; }}
+        70% {{ transform: translate(155px, -10px); opacity: 1; }}
         75% {{ transform: translate(185px, 0px); opacity: 1; }}
         81% {{ transform: translate(185px, -28px); opacity: 1; }}
-        87% {{ transform: translate(185px, 0px); opacity: 1; }}
-        92% {{ transform: translate(185px, 0px); opacity: 1; }}
-        95% {{ transform: translate(185px, 0px); opacity: 0; }}
-        96% {{ transform: translate(0px, 0px); opacity: 0; }}
+        87% {{ transform: translate(185px, 2px); opacity: 1; }}
+        91% {{ transform: translate(185px, 0px); opacity: 1; animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1); }}
+        94.5% {{ transform: translate(92px, -32px); opacity: 1; animation-timing-function: cubic-bezier(0.55, 0, 0.85, 0.36); }}
+        98% {{ transform: translate(0px, 3px); opacity: 1; }}
         100% {{ transform: translate(0px, 0px); opacity: 1; }}
       }}
       @keyframes twin-b-frames {{
