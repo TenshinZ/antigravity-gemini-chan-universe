@@ -7,13 +7,13 @@
 [![Code License: MIT](https://img.shields.io/badge/code-MIT-5561E0.svg)](LICENSE)
 [![Assets License: CC BY-NC 4.0](https://img.shields.io/badge/assets-CC%20BY--NC%204.0-FF66A8.svg)](ASSETS-LICENSE.md)
 
-An open-source animated UI theme plugin for Google Antigravity with **13 animated presets plus 11 static power-saving variants (24 presets total / 32 cap)**, featuring 11 full-bleed ghost-free looping Animated WebP Home wallpapers (**`05–08` breakthrough scenes & `09–12` Bedroom Series all running 8.0s KyoAni spring-cushioned 3-act 2.5D Live2D + independent rigid child limbs + root-pivoted kemonomimi cat ears/ahoge + iris gaze/blush micro-acting + interactive props/parallax**, `03b` continuous 11.0s optical flow), 2 full-effect SVG Home wallpapers, **11-frame composer-top Q-chibi pets** in Chat, and unobstructed, WCAG AA high-contrast code views.
+An open-source animated UI theme plugin for Google Antigravity (**32 / 32 Full-Capacity Edition**): **17 animated presets plus 15 static power-saving variants**, featuring 15 full-bleed ghost-free looping Animated WebP Home wallpapers (**`05–08` breakthrough scenes, `09–12` Bedroom Series & `13–16` Bathroom Series all running 8.0s 16fps KyoAni spring-cushioned 3-act 2.5D Live2D + independent rigid child limbs + root-pivoted kemonomimi cat ears/ahoge + iris gaze/blush micro-acting + interactive props/parallax**, `03b` continuous 11.0s optical flow), 2 full-effect SVG Home wallpapers, **11-frame composer-top Q-chibi pets** in Chat, and unobstructed, WCAG AA high-contrast code views.
 
-> Tested with: Antigravity desktop app `2.42.0` / `agy` CLI `1.5.30` · 🌐 [Try all 24 presets live](https://thorzhu.github.io/antigravity-gemini-chan-universe/) · 📖 [Authoring Guide (EN)](docs/GUIDE.md) / [中文](docs/GUIDE.zh-CN.md)
+> Tested with: Antigravity desktop app `2.42.0` / `agy` CLI `1.5.30` · 🌐 [Try all 32 presets live](https://thorzhu.github.io/antigravity-gemini-chan-universe/) · 📖 [Authoring Guide (EN)](docs/GUIDE.md) / [中文](docs/GUIDE.zh-CN.md)
 
 ## Live previews
 
-All 11 ghost-free looping Animated WebP wallpapers play directly on GitHub:
+All 15 ghost-free looping Animated WebP wallpapers play directly on GitHub:
 
 | Overclock Rhythm Pod (Dark) | Day Terrace (Light) | Night Observatory (Dark) |
 | --- | --- | --- |
@@ -27,9 +27,13 @@ All 11 ghost-free looping Animated WebP wallpapers play directly on GitHub:
 | --- | --- | --- |
 | ![Cyber Rain Animated WebP](assets/08-cyber-rain-home.webp) | ![Morning Bed Animated WebP](assets/09-morning-bed-home.webp) | ![Velvet Boudoir Animated WebP](assets/10-velvet-boudoir-home.webp) |
 
-| Champagne Vanity Mirror (Amber Dark) | Starry Canopy Daybed (Canopy Dark) |
-| --- | --- |
-| ![Vanity Mirror Animated WebP](assets/11-vanity-mirror-home.webp) | ![Gamer Canopy Animated WebP](assets/12-gamer-canopy-home.webp) |
+| Champagne Vanity Mirror (Amber Dark) | Starry Canopy Daybed (Canopy Dark) | Rose Bubble Bath (Pearl Light) |
+| --- | --- | --- |
+| ![Vanity Mirror Animated WebP](assets/11-vanity-mirror-home.webp) | ![Gamer Canopy Animated WebP](assets/12-gamer-canopy-home.webp) | ![Rose Bubble Bath Animated WebP](assets/13-rose-bubble-bath-home.webp) |
+
+| Moonlit Hinoki Onsen (Emerald Dark) | Penthouse Neon Spa (Neon Dark) | Steamy Glass Heart-Trace (Dual-Tone Dark) |
+| --- | --- | --- |
+| ![Moonlit Onsen Animated WebP](assets/14-moonlit-onsen-home.webp) | ![Penthouse Neon Spa Animated WebP](assets/15-penthouse-neon-spa-home.webp) | ![Steamy Mirror Animated WebP](assets/16-steamy-mirror-home.webp) |
 
 ## Install
 
@@ -60,7 +64,7 @@ When installing `https://github.com/thorzhu/antigravity-gemini-chan-universe` fo
      irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.ps1 | iex
      ```
 2. If copying files manually, copy **only** `plugin.json`, `themes/`, `assets/`, `README.md`, `LICENSE`, and `ASSETS-LICENSE.md` into `~/.gemini/config/plugins/antigravity-gemini-chan-universe` (Windows: `%USERPROFILE%\.gemini\config\plugins\antigravity-gemini-chan-universe`). Do **not** copy `docs/`, `scripts/`, `marketplace/`, or `.git/`.
-3. Verify `plugin.json`, `themes/` (24 `.json` files), and `assets/` exist. If `agy` is available, `agy plugin list` should show `antigravity-gemini-chan-universe`.
+3. Verify `plugin.json`, `themes/` (32 `.json` files), and `assets/` exist. If `agy` is available, `agy plugin list` should show `antigravity-gemini-chan-universe`.
 4. Reply with `[Gemini娘 · 全套星穹宇宙 (Gemini-Chan Universe)](customization://antigravity-gemini-chan-universe)` and tell the user to open **Themes**, click **Apply**, and refresh or restart Antigravity if needed.
 
 </details>
@@ -83,7 +87,7 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 > - macOS / Linux: `curl -fsSL https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.sh | bash -s -- --uninstall`
 > - Windows PowerShell: `& ([scriptblock]::Create((irm 'https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/main/install.ps1'))) -Uninstall`
 
-> To pin a release tag (for example `v0.4.0`), pass `--ref v0.4.0` or download the runtime-only ZIP from [Releases](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest).
+> To pin a release tag (for example `v0.5.0`), pass `--ref v0.5.0` or download the runtime-only ZIP from [Releases](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest).
 
 ## Activate a preset (3 steps)
 
@@ -93,7 +97,7 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 
 > Refresh or restart Antigravity if the plugin does not appear immediately.
 
-## Included presets (24 total: 13 animated + 11 static)
+## Included presets (32/32 full capacity: 17 animated + 15 static)
 
 | Preset ID | Mode | Home wallpaper | Chat & composer-top companion | Reduced motion / battery |
 | --- | --- | --- | --- | --- |
@@ -121,17 +125,25 @@ irm https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/m
 | `11-gemini-vanity-mirror-dark-static` | Amber Dark | Frame-1 still WebP (`78.9 KiB`) | Static WebP (`opacity: 0.16`) + champagne chase rail | Static Home + reduced-motion Chat |
 | `12-gemini-gamer-canopy-dark` | Canopy Dark | **`1280×800` starry canopy bed · `8.0s` console glow + shooting star** (`3.49 MiB`, 128f @ 16 fps, `seam=0.47, max=27.5 px`) | Full-bleed WebP (`opacity: 0.27`) + 11-frame Q-chibi runner & holo particles | Use `-static` variant below |
 | `12-gemini-gamer-canopy-dark-static` | Canopy Dark | Frame-1 still WebP (`65.8 KiB`) | Static WebP (`opacity: 0.16`) + canopy cyan/pink rail | Static Home + reduced-motion Chat |
+| `13-gemini-rose-bubble-bath-light` | Pearl Light | **`1280×800` Parisian clawfoot bath · `8.0s` bubble-catch + drifting bubbles** (`3.19 MiB`, 128f @ 16 fps, `seam=0.45, max=28.3 px`) | Full-bleed WebP (`opacity: 0.24`) + 11-frame Q-chibi runner & sakura petals | Use `-static` variant below |
+| `13-gemini-rose-bubble-bath-light-static` | Pearl Light | Frame-1 still WebP (`97.3 KiB`) | Static WebP (`opacity: 0.16`) + pearl bubble rail | Static Home + reduced-motion Chat |
+| `14-gemini-moonlit-onsen-dark` | Emerald Dark | **`1280×800` moonlit hinoki onsen · `8.0s` bamboo stream + emerald ripples** (`3.66 MiB`, 128f @ 16 fps, `seam=0.83, max=39.6 px`) | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & mist snow | Use `-static` variant below |
+| `14-gemini-moonlit-onsen-dark-static` | Emerald Dark | Frame-1 still WebP (`71.1 KiB`) | Static WebP (`opacity: 0.16`) + jade steam rail | Static Home + reduced-motion Chat |
+| `15-gemini-penthouse-neon-spa-dark` | Neon Dark | **`1280×800` 60th-fl neon infinity spa · `8.0s` toast + cyan ripples** (`3.72 MiB`, 128f @ 16 fps, `seam=0.73, max=24.4 px`) | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & holo particles | Use `-static` variant below |
+| `15-gemini-penthouse-neon-spa-dark-static` | Neon Dark | Frame-1 still WebP (`80.2 KiB`) | Static WebP (`opacity: 0.16`) + neon magenta/cyan rail | Static Home + reduced-motion Chat |
+| `16-gemini-steamy-mirror-dark` | Dual-Tone Dark | **`1280×800` steamy glass POV · `8.0s` pulsing heart + shower mist** (`3.77 MiB`, 128f @ 16 fps, `seam=0.80, max=38.7 px`) | Full-bleed WebP (`opacity: 0.26`) + 11-frame Q-chibi runner & starlight sparkles | Use `-static` variant below |
+| `16-gemini-steamy-mirror-dark-static` | Dual-Tone Dark | Frame-1 still WebP (`62.3 KiB`) | Static WebP (`opacity: 0.16`) + coral/sapphire mist rail | Static Home + reduced-motion Chat |
 
-![13-preset animated Home overview](docs/preview-home.png)
+![17-preset animated Home overview](docs/preview-home.png)
 
-![13-preset animated Chat plus chatColumn overview](docs/preview-chat.png)
+![17-preset animated Chat plus chatColumn overview](docs/preview-chat.png)
 
 ## FAQ
 
 - **Why no `npx` installer?** `npx` requires Node.js. A one-sentence Antigravity prompt or a zero-dependency script works out of the box for everyone.
 - **Are the scripts safe?** Both [install.sh](install.sh) and [install.ps1](install.ps1) are open source, write **only** to `~/.gemini/config/plugins/antigravity-gemini-chan-universe` (Windows: `%USERPROFILE%\.gemini\config\plugins\antigravity-gemini-chan-universe`), collect no telemetry, and verify archive contents before overwriting. See [SECURITY.md](SECURITY.md).
 - **How do I update or uninstall?** Re-run the installer to update (it prints old and new versions). Use `--uninstall` / `-Uninstall` or delete the plugin folder to uninstall, then switch back to `Default`.
-- **Download failed or slow?** Grab the runtime-only ZIP (~`37.58 MiB`, 80 files, no source PNGs or docs) from [Releases](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest), extract it to the plugin folder above, and restart Antigravity.
+- **Download failed or slow?** Grab the runtime-only ZIP (~`52.77 MiB`, 104 files, no source PNGs or docs) from [Releases](https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/latest), extract it to the plugin folder above, and restart Antigravity.
 
 ## License & Disclaimer
 
@@ -166,12 +178,14 @@ Regenerate artifacts from source:
 ```bash
 python3 scripts/extract_chibi_frames.py      # Clean chroma-key extractor for 2x2 chibi sheets
 python3 scripts/rebuild_chibi_sheet.py       # Lossless 4-equal-cell chibi sprite sheet
-python3 scripts/build_theme.py               # SVGs, 11 static WebPs, and 24 theme JSONs
-python3 scripts/build_column_pets.py         # 13 composer-top 11-frame Q-chibi + ambient particle SVGs
+python3 scripts/build_theme.py               # SVGs, 15 static WebPs, and 32 theme JSONs
+python3 scripts/build_column_pets.py         # 17 composer-top 11-frame Q-chibi + ambient particle SVGs
 uv run --with pillow --with numpy --with scipy --with opencv-python-headless \
   python3 scripts/build_v2_scenes_live.py    # 8.0s 3-act 2.5D Live2D + rigid limbs + DIS WebPs (05-08)
 uv run --with pillow --with numpy --with scipy --with opencv-python-headless \
   python3 scripts/build_bedroom_scenes_live.py # 8.0s 16fps 3-act KyoAni Live2D WebPs (09-12)
+uv run --with pillow --with numpy --with scipy --with opencv-python-headless \
+  python3 scripts/build_bathroom_scenes_live.py # 8.0s 16fps 3-act KyoAni Live2D WebPs (13-16)
 python3 scripts/build_video_wallpapers.py \
   --day-night-video <day-night.mp4> \
   --overclock-video <overclock.mp4>          # Source videos are not distributed in git

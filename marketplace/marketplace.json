@@ -5,9 +5,9 @@
     {
       "name": "antigravity-gemini-chan-universe",
       "displayName": "Gemini娘 · 全套星穹宇宙 (Gemini-Chan Universe)",
-      "version": "0.4.0",
-      "description": "Gemini娘全套星穹宇宙电影级动态主题插件：内置 13 套动态主题预设（11 套满屏无重影 Animated WebP 动态壁纸，其中 05–08 突破构图与 09–12 卧室特辑均为 8.0s 三幕剧 KyoAni 弹性缓动 2.5D Live2D + 独立刚体子肢体 + 颅骨根部旋转猫耳/呆毛 + 眼眸微动/腮红 + 交互道具/视差动画，03b 为 11.0s 连续光流，2 套纯 SVG 动态壁纸）与 11 套静态省电变体（共 24 套预设），动态聊天区配备 11 帧输入框上方 Q 版桌宠伴侣。",
-      "logo": "https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/v0.4.0/assets/logo.svg",
+      "version": "0.5.0",
+      "description": "Gemini娘全套星穹宇宙电影级动态主题插件（32/32 满额典藏版）：内置 17 套动态主题预设（15 套满屏无重影 Animated WebP 动态壁纸，其中 05–08 突破构图、09–12 卧室特辑与 13–16 浴室特辑均为 8.0s 16fps 三幕剧 KyoAni 弹性缓动 2.5D Live2D + 独立刚体子肢体 + 颅骨根部旋转猫耳/呆毛 + 眼眸微动/腮红 + 交互道具/视差动画，03b 为 11.0s 连续光流，2 套纯 SVG 动态壁纸）与 15 套静态省电变体（共 32 套预设），动态聊天区配备 11 帧输入框上方 Q 版桌宠伴侣。",
+      "logo": "https://raw.githubusercontent.com/thorzhu/antigravity-gemini-chan-universe/v0.5.0/assets/logo.svg",
       "author": {
         "name": "thorzhu",
         "url": "https://github.com/thorzhu"
@@ -18,14 +18,14 @@
         "url": "https://github.com/thorzhu/antigravity-gemini-chan-universe.git"
       },
       "suggestedPrompts": [
-        "预览或微调「蜜桃晨光赖床」「微醺丝绒床畔」「香槟暮夜梳妆镜」或「霓虹纱帐夜猫窝」卧室系列配色",
+        "预览或微调「欧式玫瑰泡泡浴」「秘境月夜露天温泉」「高空赛博霓虹浴池」或「蒸汽雾镜浴后画心」浴室系列配色",
         "调整聊天区 11 帧 Q 版桌宠伴侣与飘落雪花/樱花/咖啡馆光点/全息微粒效果",
-        "查看当前插件提供的 24 套 Gemini 娘主题预设（含 11 套静态省电变体）"
+        "查看当前插件提供的全部 32/32 套 Gemini 娘满额主题预设（含 15 套静态省电变体）"
       ],
       "source": {
         "type": "archive",
-        "url": "https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/download/v0.4.0/antigravity-gemini-chan-universe-v0.4.0.zip",
-        "sha256": "efb3fe7765f08faed1dfab950ee5d23b2eaa37da713c936bc453fed0b465602b"
+        "url": "https://github.com/thorzhu/antigravity-gemini-chan-universe/releases/download/v0.5.0/antigravity-gemini-chan-universe-v0.5.0.zip",
+        "sha256": "3d7d5fe7f1a35f3ac5f1daa053fe926c8f03c70ff797016b92ae18032144b72a"
       }
     }
   ]

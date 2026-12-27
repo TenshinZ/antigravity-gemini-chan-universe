@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-27
+
+### Added
+- **Bathroom Series (`13`–`16`, 8 new presets: `24 → 32/32` Exact Full-Capacity Edition!)** — 4 radically varied bold styles (1 Pearl-Rose Light + 3 Dark), all rendered at full **`1280×800`, `128f @ 16 fps`, `8.0s`** KyoAni 3-act 2.5D Live2D + independent rigid child limbs + root-pivoted kemonomimi + `FACE_RIGS` micro-acting WebPs (`Loop Count: 0`, all `<= 3.77 MiB`) plus `-static` power-saving variants, `*-column.svg` rails, and 11-frame Q-chibi `*-column-pet.svg` composer pets:
+  - `assets/13-rose-bubble-bath-home.webp` (`3.19 MiB`, `1280×800 @ 16 fps`, `q=76`, `seam=0.45`, `med=0.41 / max=1.53`, static `97.3 KiB`, `flow p95=23.0 / max=28.3 px`): Parisian marble rose-petal clawfoot tub with raised bubble-catching forearm, drifting iridescent soap bubbles, warm flickering candles, prism sunbeams, wink `kf1`, `^_^` rosy blush `kf2` & rose heart `♡`.
+  - `assets/14-moonlit-onsen-home.webp` (`3.66 MiB`, `1280×800 @ 16 fps`, `q=62`, `seam=0.83`, `med=0.80 / max=2.28`, static `71.1 KiB`, `flow p95=30.7 / max=39.6 px`): secluded moonlit Japanese open-air hinoki onsen with continuous pouring bamboo spout stream & expanding emerald ripples, drifting luminous steam, flickering stone lantern, bobbing milk tray, folded washcloth riding head, flushed gaze `kf1`, `^_^` blush `kf2` & steam-heart `♡`.
+  - `assets/15-penthouse-neon-spa-home.webp` (`3.72 MiB`, `1280×800 @ 16 fps`, `q=72`, `seam=0.73`, `med=0.55 / max=1.46`, static `80.2 KiB`, `flow p95=19.5 / max=24.4 px`): 60th-floor cyberpunk neon infinity spa with raised mocktail-toast forearm, dangling calves radiating cyan pool ripples, slanted glass rain over byte-locked night skyline, cheeky wink `kf1`, `^_^` laugh `kf2` & glowing neon heart `♡`.
+  - `assets/16-steamy-mirror-home.webp` (`3.77 MiB`, `1280×800 @ 16 fps`, `q=72`, `seam=0.80`, `med=0.70 / max=2.64`, static `62.3 KiB`, `flow p95=24.5 / max=38.7 px`): dual-tone warm-coral × cool-sapphire steamy glass partition after-bath POV with fingertip heart-tap forearm, pulsing coral heartbeat halo on traced `♡` heart, trickling glass condensation droplets, right shower steam mist, playful wink `kf1` & `^_^` blush `kf2`.
+- Added `assets/13..16-*-base.jpg`, `assets/v4-keyframes/*.webp` (8 ECC affine-aligned ROI pose WebPs, `cc = 0.99546–0.99896`), and reproducible generator `scripts/build_bathroom_scenes_live.py`.
+
+### Changed
+- Reached Antigravity's maximum **32 / 32 presets per plugin** (`17` animated + `15` static).
+- Updated `scripts/build_theme.py` (32 presets, 4 new WCAG AA palettes, 4 new column rails, 4 new static WebP pairs), `scripts/build_column_pets.py` (17 composer-top pet SVGs), `.github/workflows/ci.yml` (`theme_count == 32`), `site/index.html` (32 presets), `docs/preview-home.png` (`4×5`), `docs/preview-chat.png` (`4×5`), `docs/preview-webp-frames.png` (`15×4`), `plugin.json` (`0.5.0`), `marketplace/marketplace.json` (`0.5.0`), `README.md`, `README.en.md`, `docs/GUIDE.zh-CN.md`, and `docs/GUIDE.md`.
+
 ## [0.4.0] - 2026-12-27
 
 ### Added

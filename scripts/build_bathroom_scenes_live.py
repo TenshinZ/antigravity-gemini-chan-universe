@@ -1,0 +1,970 @@
+#!/usr/bin/env python3
+"""Build silky 8.0s (128f @ 16fps / 112f @ 14fps, <=3.94 MiB, Loop Count: 0)
+KyoAni 3-act 2.5D Live2D + independent rigid child limb sprites + AI keyframe DIS
+optical-flow + root-pivoted kemonomimi physics & soulful facial micro-acting
+WebPs for the 4-theme Bathroom Series (13-16):
+  - 13-rose-bubble-bath-home.webp    (Pearl Light: raised bubble-catching forearm + drifting
+                                      iridescent soap bubbles, hero bubble bob, flickering candles,
+                                      prism sunbeams, wink kf1, ^_^ rosy blush kf2 & rose heart)
+  - 14-moonlit-onsen-home.webp       (Emerald Dark: pouring bamboo spout stream + expanding emerald
+                                      ripples, drifting hot-spring steam, stone lantern glow, gentle
+                                      bobbing milk tray, washcloth riding head, ^_^ blush & steam-heart)
+  - 15-penthouse-neon-spa-home.webp  (Neon Dark: raised mocktail toast forearm + dipping calves
+                                      sending cyan pool ripples, slanted glass rain streaks over
+                                      byte-locked cyberpunk skyline, wink kf1, ^_^ smile & heart)
+  - 16-steamy-mirror-home.webp       (Dual-Tone Dark: fingertip heart-tap forearm + pulsing coral
+                                      heartbeat halo along traced heart on misty glass, trickling
+                                      condensation droplets, right shower steam mist, wink kf1, ^_^ kf2)
+
+Reuses core helpers from scripts/build_v2_scenes_live.py and scripts/build_bedroom_scenes_live.py
+without modifying either file. Reads ONLY repo-contained assets/13..16-*-base.jpg and assets/v4-keyframes/*.webp.
+"""
+
+import argparse
+import math
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import cv2
+import numpy as np
+from PIL import Image, ImageDraw, ImageFilter
+
+SCRIPT_DIR = Path(__file__).resolve().parent
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import build_v2_scenes_live as v2  # noqa: E402
+import build_bedroom_scenes_live as br  # noqa: E402
+
+ROOT = v2.ROOT
+ASSETS_DIR = v2.ASSETS_DIR
+KF_DIR = ASSETS_DIR / "v4-keyframes"
+
+W, H = v2.W, v2.H
+STORY_SEC = v2.STORY_SEC
+LOOP_SEC = v2.LOOP_SEC
+TARGET_BYTES = v2.TARGET_BYTES
+MAX_BYTES = v2.MAX_BYTES
+LADDER = v2.LADDER
+SCENES = ["13", "14", "15", "16"]
+
+CHAR_CONFIGS = {
+    "13": {
+        "roi": (225, 620, 40, 395),
+        "kf1": "13_bubble_wink",
+        "kf2": "13_bubble_smile",
+        "eyes": [(354, 210, 420, 272), (446, 200, 508, 260)],
+        "zoom": (315, 540, 68, 326),
+    },
+    "14": {
+        "roi": (740, 1160, 50, 455),
+        "kf1": "14_onsen_blush",
+        "kf2": "14_onsen_smile",
+        "eyes": [(864, 260, 932, 326), (964, 256, 1030, 322)],
+        "zoom": (815, 1068, 86, 372),
+    },
+    "15": {
+        "roi": (210, 490, 25, 315),
+        "kf1": "15_penthouse_smirk",
+        "kf2": "15_penthouse_smile",
+        "eyes": [(314, 162, 366, 212), (380, 162, 432, 212)],
+        "zoom": (278, 458, 52, 252),
+    },
+    "16": {
+        "roi": (180, 650, 20, 440),
+        "kf1": "16_steamy_wink",
+        "kf2": "16_steamy_smile",
+        "eyes": [(338, 244, 412, 314), (456, 232, 530, 304)],
+        "zoom": (290, 558, 48, 360),
+    },
+}
+
+FACE_RIGS = {
+    "13": {
+        "ear_l": {"box": (300, 62, 376, 148), "root": (350.0, 128.0)},
+        "ear_r": {"box": (434, 46, 508, 134), "root": (460.0, 118.0)},
+        "ahoge": {"box": (368, 38, 434, 108), "root": (400.0, 102.0)},
+        "irises": [(386.0, 240.0, 15.0), (476.0, 228.0, 15.0)],
+        "brows": [(364, 188, 408, 210), (452, 178, 496, 198)],
+        "cheeks": [(384.0, 268.0, 24.0, 13.0), (480.0, 256.0, 24.0, 13.0)],
+    },
+    "14": {
+        "ear_l": {"box": (804, 102, 882, 196), "root": (854.0, 174.0)},
+        "ear_r": {"box": (966, 94, 1044, 188), "root": (992.0, 168.0)},
+        "ahoge": {"box": (888, 56, 956, 146), "root": (918.0, 128.0)},
+        "irises": [(898.0, 294.0, 16.0), (996.0, 290.0, 16.0)],
+        "brows": [(874, 236, 922, 258), (972, 232, 1020, 254)],
+        "cheeks": [(892.0, 328.0, 25.0, 14.0), (1002.0, 324.0, 25.0, 14.0)],
+    },
+    "15": {
+        "ear_l": {"box": (290, 56, 344, 118), "root": (328.0, 104.0)},
+        "ear_r": {"box": (386, 58, 436, 120), "root": (404.0, 106.0)},
+        "ahoge": {"box": (342, 38, 386, 86), "root": (364.0, 82.0)},
+        "irises": [(340.0, 186.0, 12.0), (406.0, 186.0, 12.0)],
+        "brows": [(324, 146, 356, 160), (388, 146, 420, 160)],
+        "cheeks": [(338.0, 208.0, 18.0, 10.0), (408.0, 208.0, 18.0, 10.0)],
+    },
+    "16": {
+        "ear_l": {"box": (274, 70, 358, 174), "root": (334.0, 152.0)},
+        "ear_r": {"box": (452, 52, 540, 156), "root": (476.0, 136.0)},
+        "ahoge": {"box": (382, 22, 452, 114), "root": (416.0, 104.0)},
+        "irises": [(374.0, 278.0, 17.0), (494.0, 266.0, 17.0)],
+        "brows": [(352, 220, 400, 242), (468, 206, 518, 228)],
+        "cheeks": [(368.0, 314.0, 27.0, 15.0), (500.0, 304.0, 27.0, 15.0)],
+    },
+}
+
+
+def build_face_micro_data(key: str, fg_base: np.ndarray) -> dict:
+    cfg = FACE_RIGS[key]
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    ear_l_m = v2.ellipse_mask(cfg["ear_l"]["box"], blur=5.0)
+    ear_r_m = v2.ellipse_mask(cfg["ear_r"]["box"], blur=5.0)
+    ahoge_m = v2.ellipse_mask(cfg["ahoge"]["box"], blur=5.0)
+
+    luma = 0.299 * fg_base[..., 0] + 0.587 * fg_base[..., 1] + 0.114 * fg_base[..., 2]
+    iris_field = np.zeros((H, W), dtype=np.float32)
+    sparkle_field = np.zeros((H, W), dtype=np.float32)
+    glint_dots: list[tuple[float, float, float]] = []
+    for ix, iy, r in cfg["irises"]:
+        d2 = (xx - ix) ** 2 + (yy - iy) ** 2
+        sig = r * 0.65
+        iris_field = np.maximum(iris_field, np.exp(-d2 / (2.0 * sig * sig)))
+        in_r = (d2 <= (r * 1.05) ** 2).astype(np.float32)
+        hi = np.clip((luma - 205.0) / 42.0, 0.0, 1.0) * in_r
+        sparkle_field = np.maximum(sparkle_field, cv2.GaussianBlur(hi, (0, 0), 0.9))
+        glint_dots.append((ix - r * 0.30, iy - r * 0.28, max(1.1, r * 0.11)))
+
+    brow_m = np.zeros((H, W), dtype=np.float32)
+    for bx0, by0, bx1, by1 in cfg["brows"]:
+        brow_m = np.maximum(brow_m, v2.ellipse_mask((bx0, by0, bx1, by1), blur=4.0))
+
+    all_x = [c[0] for c in cfg["irises"]] + [c[0] for c in cfg["cheeks"]] + [b[0] for b in cfg["brows"]] + [b[2] for b in cfg["brows"]]
+    all_y = [c[1] for c in cfg["irises"]] + [c[1] for c in cfg["cheeks"]] + [b[1] for b in cfg["brows"]] + [b[3] for b in cfg["brows"]]
+    fx0, fx1 = max(0, int(min(all_x) - 36)), min(W, int(max(all_x) + 36))
+    fy0, fy1 = max(0, int(min(all_y) - 24)), min(H, int(max(all_y) + 28))
+
+    cheek_m = np.zeros((H, W), dtype=np.float32)
+    for cx, cy, rx, ry in cfg["cheeks"]:
+        cheek_m = np.maximum(cheek_m, np.exp(-(((xx - cx) / rx) ** 2 + ((yy - cy) / ry) ** 2) * 1.55))
+
+    return {
+        "ear_l_m": ear_l_m,
+        "ear_l_root": cfg["ear_l"]["root"],
+        "ear_r_m": ear_r_m,
+        "ear_r_root": cfg["ear_r"]["root"],
+        "ahoge_m": ahoge_m,
+        "ahoge_root": cfg["ahoge"]["root"],
+        "iris_sub": iris_field[fy0:fy1, fx0:fx1],
+        "sparkle_sub": sparkle_field[fy0:fy1, fx0:fx1],
+        "brow_sub": brow_m[fy0:fy1, fx0:fx1],
+        "cheek_sub": cheek_m[fy0:fy1, fx0:fx1],
+        "fbox": (fx0, fx1, fy0, fy1),
+        "glint_dots": glint_dots,
+    }
+
+
+def build_char_rig(key: str, clean_base: np.ndarray) -> dict:
+    cfg = CHAR_CONFIGS[key]
+    rx0, rx1, ry0, ry1 = cfg["roi"]
+    rw, rh = rx1 - rx0, ry1 - ry0
+
+    p1 = KF_DIR / f"{cfg['kf1']}.webp"
+    p2 = KF_DIR / f"{cfg['kf2']}.webp"
+    assert p2.is_file(), f"Missing kf2 for scene {key}: {p2}"
+    roi_base = clean_base[ry0:ry1, rx0:rx1].copy()
+    roi_kf1 = v2.load_keyframe_roi(p1, roi_base, rw, rh) if p1.is_file() else roi_base.copy()
+    roi_kf2 = v2.load_keyframe_roi(p2, roi_base, rw, rh)
+
+    em = Image.new("L", (rw, rh), 0)
+    ed = ImageDraw.Draw(em)
+    for x0, y0, x1, y1 in cfg["eyes"]:
+        ed.ellipse([x0 - rx0, y0 - ry0, x1 - rx0, y1 - ry0], fill=255)
+    eye_m = (np.array(em.filter(ImageFilter.GaussianBlur(radius=3.5)), dtype=np.float32) / 255.0)[..., None]
+
+    roi_closed = roi_base * (1.0 - eye_m) + roi_kf2 * eye_m
+    roi_half = roi_base * (1.0 - eye_m * 0.52) + roi_kf2 * (eye_m * 0.52)
+
+    poses = {"base": roi_base, "half": roi_half, "closed": roi_closed, "kf1": roi_kf1, "kf2": roi_kf2}
+    print(f"[{key}] Computing bidirectional DIS flows ({rw}x{rh})...")
+    f_b1_ab, f_b1_ba = v2.compute_dis_flow(roi_base, roi_kf1)
+    f_b2_ab, f_b2_ba = v2.compute_dis_flow(roi_base, roi_kf2)
+    f_bh_ab, f_bh_ba = v2.compute_dis_flow(roi_base, roi_half)
+    f_hc_ab, f_hc_ba = v2.compute_dis_flow(roi_half, roi_closed)
+    f_2h_ab, f_2h_ba = v2.compute_dis_flow(roi_kf2, roi_half)
+    flows = {
+        ("base", "kf1"): (f_b1_ab, f_b1_ba),
+        ("kf1", "base"): (f_b1_ba, f_b1_ab),
+        ("base", "kf2"): (f_b2_ab, f_b2_ba),
+        ("kf2", "base"): (f_b2_ba, f_b2_ab),
+        ("base", "half"): (f_bh_ab, f_bh_ba),
+        ("half", "base"): (f_bh_ba, f_bh_ab),
+        ("half", "closed"): (f_hc_ab, f_hc_ba),
+        ("closed", "half"): (f_hc_ba, f_hc_ab),
+        ("kf2", "half"): (f_2h_ab, f_2h_ba),
+        ("half", "kf2"): (f_2h_ba, f_2h_ab),
+    }
+
+    rm = Image.new("L", (rw, rh), 0)
+    ImageDraw.Draw(rm).rectangle([14, 14, rw - 14, rh - 14], fill=255)
+    roi_alpha = (np.array(rm.filter(ImageFilter.GaussianBlur(radius=14.0)), dtype=np.float32) / 255.0)[..., None]
+    gy, gx = np.mgrid[0:rh, 0:rw].astype(np.float32)
+    return {"roi": (rx0, rx1, ry0, ry1), "poses": poses, "flows": flows, "alpha": roi_alpha, "gx": gx, "gy": gy, "zoom": cfg["zoom"]}
+
+
+def draw_soap_bubble(draw: ImageDraw.ImageDraw, cx: float, cy: float, r: float, alpha_f: float) -> None:
+    if r < 3 or alpha_f <= 0.03:
+        return
+    al = int(170 * alpha_f)
+    draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(240, 250, 255, int(28 * alpha_f)), outline=(255, 224, 245, al), width=2)
+    draw.arc([cx - r + 2, cy - r + 2, cx + r - 2, cy + r - 2], start=200, end=310, fill=(185, 242, 255, int(185 * alpha_f)), width=2)
+    draw.arc([cx - r + 3, cy - r + 3, cx + r - 3, cy + r - 3], start=20, end=100, fill=(255, 200, 228, int(150 * alpha_f)), width=2)
+    hx, hy, hr = cx - r * 0.36, cy - r * 0.36, max(1.8, r * 0.16)
+    draw.ellipse([hx - hr, hy - hr, hx + hr, hy + hr], fill=(255, 255, 255, int(215 * alpha_f)))
+
+
+# =============================================================================
+# Scene 13: Parisian Rose Bubble Bath (Pearl Light) — Raised Bubble-Catching Arm,
+#           Drifting Iridescent Soap Bubbles, Flickering Candles & Prism Beams
+# =============================================================================
+
+def build_bubble_state(base: np.ndarray, build_rig: bool = True) -> dict:
+    char_poly = [[
+        (368, 38), (434, 48), (452, 74), (496, 48), (518, 118), (562, 162), (552, 228),
+        (606, 256), (642, 272), (620, 344), (584, 396), (578, 492), (636, 520), (748, 578),
+        (766, 628), (644, 650), (626, 706), (554, 738), (464, 678), (374, 598), (318, 560),
+        (246, 520), (226, 434), (242, 336), (288, 252), (254, 212), (272, 144), (308, 108),
+    ]]
+    force_fg = [
+        [(312, 110), (515, 110), (550, 360), (538, 600), (320, 560), (300, 320)],
+        [(568, 260), (638, 260), (618, 355), (564, 435), (538, 365)],
+    ]
+    force_bg = [
+        [(700, 20), (1260, 20), (1260, 380), (700, 380)],
+        [(20, 40), (235, 40), (235, 290), (20, 290)],
+    ]
+    fg_alpha, bg_clean, fg_base = v2.extract_fg_bg(
+        base, char_poly, force_fg_polys=force_fg, force_bg_polys=force_bg,
+        erode_px=4, dilate_px=5, inpaint_dilate_px=5, soften_interior_sigma=1.6,
+    )
+
+    arm_r_poly = [(534, 388), (562, 260), (642, 262), (632, 352), (594, 436), (558, 496), (518, 474)]
+    arm_rgb, arm_a = v2.extract_sublayer_rgba(fg_base, fg_alpha, arm_r_poly, feather=4.5)
+    arm_cut = v2.poly_mask([(540, 262), (638, 262), (628, 360), (586, 444), (542, 444)], blur=4.0)
+    body_alpha = np.clip(fg_alpha * (1.0 - arm_cut * 0.88), 0.0, 1.0)
+
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    torso_w = v2.poly_mask([(260, 620), (300, 290), (590, 290), (620, 620)], blur=22.0)
+    head_w = v2.ellipse_mask((288, 72, 540, 310), blur=16.0)
+    hair_l = v2.poly_mask([(220, 210), (355, 210), (345, 520), (210, 520)], blur=18.0)
+
+    candle_zone = v2.poly_mask([(40, 100), (1260, 100), (1260, 320), (40, 320)], blur=2.0)
+    candles = br.detect_bright_bulbs(base, candle_zone, luma_thresh=222.0, min_area=6, max_area=300, max_count=12)
+
+    proj = (xx - 1020.0) * (-0.75) + (yy - 80.0) * 0.66
+    perp = (xx - 1020.0) * 0.66 + (yy - 80.0) * 0.75
+    ray = np.exp(-((perp - 20.0) / 100.0) ** 2) * np.clip((proj + 50.0) / 140.0, 0.0, 1.0) * np.clip((680.0 - proj) / 260.0, 0.0, 1.0)
+    ray_zone = v2.poly_mask([(660, 0), (1280, 0), (1280, 520), (740, 520)], blur=28.0)
+
+    rng = np.random.default_rng(1313)
+    bubbles = [(float(rng.uniform(80, 1220)), float(rng.uniform(140, 640)), float(rng.uniform(9, 26)), float(rng.uniform(0, 1)), float(rng.uniform(0, 2 * math.pi))) for _ in range(13)]
+
+    return {
+        "clean": fg_base,
+        "bg_clean": bg_clean,
+        "fg_alpha": fg_alpha,
+        "body_alpha": body_alpha,
+        "face_micro": build_face_micro_data("13", fg_base),
+        "arm_r": (arm_rgb, arm_a),
+        "rig": build_char_rig("13", fg_base) if build_rig else None,
+        "torso_w": torso_w,
+        "head_w": head_w,
+        "hair_l": hair_l,
+        "candles": candles,
+        "sunbeams": np.clip(ray, 0.0, 1.0) * ray_zone,
+        "bubbles": bubbles,
+    }
+
+
+def render_bubble_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -> np.ndarray:
+    t = phase * STORY_SEC
+    ang = 2.0 * math.pi * phase
+    b_val = v2.organic_breath(phase)
+    wink_env = v2.spring_pose(t, 1.55, 5.20, 0.65, 0.72, overshoot=0.06)
+    smile_env = v2.spring_pose(t, 5.45, 9.15, 0.60, 0.72, overshoot=0.08)
+
+    buf = st["bg_clean"].copy()
+
+    # Warm candle halos & gentle prism sunbeam shimmer
+    for idx, (cx, cy, cr) in enumerate(st["candles"]):
+        fl = 0.05 + 0.11 * (0.5 + 0.5 * math.sin(2.0 * ang + idx * 1.3))
+        v2.add_radial_glow(buf, xx, yy, cx, cy, cr * 1.1, cr * 1.1, (255, 214, 134), fl)
+    ray_s = 5.5 + 8.0 * (0.5 + 0.5 * math.sin(ang))
+    buf[..., 0] += st["sunbeams"] * ray_s * 1.00
+    buf[..., 1] += st["sunbeams"] * ray_s * 0.90
+    buf[..., 2] += st["sunbeams"] * ray_s * 0.78
+
+    fg_rgb = v2.composite_char(st["clean"], st["rig"], t) if st["rig"] is not None else st["clean"]
+    open_w = v2.eyes_open_weight(t)
+    fg_rgb = v2.apply_face_micro_acting(
+        fg_rgb, st["face_micro"],
+        open_w=open_w * (1.0 - 0.45 * wink_env),
+        gaze_dx=1.2 * wink_env, gaze_dy=-0.6 * wink_env,
+        sparkle_str=0.40 + 0.60 * (1.0 - smile_env),
+        brow_lift_px=1.6 * max(wink_env, smile_env),
+        blush_str=0.07 * wink_env + 0.16 * smile_env,
+    )
+
+    torso_deg = math.sin(ang) * 1.3 - 1.8 * wink_env + 1.8 * smile_env
+    dx, dy = v2.rot_disp(xx, yy, 430.0, 560.0, torso_deg, st["torso_w"])
+    dy += st["torso_w"] * (-2.8 * b_val)
+
+    head_deg = math.sin(ang + 0.4) * 2.0 + 4.8 * wink_env - 5.6 * smile_env
+    hdx, hdy = v2.rot_disp(xx, yy, 428.0, 305.0, head_deg, st["head_w"])
+    dx += hdx
+    dy += hdy
+
+    tw_l = v2.piku_ear_twitch(t, 2.00)
+    tw_r = v2.piku_ear_twitch(t, 5.10)
+    ear_l_deg = -7.8 * tw_l - 7.5 * smile_env
+    ear_r_deg = 7.4 * tw_r + 7.5 * smile_env
+    ahoge_deg = math.sin(ang) * 5.6 + 12.8 * smile_env * math.sin(ang * 2.0) - 4.4 * wink_env
+    dx, dy = v2.add_kemonomimi_disp(dx, dy, xx, yy, st["face_micro"], ear_l_deg, ear_r_deg, ahoge_deg)
+
+    dx += st["hair_l"] * v2.silky_wave(yy, ang, 190.0, 250.0, 12.5 + 5.5 * smile_env, secondary_amp=0.26)
+    buf = v2.warp_and_composite(buf, fg_rgb, st["body_alpha"], xx, yy, dx, dy)
+
+    # Raised bubble-catching forearm playfully nudging upward toward the rainbow bubble
+    arm_deg = -5.6 * wink_env + 2.2 * smile_env + math.sin(ang) * 2.6
+    ar_rgb, ar_a = st["arm_r"]
+    buf = v2.render_rigid_sublayer(buf, ar_rgb, ar_a, 548.0, 456.0, arm_deg)
+
+    # Floating iridescent soap bubbles (soft light motion) + subtle Act III rose heart
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+    for bx0, by0, br_r, off, mph in st["bubbles"]:
+        u = (phase + off) % 1.0
+        px = bx0 + math.sin(u * 2.0 * math.pi + mph) * 24.0
+        py = by0 - u * 165.0
+        fade = v2.smoothstep(u / 0.16) * (1.0 - v2.smoothstep((u - 0.72) / 0.28))
+        if 20 < py < H - 10:
+            draw_soap_bubble(od, px, py, br_r, fade * 0.85)
+    ov_arr = np.array(ov, dtype=np.float32)
+    oa = ov_arr[..., 3:4] / 255.0
+    buf = buf * (1.0 - oa) + ov_arr[..., :3] * oa
+
+    if 5.65 <= t <= 9.2:
+        u = (t - 5.65) / 3.55
+        hx = 588.0 + math.sin(u * math.pi * 2.0) * 14.0
+        hy = 178.0 - u * 66.0
+        ha = v2.smoothstep(u / 0.18) * (1.0 - v2.smoothstep((u - 0.70) / 0.30))
+        br.draw_tinted_heart(buf, hx, hy, 15.0 + 3.5 * u, math.sin(u * math.pi * 2.0) * 0.16, ha, (255, 128, 174), (255, 224, 238))
+
+    return np.clip(buf, 0, 255).astype(np.uint8)
+
+
+# =============================================================================
+# Scene 14: Moonlit Open-Air Hinoki Onsen (Emerald Dark) — Bamboo Spout Stream,
+#           Emerald Water Ripples, Luminous Steam, Lantern Glow & Milk Tray Bob
+# =============================================================================
+
+def build_onsen_state(base: np.ndarray, build_rig: bool = True) -> dict:
+    char_poly = [[
+        (888, 56), (956, 62), (984, 102), (1040, 96), (1054, 172), (1106, 206), (1094, 286),
+        (1152, 344), (1234, 488), (1268, 608), (1186, 678), (944, 690), (748, 674), (728, 628),
+        (788, 540), (784, 408), (798, 290), (806, 176), (826, 114),
+    ]]
+    force_fg = [
+        [(824, 130), (1040, 130), (1096, 420), (1068, 648), (796, 648), (796, 400)],
+        [(882, 60), (968, 60), (968, 148), (882, 148)],
+    ]
+    force_bg = [
+        [(40, 40), (620, 40), (620, 560), (40, 560)],
+    ]
+    fg_alpha, bg_clean, fg_base = v2.extract_fg_bg(
+        base, char_poly, force_fg_polys=force_fg, force_bg_polys=force_bg,
+        erode_px=4, dilate_px=5, inpaint_dilate_px=5, soften_interior_sigma=1.6,
+    )
+
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    torso_w = v2.poly_mask([(760, 668), (804, 340), (1140, 340), (1180, 668)], blur=22.0)
+    head_w = v2.ellipse_mask((794, 72, 1084, 388), blur=16.0)
+    hair_r = v2.poly_mask([(1024, 240), (1260, 270), (1265, 620), (1024, 620)], blur=18.0)
+    tray_w = v2.ellipse_mask((598, 490, 768, 632), blur=12.0)
+    bamboo_w = v2.poly_mask([(0, 0), (540, 0), (540, 360), (0, 360)], blur=22.0)
+    water_mask = v2.poly_mask([(0, 470), (740, 470), (740, 800), (0, 800)], blur=16.0)
+
+    rng = np.random.default_rng(1414)
+    steam_wisps = [(float(rng.uniform(140, 660)), float(rng.uniform(470, 610)), float(rng.uniform(0, 1)), float(rng.uniform(34, 68))) for _ in range(10)]
+    stream_drops = [(float(rng.uniform(0, 1)), float(rng.uniform(-4, 4))) for _ in range(14)]
+
+    return {
+        "clean": fg_base,
+        "bg_clean": bg_clean,
+        "fg_alpha": fg_alpha,
+        "face_micro": build_face_micro_data("14", fg_base),
+        "rig": build_char_rig("14", fg_base) if build_rig else None,
+        "torso_w": torso_w,
+        "head_w": head_w,
+        "hair_r": hair_r,
+        "tray_w": tray_w,
+        "bamboo_w": bamboo_w,
+        "water_mask": water_mask,
+        "steam_wisps": steam_wisps,
+        "stream_drops": stream_drops,
+    }
+
+
+def render_onsen_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -> np.ndarray:
+    t = phase * STORY_SEC
+    ang = 2.0 * math.pi * phase
+    b_val = v2.organic_breath(phase)
+    blush_env = v2.spring_pose(t, 1.55, 5.20, 0.68, 0.72, overshoot=0.06)
+    smile_env = v2.spring_pose(t, 5.45, 9.15, 0.60, 0.72, overshoot=0.08)
+
+    # Gentle bamboo breeze + subtle emerald water shimmer & milk tray bobbing
+    bg_dx = st["bamboo_w"] * np.sin(ang + yy / 140.0) * 3.8 + st["water_mask"] * np.sin(2.0 * ang + yy / 16.0) * 2.2
+    bg_dy = st["tray_w"] * (math.sin(ang * 2.0) * 2.6)
+    buf = v2.apply_warp(st["bg_clean"], xx, yy, bg_dx, bg_dy)
+
+    # Warm stone lantern (ishidoro) glow at (140, 360) + subtle moon halo at (345, 58)
+    v2.add_radial_glow(buf, xx, yy, 140.0, 360.0, 88.0, 82.0, (255, 204, 120), 0.08 + 0.10 * (0.5 + 0.5 * math.sin(2.0 * ang)))
+    v2.add_radial_glow(buf, xx, yy, 345.0, 58.0, 72.0, 68.0, (196, 238, 255), 0.04 + 0.05 * (0.5 + 0.5 * math.sin(ang)))
+
+    # Continuous bamboo spout water stream + expanding concentric emerald ripples
+    ov_w = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    wd = ImageDraw.Draw(ov_w)
+    for k in range(3):
+        u = (phase * 2.0 + k / 3.0) % 1.0
+        rx, ry = 20.0 + u * 115.0, 6.0 + u * 28.0
+        al = int(145 * (1.0 - u) * v2.smoothstep(u / 0.12))
+        wd.ellipse([416 - rx, 514 - ry, 416 + rx, 514 + ry], outline=(196, 255, 240, al), width=2)
+    for u0, xj in st["stream_drops"]:
+        u = (phase * 4.0 + u0) % 1.0
+        px = 352.0 + u * 64.0 + xj * (0.5 + 0.5 * u)
+        py = 420.0 + (u ** 1.6) * 94.0
+        wd.line([(px, py), (px + 4.0, py + 12.0)], fill=(224, 255, 250, int(185 * (1.0 - 0.3 * u))), width=2)
+    w_arr = np.array(ov_w, dtype=np.float32)
+    wa = w_arr[..., 3:4] / 255.0
+    buf = buf * (1.0 - wa) + w_arr[..., :3] * wa
+
+    # Drifting luminous hot-spring steam wisps (left pool corridor)
+    ov_st = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(ov_st)
+    for sx0, sy0, off, sr in st["steam_wisps"]:
+        u = (phase + off) % 1.0
+        px = sx0 + math.sin(u * 2.0 * math.pi + off * 7.0) * 26.0
+        py = sy0 - u * 145.0
+        fade = v2.smoothstep(u / 0.25) * (1.0 - v2.smoothstep((u - 0.55) / 0.45))
+        sd.ellipse([px - sr * 1.4, py - sr * 0.65, px + sr * 1.4, py + sr * 0.65], fill=(214, 245, 238, int(44 * fade)))
+    st_arr = np.array(ov_st.filter(ImageFilter.GaussianBlur(radius=9.0)), dtype=np.float32)
+    sa = st_arr[..., 3:4] / 255.0
+    buf = buf * (1.0 - sa) + st_arr[..., :3] * sa
+
+    fg_rgb = v2.composite_char(st["clean"], st["rig"], t) if st["rig"] is not None else st["clean"]
+    open_w = v2.eyes_open_weight(t)
+    fg_rgb = v2.apply_face_micro_acting(
+        fg_rgb, st["face_micro"],
+        open_w=open_w, gaze_dx=-1.2 * blush_env, gaze_dy=-0.4 * blush_env,
+        sparkle_str=0.45 + 0.55 * blush_env,
+        brow_lift_px=1.5 * max(blush_env, smile_env),
+        blush_str=0.10 * blush_env + 0.20 * smile_env,
+    )
+
+    torso_deg = math.sin(ang) * 1.2 + 1.6 * smile_env
+    dx, dy = v2.rot_disp(xx, yy, 945.0, 620.0, torso_deg, st["torso_w"])
+    dy += st["torso_w"] * (-2.8 * b_val)
+
+    head_deg = math.sin(ang + 0.4) * 1.9 + 4.2 * blush_env - 5.4 * smile_env
+    hdx, hdy = v2.rot_disp(xx, yy, 945.0, 382.0, head_deg, st["head_w"])
+    dx += hdx
+    dy += hdy
+
+    tw_l = v2.piku_ear_twitch(t, 2.05)
+    tw_r = v2.piku_ear_twitch(t, 5.05)
+    ear_l_deg = -7.4 * tw_l - 7.0 * smile_env
+    ear_r_deg = 7.2 * tw_r + 7.0 * smile_env
+    ahoge_deg = math.sin(ang) * 5.2 + 11.5 * smile_env * math.sin(ang * 2.0) - 3.6 * blush_env
+    dx, dy = v2.add_kemonomimi_disp(dx, dy, xx, yy, st["face_micro"], ear_l_deg, ear_r_deg, ahoge_deg)
+
+    dx += st["hair_r"] * v2.silky_wave(yy, ang, 250.0, 260.0, 12.5 + 5.5 * smile_env, secondary_amp=0.26)
+    buf = v2.warp_and_composite(buf, fg_rgb, st["fg_alpha"], xx, yy, dx, dy)
+
+    # Warm translucent steam-heart rising near her shoulder in Act III ^_^
+    if 5.65 <= t <= 9.2:
+        u = (t - 5.65) / 3.55
+        hx = 776.0 + math.sin(u * math.pi * 2.0) * 14.0
+        hy = 278.0 - u * 72.0
+        ha = v2.smoothstep(u / 0.18) * (1.0 - v2.smoothstep((u - 0.70) / 0.30))
+        br.draw_tinted_heart(buf, hx, hy, 15.0 + 3.5 * u, math.sin(u * math.pi * 2.0) * 0.16, ha, (255, 162, 192), (240, 255, 248))
+
+    return np.clip(buf, 0, 255).astype(np.uint8)
+
+
+# =============================================================================
+# Scene 15: 60th-Floor Cyberpunk Penthouse Infinity Spa (Neon Dark) — Raised
+#           Mocktail Toast, Cyan Pool Ripples, Glass Rain & Byte-Locked Skyline
+# =============================================================================
+
+def build_penthouse_state(base: np.ndarray, build_rig: bool = True) -> dict:
+    char_poly = [[
+        (342, 38), (386, 44), (402, 72), (436, 58), (448, 118), (476, 154), (464, 212),
+        (506, 242), (558, 244), (546, 336), (512, 412), (472, 476), (538, 536), (628, 608),
+        (696, 742), (694, 799), (478, 799), (474, 704), (452, 650), (358, 668), (222, 666),
+        (114, 656), (174, 594), (244, 512), (218, 434), (168, 372), (164, 294), (244, 212),
+        (246, 128), (294, 64),
+    ]]
+    force_fg = [
+        [(270, 88), (440, 88), (465, 320), (455, 590), (260, 590), (260, 320)],
+        [(490, 238), (556, 238), (556, 378), (490, 378)],
+    ]
+    force_bg = [
+        [(620, 20), (1260, 20), (1260, 480), (620, 480)],
+        [(720, 620), (1260, 620), (1260, 799), (720, 799)],
+    ]
+    fg_alpha, bg_clean, fg_base = v2.extract_fg_bg(
+        base, char_poly, force_fg_polys=force_fg, force_bg_polys=force_bg,
+        erode_px=4, dilate_px=5, inpaint_dilate_px=5, soften_interior_sigma=1.5,
+    )
+
+    # Raised berry-mocktail toast forearm (pivoted cleanly at elbow)
+    arm_toast_poly = [(452, 344), (494, 234), (562, 236), (554, 346), (514, 424), (468, 432)]
+    arm_rgb, arm_a = v2.extract_sublayer_rgba(fg_base, fg_alpha, arm_toast_poly, feather=4.0)
+    arm_cut = v2.poly_mask([(466, 238), (558, 238), (546, 366), (484, 412)], blur=4.0)
+    body_alpha = np.clip(fg_alpha * (1.0 - arm_cut * 0.90), 0.0, 1.0)
+
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    torso_w = v2.poly_mask([(230, 590), (255, 210), (470, 210), (476, 590)], blur=20.0)
+    head_w = v2.ellipse_mask((266, 52, 466, 240), blur=14.0)
+    hair_l = v2.poly_mask([(140, 150), (310, 150), (305, 450), (130, 450)], blur=18.0)
+    robe_w = v2.poly_mask([(150, 320), (330, 320), (335, 620), (135, 620)], blur=18.0)
+    legs_w = v2.poly_mask([(430, 550), (705, 550), (705, 799), (440, 799)], blur=18.0)
+    pool_mask = v2.poly_mask([(400, 620), (1120, 620), (1120, 800), (400, 800)], blur=16.0)
+    window_mask = v2.poly_mask([(560, 0), (1280, 0), (1280, 470), (560, 470)], blur=12.0)
+
+    rng = np.random.default_rng(1515)
+    rain = [(float(rng.uniform(570, 1265)), float(rng.uniform(0, 450)), float(rng.uniform(22, 48)), float(rng.uniform(0, 1))) for _ in range(30)]
+
+    return {
+        "clean": fg_base,
+        "bg_clean": bg_clean,
+        "fg_alpha": fg_alpha,
+        "body_alpha": body_alpha,
+        "face_micro": build_face_micro_data("15", fg_base),
+        "arm_toast": (arm_rgb, arm_a),
+        "rig": build_char_rig("15", fg_base) if build_rig else None,
+        "torso_w": torso_w,
+        "head_w": head_w,
+        "hair_l": hair_l,
+        "robe_w": robe_w,
+        "legs_w": legs_w,
+        "pool_mask": pool_mask,
+        "window_mask": window_mask,
+        "rain": rain,
+    }
+
+
+def render_penthouse_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -> np.ndarray:
+    t = phase * STORY_SEC
+    ang = 2.0 * math.pi * phase
+    b_val = v2.organic_breath(phase)
+    wink_env = v2.spring_pose(t, 1.55, 5.20, 0.65, 0.72, overshoot=0.06)
+    smile_env = v2.spring_pose(t, 5.45, 9.15, 0.60, 0.72, overshoot=0.08)
+
+    # Byte-locked cyberpunk skyline! Only water pool caustics shimmer gently
+    pool_dx = st["pool_mask"] * np.sin(2.0 * ang + yy / 18.0) * 2.2
+    buf = v2.apply_warp(st["bg_clean"], xx, yy, pool_dx, np.zeros_like(pool_dx))
+
+    # Subtle glowing magenta/cyan rim pulse & underwater cyan pool glow
+    v2.add_radial_glow(buf, xx, yy, 585.0, 728.0, 165.0, 62.0, (92, 240, 255), 0.06 + 0.08 * (0.5 + 0.5 * math.sin(2.0 * ang)))
+    v2.add_radial_glow(buf, xx, yy, 118.0, 88.0, 140.0, 72.0, (255, 108, 198), 0.05 + 0.06 * (0.5 + 0.5 * math.sin(ang)))
+
+    # Sleek slanted rain streaks on glass windows + expanding cyan pool ripples around dipping legs
+    ov = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    od = ImageDraw.Draw(ov)
+    for rx0, ry0, rlen, off in st["rain"]:
+        u = (phase * 2.0 + off) % 1.0
+        px = rx0 - u * 36.0
+        py = (ry0 + u * 450.0) % 465.0
+        if py > 10:
+            od.line([(px, py), (px - rlen * 0.14, py + rlen)], fill=(196, 238, 255, 96), width=1)
+    ov_arr = np.array(ov, dtype=np.float32)
+    oa = (ov_arr[..., 3:4] / 255.0) * st["window_mask"][..., None]
+    buf = buf * (1.0 - oa) + ov_arr[..., :3] * oa
+
+    ov_rip = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(ov_rip)
+    for cx_r, cy_r, ph_off in [(528.0, 728.0, 0.0), (642.0, 724.0, 0.45)]:
+        for k in range(2):
+            u = (phase * 2.0 + ph_off + k * 0.5) % 1.0
+            rx, ry = 18.0 + u * 88.0, 5.0 + u * 22.0
+            rd.ellipse([cx_r - rx, cy_r - ry, cx_r + rx, cy_r + ry], outline=(146, 248, 255, int(138 * (1.0 - u))), width=2)
+    r_arr = np.array(ov_rip, dtype=np.float32)
+    ra = (r_arr[..., 3:4] / 255.0) * st["pool_mask"][..., None]
+    buf = buf * (1.0 - ra) + r_arr[..., :3] * ra
+
+    fg_rgb = v2.composite_char(st["clean"], st["rig"], t) if st["rig"] is not None else st["clean"]
+    open_w = v2.eyes_open_weight(t)
+    fg_rgb = v2.apply_face_micro_acting(
+        fg_rgb, st["face_micro"],
+        open_w=open_w * (1.0 - 0.45 * wink_env),
+        gaze_dx=1.2 * wink_env, gaze_dy=-0.4 * wink_env,
+        sparkle_str=0.45 + 0.55 * (1.0 - smile_env),
+        brow_lift_px=1.5 * max(wink_env, smile_env),
+        blush_str=0.07 * wink_env + 0.16 * smile_env,
+    )
+
+    torso_deg = math.sin(ang) * 1.4 - 1.8 * wink_env + 1.8 * smile_env
+    dx, dy = v2.rot_disp(xx, yy, 360.0, 540.0, torso_deg, st["torso_w"])
+    dy += st["torso_w"] * (-2.6 * b_val)
+
+    head_deg = math.sin(ang + 0.4) * 2.2 + 5.2 * wink_env - 6.0 * smile_env
+    hdx, hdy = v2.rot_disp(xx, yy, 368.0, 232.0, head_deg, st["head_w"])
+    dx += hdx
+    dy += hdy
+
+    # Playful dangling-legs water swish
+    ldx, ldy = v2.rot_disp(xx, yy, 495.0, 565.0, math.sin(ang * 2.0) * 2.8, st["legs_w"])
+    dx += ldx
+    dy += ldy
+
+    tw_l = v2.piku_ear_twitch(t, 2.00)
+    tw_r = v2.piku_ear_twitch(t, 5.10)
+    ear_l_deg = -7.8 * tw_l - 7.6 * smile_env
+    ear_r_deg = 7.4 * tw_r + 7.6 * smile_env
+    ahoge_deg = math.sin(ang) * 5.8 + 13.0 * smile_env * math.sin(ang * 2.0) - 4.5 * wink_env
+    dx, dy = v2.add_kemonomimi_disp(dx, dy, xx, yy, st["face_micro"], ear_l_deg, ear_r_deg, ahoge_deg)
+
+    dx += st["hair_l"] * v2.silky_wave(yy, ang, 160.0, 230.0, 12.0 + 5.0 * smile_env, secondary_amp=0.26)
+    dx += st["robe_w"] * v2.silky_wave(yy, ang + 0.7, 340.0, 210.0, 8.5, secondary_amp=0.22)
+    buf = v2.warp_and_composite(buf, fg_rgb, st["body_alpha"], xx, yy, dx, dy)
+
+    # Raised mocktail cheers toast forearm
+    toast_deg = -6.2 * wink_env + 2.4 * smile_env + math.sin(ang) * 2.2
+    at_rgb, at_a = st["arm_toast"]
+    buf = v2.render_rigid_sublayer(buf, at_rgb, at_a, 476.0, 396.0, toast_deg)
+
+    if 5.65 <= t <= 9.2:
+        u = (t - 5.65) / 3.55
+        hx = 486.0 + math.sin(u * math.pi * 2.0) * 14.0
+        hy = 132.0 - u * 62.0
+        ha = v2.smoothstep(u / 0.18) * (1.0 - v2.smoothstep((u - 0.70) / 0.30))
+        br.draw_tinted_heart(buf, hx, hy, 14.0 + 3.5 * u, math.sin(u * math.pi * 2.0) * 0.16, ha, (255, 112, 198), (154, 242, 255))
+
+    return np.clip(buf, 0, 255).astype(np.uint8)
+
+
+# =============================================================================
+# Scene 16: Steamy Glass After-Bath (Dual-Tone Dark) — Heart-Tracing Finger,
+#           Pulsing Coral Heartbeat Halo, Gliding Droplets & Rainfall Shower Mist
+# =============================================================================
+
+def build_steamy_state(base: np.ndarray, build_rig: bool = True) -> dict:
+    char_poly = [[
+        (382, 22), (452, 32), (470, 62), (534, 52), (548, 128), (602, 178), (588, 256),
+        (618, 344), (668, 468), (736, 616), (722, 742), (654, 799), (192, 799), (168, 692),
+        (164, 558), (154, 444), (206, 356), (254, 346), (252, 248), (272, 152), (288, 76),
+    ]]
+    force_fg = [
+        [(300, 100), (540, 100), (590, 420), (590, 780), (240, 780), (240, 420)],
+        [(164, 352), (288, 352), (288, 560), (164, 560)],
+    ]
+    force_bg = [
+        [(760, 20), (1260, 20), (1260, 760), (760, 760)],
+        [(20, 40), (145, 40), (145, 320), (20, 320)],
+    ]
+    fg_alpha, bg_clean, fg_base = v2.extract_fg_bg(
+        base, char_poly, force_fg_polys=force_fg, force_bg_polys=force_bg,
+        erode_px=4, dilate_px=5, inpaint_dilate_px=5, soften_interior_sigma=1.6,
+    )
+
+    arm_l_poly = [(154, 350), (286, 348), (296, 524), (268, 626), (174, 622), (148, 480)]
+    arm_rgb, arm_a = v2.extract_sublayer_rgba(fg_base, fg_alpha, arm_l_poly, feather=4.5)
+    arm_cut = v2.poly_mask([(160, 352), (276, 352), (282, 540), (168, 540)], blur=4.0)
+    body_alpha = np.clip(fg_alpha * (1.0 - arm_cut * 0.88), 0.0, 1.0)
+
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    torso_w = v2.poly_mask([(200, 790), (240, 360), (630, 360), (660, 790)], blur=24.0)
+    head_w = v2.ellipse_mask((266, 62, 568, 366), blur=16.0)
+    hair_r = v2.poly_mask([(520, 230), (735, 250), (745, 670), (520, 670)], blur=20.0)
+    shower_mask = v2.poly_mask([(780, 0), (1280, 0), (1280, 800), (780, 800)], blur=20.0)
+
+    rng = np.random.default_rng(1616)
+    droplets = [(float(rng.uniform(795, 1235)), float(rng.uniform(20, 560)), float(rng.uniform(2.2, 4.2)), float(rng.uniform(0, 1))) for _ in range(18)]
+    steam_r = [(float(rng.uniform(860, 1245)), float(rng.uniform(320, 680)), float(rng.uniform(0, 1)), float(rng.uniform(44, 82))) for _ in range(8)]
+
+    return {
+        "clean": fg_base,
+        "bg_clean": bg_clean,
+        "fg_alpha": fg_alpha,
+        "body_alpha": body_alpha,
+        "face_micro": build_face_micro_data("16", fg_base),
+        "arm_l": (arm_rgb, arm_a),
+        "rig": build_char_rig("16", fg_base) if build_rig else None,
+        "torso_w": torso_w,
+        "head_w": head_w,
+        "hair_r": hair_r,
+        "shower_mask": shower_mask,
+        "droplets": droplets,
+        "steam_r": steam_r,
+    }
+
+
+def render_steamy_frame(st: dict, xx: np.ndarray, yy: np.ndarray, phase: float) -> np.ndarray:
+    t = phase * STORY_SEC
+    ang = 2.0 * math.pi * phase
+    b_val = v2.organic_breath(phase)
+    wink_env = v2.spring_pose(t, 1.55, 5.20, 0.65, 0.72, overshoot=0.06)
+    smile_env = v2.spring_pose(t, 5.45, 9.15, 0.60, 0.72, overshoot=0.08)
+
+    buf = st["bg_clean"].copy()
+
+    # Dual-tone warm-coral vanity (left) & cool-sapphire shower backlight (right) breathing
+    v2.add_radial_glow(buf, xx, yy, 118.0, 224.0, 140.0, 185.0, (255, 168, 128), 0.05 + 0.06 * (0.5 + 0.5 * math.sin(ang)))
+    v2.add_radial_glow(buf, xx, yy, 1080.0, 180.0, 220.0, 195.0, (116, 204, 255), 0.05 + 0.07 * (0.5 + 0.5 * math.sin(ang + math.pi * 0.5)))
+
+    # Rising shower steam wisps inside right rainfall shower alcove
+    ov_st = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    sd = ImageDraw.Draw(ov_st)
+    for sx0, sy0, off, sr in st["steam_r"]:
+        u = (phase + off) % 1.0
+        px = sx0 + math.sin(u * 2.0 * math.pi + off * 5.0) * 20.0
+        py = sy0 - u * 165.0
+        fade = v2.smoothstep(u / 0.25) * (1.0 - v2.smoothstep((u - 0.55) / 0.45))
+        sd.ellipse([px - sr * 1.4, py - sr * 0.75, px + sr * 1.4, py + sr * 0.75], fill=(208, 226, 246, int(36 * fade)))
+    st_arr = np.array(ov_st.filter(ImageFilter.GaussianBlur(radius=11.0)), dtype=np.float32)
+    sa = (st_arr[..., 3:4] / 255.0) * st["shower_mask"][..., None]
+    buf = buf * (1.0 - sa) + st_arr[..., :3] * sa
+
+    fg_rgb = v2.composite_char(st["clean"], st["rig"], t) if st["rig"] is not None else st["clean"]
+    open_w = v2.eyes_open_weight(t)
+    fg_rgb = v2.apply_face_micro_acting(
+        fg_rgb, st["face_micro"],
+        open_w=open_w * (1.0 - 0.45 * wink_env),
+        gaze_dx=-1.2 * wink_env, gaze_dy=-0.4 * wink_env,
+        sparkle_str=0.45 + 0.55 * (1.0 - smile_env),
+        brow_lift_px=1.6 * max(wink_env, smile_env),
+        blush_str=0.09 * wink_env + 0.20 * smile_env,
+    )
+
+    torso_deg = math.sin(ang) * 1.2 + 1.5 * smile_env
+    dx, dy = v2.rot_disp(xx, yy, 430.0, 680.0, torso_deg, st["torso_w"])
+    dy += st["torso_w"] * (-2.8 * b_val)
+
+    head_deg = math.sin(ang + 0.4) * 2.0 - 4.4 * wink_env + 5.2 * smile_env
+    hdx, hdy = v2.rot_disp(xx, yy, 424.0, 354.0, head_deg, st["head_w"])
+    dx += hdx
+    dy += hdy
+
+    tw_l = v2.piku_ear_twitch(t, 2.05)
+    tw_r = v2.piku_ear_twitch(t, 5.05)
+    ear_l_deg = -7.6 * tw_l - 7.4 * smile_env
+    ear_r_deg = 7.2 * tw_r + 7.4 * smile_env
+    ahoge_deg = math.sin(ang) * 5.8 + 13.0 * smile_env * math.sin(ang * 2.0) - 4.4 * wink_env
+    dx, dy = v2.add_kemonomimi_disp(dx, dy, xx, yy, st["face_micro"], ear_l_deg, ear_r_deg, ahoge_deg)
+
+    dx += st["hair_r"] * v2.silky_wave(yy, ang, 240.0, 270.0, 13.5 + 6.0 * smile_env, secondary_amp=0.28)
+    buf = v2.warp_and_composite(buf, fg_rgb, st["body_alpha"], xx, yy, dx, dy)
+
+    # Raised fingertip tapping/tracing the glowing heart on foreground glass
+    tap_deg = -4.2 * wink_env + 1.8 * smile_env + math.sin(ang * 2.0) * 1.8
+    al_rgb, al_a = st["arm_l"]
+    buf = v2.render_rigid_sublayer(buf, al_rgb, al_a, 236.0, 594.0, tap_deg)
+
+    # Warm pulsing coral-pink heartbeat halo right over the traced heart ♡ (188, 308) + gliding droplets
+    hb = 0.08 + 0.14 * (0.5 + 0.5 * math.sin(2.0 * ang)) + 0.12 * max(wink_env, smile_env)
+    v2.add_radial_glow(buf, xx, yy, 188.0, 308.0, 82.0, 74.0, (255, 162, 186), hb)
+    br.draw_tinted_heart(buf, 188.0, 308.0, 48.0 + 3.0 * math.sin(2.0 * ang), 0.0, 0.22 + 0.28 * max(wink_env, smile_env), (255, 168, 198), (255, 240, 244))
+
+    ov_d = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    dd = ImageDraw.Draw(ov_d)
+    for dx0, dy0, dr, off in st["droplets"]:
+        u = (phase + off) % 1.0
+        py = (dy0 + u * 210.0) % 740.0
+        fade = v2.smoothstep(u / 0.15) * (1.0 - v2.smoothstep((u - 0.80) / 0.20))
+        dd.line([(dx0, py - 24.0), (dx0, py)], fill=(208, 236, 255, int(68 * fade)), width=1)
+        dd.ellipse([dx0 - dr * 0.7, py - dr, dx0 + dr * 0.7, py + dr], fill=(235, 248, 255, int(155 * fade)))
+    d_arr = np.array(ov_d, dtype=np.float32)
+    da = (d_arr[..., 3:4] / 255.0) * st["shower_mask"][..., None]
+    buf = buf * (1.0 - da) + d_arr[..., :3] * da
+
+    return np.clip(buf, 0, 255).astype(np.uint8)
+
+
+SCENE_SPECS = {
+    "13": ("13-rose-bubble-bath", build_bubble_state, render_bubble_frame),
+    "14": ("14-moonlit-onsen", build_onsen_state, render_onsen_frame),
+    "15": ("15-penthouse-neon-spa", build_penthouse_state, render_penthouse_frame),
+    "16": ("16-steamy-mirror", build_steamy_state, render_steamy_frame),
+}
+
+
+def save_seg_audit(scenes: list[str], out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    tw, th = 420, 262
+    sheet = Image.new("RGB", (tw * 3 + 16, th * len(scenes) + 4 * (len(scenes) + 1)), (12, 12, 18))
+    d = ImageDraw.Draw(sheet)
+    for row_idx, key in enumerate(scenes):
+        stem, build_fn, _ = SCENE_SPECS[key]
+        base = np.array(Image.open(ASSETS_DIR / f"{stem}-base.jpg").convert("RGB").resize((W, H), Image.Resampling.LANCZOS), dtype=np.float32)
+        st = build_fn(base, build_rig=False)
+        a = st["fg_alpha"][..., None]
+        cut_vis = st["clean"] * a + np.array([255.0, 0.0, 210.0], dtype=np.float32)[None, None, :] * (1.0 - a)
+        for col_idx, (lbl, arr) in enumerate([
+            (f"{key} bg_clean", np.clip(st["bg_clean"], 0, 255).astype(np.uint8)),
+            (f"{key} fg_alpha", np.clip(cut_vis, 0, 255).astype(np.uint8)),
+            (f"{key} orig_base", np.clip(base, 0, 255).astype(np.uint8)),
+        ]):
+            x, y = 4 + col_idx * (tw + 4), 4 + row_idx * (th + 4)
+            sheet.paste(Image.fromarray(arr).resize((tw, th), Image.Resampling.LANCZOS), (x, y))
+            d.rectangle([x, y, x + 155, y + 20], fill=(0, 0, 0))
+            d.text((x + 6, y + 4), lbl, fill=(255, 255, 220))
+    out_p = out_dir / "seg_audit.png"
+    sheet.save(out_p, optimize=True)
+    print(f"SEG_AUDIT: {out_p} ({out_p.stat().st_size} B)")
+
+
+def save_face_audit(scenes: list[str], out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    tw, th = 276, 276
+    sheet = Image.new("RGB", (tw * 4 + 20, th * len(scenes) + 4 * (len(scenes) + 1)), (10, 10, 18))
+    d = ImageDraw.Draw(sheet)
+    for row_idx, key in enumerate(scenes):
+        stem, build_fn, render_fn = SCENE_SPECS[key]
+        base = np.array(Image.open(ASSETS_DIR / f"{stem}-base.jpg").convert("RGB").resize((W, H), Image.Resampling.LANCZOS), dtype=np.float32)
+        st = build_fn(base, build_rig=True)
+        zx0, zx1, zy0, zy1 = st["rig"]["zoom"]
+        for col_idx, (lbl, arr) in enumerate([
+            ("base", np.clip(base[zy0:zy1, zx0:zx1], 0, 255).astype(np.uint8)),
+            ("act1 (0.04)", render_fn(st, xx, yy, 0.04)[zy0:zy1, zx0:zx1]),
+            ("act2 (0.28)", render_fn(st, xx, yy, 0.28)[zy0:zy1, zx0:zx1]),
+            ("act3 (0.68)", render_fn(st, xx, yy, 0.68)[zy0:zy1, zx0:zx1]),
+        ]):
+            x, y = 4 + col_idx * (tw + 4), 4 + row_idx * (th + 4)
+            sheet.paste(Image.fromarray(arr).resize((tw, th), Image.Resampling.LANCZOS), (x, y))
+            d.rectangle([x, y, x + 130, y + 20], fill=(0, 0, 0))
+            d.text((x + 6, y + 4), f"{key} {lbl}", fill=(255, 255, 220))
+    out_p = out_dir / "face_audit.png"
+    sheet.save(out_p, optimize=True)
+    print(f"FACE_AUDIT: {out_p} ({out_p.stat().st_size} B)")
+
+
+def save_pose_audit(scenes: list[str], out_dir: Path) -> None:
+    out_dir.mkdir(parents=True, exist_ok=True)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    dis = cv2.DISOpticalFlow_create(cv2.DISOPTICAL_FLOW_PRESET_MEDIUM)
+    tw, th = 320, 200
+    sheet = Image.new("RGB", (tw * 4 + 20, th * len(scenes) + 4 * (len(scenes) + 1)), (10, 10, 18))
+    d = ImageDraw.Draw(sheet)
+    for row_idx, key in enumerate(scenes):
+        stem, build_fn, render_fn = SCENE_SPECS[key]
+        base = np.array(Image.open(ASSETS_DIR / f"{stem}-base.jpg").convert("RGB").resize((W, H), Image.Resampling.LANCZOS), dtype=np.float32)
+        st = build_fn(base, build_rig=True)
+        f0, f1, f2 = render_fn(st, xx, yy, 0.0), render_fn(st, xx, yy, 0.28), render_fn(st, xx, yy, 0.68)
+        g0 = cv2.cvtColor(f0, cv2.COLOR_RGB2GRAY)
+        fl1 = dis.calc(g0, cv2.cvtColor(f1, cv2.COLOR_RGB2GRAY), None)
+        fl2 = dis.calc(g0, cv2.cvtColor(f2, cv2.COLOR_RGB2GRAY), None)
+        mag = np.maximum(np.hypot(fl1[..., 0], fl1[..., 1]), np.hypot(fl2[..., 0], fl2[..., 1]))
+        fg_b = st["fg_alpha"] > 0.5
+        fg_mag = mag[fg_b] if fg_b.any() else mag.ravel()
+        print(f"POSE_FLOW {key} ({stem}): fg_p95={np.percentile(fg_mag, 95):.1f}px, fg_max={fg_mag.max():.1f}px")
+        heat = cv2.applyColorMap(np.clip(mag * 4.5, 0, 255).astype(np.uint8), cv2.COLORMAP_INFERNO)[..., ::-1]
+        for col_idx, (lbl, arr) in enumerate([("f0 (base)", f0), ("act2 (0.28)", f1), ("act3 (0.68)", f2), ("flow*4.5", heat)]):
+            x, y = 4 + col_idx * (tw + 4), 4 + row_idx * (th + 4)
+            sheet.paste(Image.fromarray(arr).resize((tw, th), Image.Resampling.LANCZOS), (x, y))
+            d.rectangle([x, y, x + 135, y + 20], fill=(0, 0, 0))
+            d.text((x + 6, y + 4), f"{key} {lbl}", fill=(255, 255, 220))
+    out_p = out_dir / "pose_audit.png"
+    sheet.save(out_p, optimize=True)
+    print(f"POSE_AUDIT: {out_p} ({out_p.stat().st_size} B)")
+
+
+def build_scene(key: str, audit_dir: Path | None) -> None:
+    stem, build_fn, render_fn = SCENE_SPECS[key]
+    base_path = ASSETS_DIR / f"{stem}-base.jpg"
+    assert base_path.is_file(), f"Missing base plate: {base_path}"
+    base = np.array(Image.open(base_path).convert("RGB").resize((W, H), Image.Resampling.LANCZOS), dtype=np.float32)
+    st = build_fn(base, build_rig=True)
+
+    ffmpeg, webpmux = v2.require_bin("ffmpeg"), v2.require_bin("webpmux")
+    out_anim = ASSETS_DIR / f"{stem}-home.webp"
+    out_static = ASSETS_DIR / f"{stem}-home-static.webp"
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td)
+        chosen = None
+        rendered_cache: dict[int, tuple[Path, list[np.ndarray], int]] = {}
+        for rung in LADDER:
+            fps, q, out_w, out_h = rung if len(rung) == 4 else (rung[0], rung[1], W, H)
+            n_frames = int(round(LOOP_SEC * fps))
+            if fps not in rendered_cache:
+                fdir = tmp / f"{key}_{fps}"
+                fdir.mkdir(parents=True, exist_ok=True)
+                print(f"[{stem}] Rendering {n_frames} frames @ {fps}fps...")
+                frames: list[np.ndarray] = []
+                for i in range(n_frames):
+                    arr = render_fn(st, xx, yy, i / n_frames)
+                    frames.append(arr)
+                    Image.fromarray(arr, mode="RGB").save(fdir / f"f_{i:03d}.png")
+                rendered_cache[fps] = (fdir, frames, n_frames)
+            fdir, frames, n_frames = rendered_cache[fps]
+
+            cand = tmp / f"{stem}_{out_w}x{out_h}_{fps}_{q}.webp"
+            vf_args = ["-vf", f"scale={out_w}:{out_h}:flags=lanczos"] if (out_w, out_h) != (W, H) else []
+            subprocess.run(
+                [ffmpeg, "-y", "-v", "error", "-framerate", str(fps), "-i", str(fdir / "f_%03d.png"), *vf_args,
+                 "-c:v", "libwebp_anim", "-loop", "0", "-pix_fmt", "yuv420p", "-q:v", str(q), "-compression_level", "4", str(cand)],
+                check=True,
+            )
+            sz = cand.stat().st_size
+            print(f"  candidate {out_w}x{out_h}@{fps}fps q={q} ({n_frames}f): {sz / 1024 / 1024:.2f} MiB")
+            if sz <= TARGET_BYTES and sz <= MAX_BYTES:
+                chosen = (cand, frames, fps, q, n_frames, sz, out_w, out_h)
+                break
+
+        if chosen is None:
+            raise RuntimeError(f"{out_anim.name} exceeded {MAX_BYTES/1024/1024:.2f} MiB at all ladder rungs")
+
+        cand, frames, fps, q, n_frames, sz, out_w, out_h = chosen
+        shutil.copy2(cand, out_anim)
+        subprocess.run([webpmux, "-get", "frame", "1", str(out_anim), "-o", str(out_static)], check=True)
+        info = subprocess.run([webpmux, "-info", str(out_anim)], check=True, stdout=subprocess.PIPE, text=True).stdout
+        assert int(re.search(r"Number of frames:\s*(\d+)", info, re.IGNORECASE).group(1)) == n_frames
+        assert int(re.search(r"Loop Count\s*:\s*(\d+)", info, re.IGNORECASE).group(1)) == 0
+        diffs = [float(np.abs(frames[(i + 1) % n_frames].astype(np.float32) - frames[i].astype(np.float32)).mean()) for i in range(n_frames)]
+        print(f"SMOOTHNESS {out_anim.name}: med={np.median(diffs):.2f}, p95={np.percentile(diffs, 95):.2f}, max={max(diffs):.2f}, loop_seam={diffs[-1]:.2f}")
+        print(f"VERIFIED {out_anim.name}: {sz} B ({sz / 1024 / 1024:.2f} MiB), {out_w}x{out_h}@{fps}fps q={q}, frames={n_frames}, loop=0; static={out_static.stat().st_size} B")
+        if audit_dir is not None:
+            audit_dir.mkdir(parents=True, exist_ok=True)
+            v2.save_audit_sheet(frames, fps, audit_dir / f"{key}_audit.png", stem, st["rig"]["zoom"])
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Build 8.0s kawaii 3-act 2.5D Live2D WebPs for Bathroom themes 13-16.")
+    parser.add_argument("--scenes", nargs="+", choices=SCENES, default=SCENES)
+    parser.add_argument("--audit-dir", type=Path, default=None)
+    parser.add_argument("--seg-audit-only", action="store_true")
+    parser.add_argument("--face-audit-only", action="store_true")
+    parser.add_argument("--pose-audit-only", action="store_true")
+    args = parser.parse_args()
+    out_dir = args.audit_dir or (ROOT / "scratch")
+    if args.seg_audit_only:
+        save_seg_audit(args.scenes, out_dir)
+    if args.face_audit_only:
+        save_face_audit(args.scenes, out_dir)
+    if args.pose_audit_only:
+        save_pose_audit(args.scenes, out_dir)
+    if args.seg_audit_only or args.face_audit_only or args.pose_audit_only:
+        return
+    for key in args.scenes:
+        build_scene(key, args.audit_dir)
+
+
+if __name__ == "__main__":
+    main()

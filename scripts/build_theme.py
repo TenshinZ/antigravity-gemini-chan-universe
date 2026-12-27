@@ -31,6 +31,10 @@ STATIC_HOME_PAIRS = [
     ("10-velvet-boudoir-home.webp", "10-velvet-boudoir-home-static.webp", 1),
     ("11-vanity-mirror-home.webp", "11-vanity-mirror-home-static.webp", 1),
     ("12-gamer-canopy-home.webp", "12-gamer-canopy-home-static.webp", 1),
+    ("13-rose-bubble-bath-home.webp", "13-rose-bubble-bath-home-static.webp", 1),
+    ("14-moonlit-onsen-home.webp", "14-moonlit-onsen-home-static.webp", 1),
+    ("15-penthouse-neon-spa-home.webp", "15-penthouse-neon-spa-home-static.webp", 1),
+    ("16-steamy-mirror-home.webp", "16-steamy-mirror-home-static.webp", 1),
 ]
 
 MAX_SVG_BYTES = 512 * 1024
@@ -479,6 +483,174 @@ GAMER_CANOPY_SYNTAX = {
     "inserted": "#6AEBBF",
     "tag": "#FF829E",
     "deleted": "#FF829E",
+}
+
+ROSE_BUBBLE_SEEDS = {
+    "background": "#FDF8FA",
+    "foreground": "#2D1D27",
+    "primary": "#B82B64",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#8C390E",
+    "sidebar": "#F6ECF0",
+    "card": "#FFFFFF",
+    "border": "#E8D6DF",
+    "cardBorder": "#E8D6DF",
+    "link": "#2459A6",
+    "success": "#176B49",
+    "warning": "#824A00",
+    "error": "#B52242",
+    "sidebarStrong": "#EFE0E7",
+    "cardStrong": "#FFFFFF",
+    "borderStrong": "#C9ADBC",
+    "cardBorderStrong": "#C9ADBC",
+    "homeGlow": "#FF98C236",
+}
+
+ROSE_BUBBLE_SYNTAX = {
+    "comment": "#705565",
+    "punctuation": "#614857",
+    "operator": "#614857",
+    "keyword": "#B8205D",
+    "string": "#8A4907",
+    "attrValue": "#8A4907",
+    "function": "#2459A6",
+    "builtin": "#2459A6",
+    "className": "#7332A6",
+    "variable": "#146970",
+    "property": "#146970",
+    "attrName": "#146970",
+    "number": "#A63A19",
+    "constant": "#A63A19",
+    "regex": "#176B49",
+    "inserted": "#176B49",
+    "tag": "#B52242",
+    "deleted": "#B52242",
+}
+
+MOONLIT_ONSEN_SEEDS = {
+    "background": "#0B1413",
+    "foreground": "#EAF5F2",
+    "primary": "#16735B",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#F5D28A",
+    "sidebar": "#121F1D",
+    "card": "#1A2B29",
+    "border": "#2B4542",
+    "cardBorder": "#2B4542",
+    "link": "#7BE8C8",
+    "success": "#72EDB8",
+    "warning": "#FFD082",
+    "error": "#FF8A9E",
+    "sidebarStrong": "#0E1816",
+    "cardStrong": "#152321",
+    "borderStrong": "#406661",
+    "cardBorderStrong": "#406661",
+    "homeGlow": "#7BE8C830",
+}
+
+MOONLIT_ONSEN_SYNTAX = {
+    "comment": "#86A8A0",
+    "punctuation": "#A2C2BA",
+    "operator": "#A2C2BA",
+    "keyword": "#FF85B3",
+    "string": "#F5D28A",
+    "attrValue": "#F5D28A",
+    "function": "#7BE8C8",
+    "builtin": "#7BE8C8",
+    "className": "#CFA8FF",
+    "variable": "#8AE2F5",
+    "property": "#8AE2F5",
+    "attrName": "#8AE2F5",
+    "number": "#FFAD7A",
+    "constant": "#FFAD7A",
+    "regex": "#72EDB8",
+    "inserted": "#72EDB8",
+    "tag": "#FF8A9E",
+    "deleted": "#FF8A9E",
+}
+
+PENTHOUSE_SPA_SEEDS = {
+    "background": "#0C0D1A",
+    "foreground": "#EEF0FC",
+    "primary": "#B02E82",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#FFA3DA",
+    "sidebar": "#13152A",
+    "card": "#1B1E3B",
+    "border": "#2D3261",
+    "cardBorder": "#2D3261",
+    "link": "#68E5FF",
+    "success": "#6AEEC0",
+    "warning": "#FFD27A",
+    "error": "#FF809D",
+    "sidebarStrong": "#0F1021",
+    "cardStrong": "#161930",
+    "borderStrong": "#434A8F",
+    "cardBorderStrong": "#434A8F",
+    "homeGlow": "#68E5FF30",
+}
+
+PENTHOUSE_SPA_SYNTAX = {
+    "comment": "#8B95C4",
+    "punctuation": "#A8B0D9",
+    "operator": "#A8B0D9",
+    "keyword": "#FF72C2",
+    "string": "#FFD680",
+    "attrValue": "#FFD680",
+    "function": "#68E5FF",
+    "builtin": "#68E5FF",
+    "className": "#D19EFF",
+    "variable": "#7FF2E8",
+    "property": "#7FF2E8",
+    "attrName": "#7FF2E8",
+    "number": "#FFA678",
+    "constant": "#FFA678",
+    "regex": "#6AEEC0",
+    "inserted": "#6AEEC0",
+    "tag": "#FF809D",
+    "deleted": "#FF809D",
+}
+
+STEAMY_MIRROR_SEEDS = {
+    "background": "#11101C",
+    "foreground": "#F5EFFA",
+    "primary": "#B83D5B",
+    "primaryForeground": "#FFFFFF",
+    "codeForeground": "#8CE2FF",
+    "sidebar": "#1A1829",
+    "card": "#232036",
+    "border": "#383354",
+    "cardBorder": "#383354",
+    "link": "#FF9E8A",
+    "success": "#70E8BC",
+    "warning": "#FFCE80",
+    "error": "#FF829B",
+    "sidebarStrong": "#141220",
+    "cardStrong": "#1C1A2B",
+    "borderStrong": "#524A7A",
+    "cardBorderStrong": "#524A7A",
+    "homeGlow": "#FF9E8A30",
+}
+
+STEAMY_MIRROR_SYNTAX = {
+    "comment": "#9C90B3",
+    "punctuation": "#BDB2CF",
+    "operator": "#BDB2CF",
+    "keyword": "#FF7FA8",
+    "string": "#FFD485",
+    "attrValue": "#FFD485",
+    "function": "#8CE2FF",
+    "builtin": "#8CE2FF",
+    "className": "#D9A6FF",
+    "variable": "#82E8E5",
+    "property": "#82E8E5",
+    "attrName": "#82E8E5",
+    "number": "#FFAD7D",
+    "constant": "#FFAD7D",
+    "regex": "#70E8BC",
+    "inserted": "#70E8BC",
+    "tag": "#FF829B",
+    "deleted": "#FF829B",
 }
 
 
@@ -2416,6 +2588,162 @@ def make_12_gamer_canopy_column() -> str:
 """
 
 
+def make_13_rose_bubble_bath_column() -> str:
+    return """<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <style>
+      @keyframes bubble-rail { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
+      @keyframes bubble-float { 0%, 100% { opacity: 0.34; transform: translateY(0px) scale(0.92); } 50% { opacity: 0.92; transform: translateY(-14px) scale(1.12); } }
+      .bubble-line { stroke-dasharray: 64 256; animation: bubble-rail 7.2s linear infinite; }
+      .bubble-o1 { animation: bubble-float 5.6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .bubble-o2 { animation: bubble-float 6.8s ease-in-out infinite 2.0s; transform-box: fill-box; transform-origin: center; }
+      @media (prefers-reduced-motion: reduce) {
+        .bubble-line, .bubble-o1, .bubble-o2 { animation: none !important; }
+      }
+    </style>
+    <linearGradient id="bubble-v" gradientUnits="userSpaceOnUse" x1="0" y1="45" x2="0" y2="955">
+      <stop offset="0%" stop-color="#FFB6D5"/>
+      <stop offset="50%" stop-color="#B82B64"/>
+      <stop offset="100%" stop-color="#7DD3FC"/>
+    </linearGradient>
+  </defs>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMinYMid meet">
+    <g opacity="0.44">
+      <line x1="16" y1="45" x2="16" y2="955" stroke="#E8D6DF" stroke-opacity="0.65" stroke-width="1.4"/>
+      <line class="bubble-line" x1="16" y1="45" x2="16" y2="955" stroke="url(#bubble-v)" stroke-width="2.1" stroke-linecap="round"/>
+      <circle class="bubble-o1" cx="16" cy="240" r="5.0" fill="none" stroke="#B82B64" stroke-width="1.5"/>
+      <circle class="bubble-o2" cx="16" cy="640" r="4.4" fill="none" stroke="#2459A6" stroke-width="1.5"/>
+    </g>
+  </svg>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMaxYMid meet">
+    <g opacity="0.44">
+      <line x1="32" y1="45" x2="32" y2="955" stroke="#E8D6DF" stroke-opacity="0.65" stroke-width="1.4"/>
+      <line class="bubble-line" x1="32" y1="955" x2="32" y2="45" stroke="url(#bubble-v)" stroke-width="2.1" stroke-linecap="round"/>
+      <circle class="bubble-o2" cx="32" cy="300" r="4.5" fill="none" stroke="#B82B64" stroke-width="1.5"/>
+      <circle class="bubble-o1" cx="32" cy="700" r="5.0" fill="none" stroke="#146970" stroke-width="1.5"/>
+    </g>
+  </svg>
+</svg>
+"""
+
+
+def make_14_moonlit_onsen_column() -> str:
+    return """<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <style>
+      @keyframes onsen-flow { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
+      @keyframes onsen-steam { 0%, 100% { opacity: 0.28; transform: translateY(0px); } 50% { opacity: 0.88; transform: translateY(-16px); } }
+      .onsen-rail { stroke-dasharray: 66 254; animation: onsen-flow 7.4s linear infinite; }
+      .onsen-s1 { animation: onsen-steam 6.0s ease-in-out infinite; }
+      .onsen-s2 { animation: onsen-steam 7.2s ease-in-out infinite 2.4s; }
+      @media (prefers-reduced-motion: reduce) {
+        .onsen-rail, .onsen-s1, .onsen-s2 { animation: none !important; }
+      }
+    </style>
+    <linearGradient id="onsen-v" gradientUnits="userSpaceOnUse" x1="0" y1="45" x2="0" y2="955">
+      <stop offset="0%" stop-color="#7BE8C8"/>
+      <stop offset="55%" stop-color="#F5D28A"/>
+      <stop offset="100%" stop-color="#16735B"/>
+    </linearGradient>
+  </defs>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMinYMid meet">
+    <g opacity="0.40">
+      <line x1="16" y1="45" x2="16" y2="955" stroke="#7BE8C8" stroke-opacity="0.28" stroke-width="1.3"/>
+      <line class="onsen-rail" x1="16" y1="45" x2="16" y2="955" stroke="url(#onsen-v)" stroke-width="2.1" stroke-linecap="round"/>
+      <circle class="onsen-s1" cx="16" cy="230" r="4.0" fill="#7BE8C8"/>
+      <circle class="onsen-s2" cx="16" cy="620" r="4.2" fill="#F5D28A"/>
+    </g>
+  </svg>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMaxYMid meet">
+    <g opacity="0.40">
+      <line x1="32" y1="45" x2="32" y2="955" stroke="#F5D28A" stroke-opacity="0.28" stroke-width="1.3"/>
+      <line class="onsen-rail" x1="32" y1="45" x2="32" y2="955" stroke="url(#onsen-v)" stroke-width="2.1" stroke-linecap="round"/>
+      <circle class="onsen-s2" cx="32" cy="290" r="4.0" fill="#F5D28A"/>
+      <circle class="onsen-s1" cx="32" cy="700" r="4.2" fill="#7BE8C8"/>
+    </g>
+  </svg>
+</svg>
+"""
+
+
+def make_15_penthouse_neon_spa_column() -> str:
+    return """<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <style>
+      @keyframes spa-drop { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
+      @keyframes spa-ping { 0%, 100% { opacity: 0.34; transform: scale(0.8); } 50% { opacity: 0.96; transform: scale(1.24); } }
+      .spa-rail { stroke-dasharray: 56 264; animation: spa-drop 4.6s linear infinite; }
+      .spa-p1 { animation: spa-ping 4.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .spa-p2 { animation: spa-ping 5.4s ease-in-out infinite 1.7s; transform-box: fill-box; transform-origin: center; }
+      @media (prefers-reduced-motion: reduce) {
+        .spa-rail, .spa-p1, .spa-p2 { animation: none !important; }
+      }
+    </style>
+    <linearGradient id="spa-v" gradientUnits="userSpaceOnUse" x1="0" y1="45" x2="0" y2="955">
+      <stop offset="0%" stop-color="#68E5FF"/>
+      <stop offset="50%" stop-color="#D19EFF"/>
+      <stop offset="100%" stop-color="#FF72C2"/>
+    </linearGradient>
+  </defs>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMinYMid meet">
+    <g opacity="0.40">
+      <line x1="16" y1="45" x2="16" y2="955" stroke="#68E5FF" stroke-opacity="0.28" stroke-width="1.3" stroke-dasharray="6 10"/>
+      <line class="spa-rail" x1="16" y1="45" x2="16" y2="955" stroke="url(#spa-v)" stroke-width="2.2" stroke-linecap="round"/>
+      <path class="spa-p1" d="M 16 196 Q 16 204 23 204 Q 16 204 16 212 Q 16 204 9 204 Q 16 204 16 196 Z" fill="#68E5FF"/>
+      <path class="spa-p2" d="M 16 600 Q 16 608 23 608 Q 16 608 16 616 Q 16 608 9 608 Q 16 608 16 600 Z" fill="#FF72C2"/>
+    </g>
+  </svg>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMaxYMid meet">
+    <g opacity="0.40">
+      <line x1="32" y1="45" x2="32" y2="955" stroke="#FF72C2" stroke-opacity="0.28" stroke-width="1.3" stroke-dasharray="6 10"/>
+      <line class="spa-rail" x1="32" y1="955" x2="32" y2="45" stroke="url(#spa-v)" stroke-width="2.2" stroke-linecap="round"/>
+      <path class="spa-p2" d="M 32 246 Q 32 254 39 254 Q 32 254 32 262 Q 32 254 25 254 Q 32 254 32 246 Z" fill="#D19EFF"/>
+      <path class="spa-p1" d="M 32 680 Q 32 688 39 688 Q 32 688 32 696 Q 32 688 25 688 Q 32 688 32 680 Z" fill="#68E5FF"/>
+    </g>
+  </svg>
+</svg>
+"""
+
+
+def make_16_steamy_mirror_column() -> str:
+    return """<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+  <defs>
+    <style>
+      @keyframes mist-drip { from { stroke-dashoffset: 320; } to { stroke-dashoffset: 0; } }
+      @keyframes mist-pulse { 0%, 100% { opacity: 0.30; transform: scale(0.86); } 50% { opacity: 0.92; transform: scale(1.18); } }
+      .mist-rail { stroke-dasharray: 54 266; animation: mist-drip 6.4s linear infinite; }
+      .mist-h1 { animation: mist-pulse 4.8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+      .mist-h2 { animation: mist-pulse 6.0s ease-in-out infinite 1.8s; transform-box: fill-box; transform-origin: center; }
+      @media (prefers-reduced-motion: reduce) {
+        .mist-rail, .mist-h1, .mist-h2 { animation: none !important; }
+      }
+    </style>
+    <linearGradient id="mist-v" gradientUnits="userSpaceOnUse" x1="0" y1="45" x2="0" y2="955">
+      <stop offset="0%" stop-color="#FF9E8A"/>
+      <stop offset="52%" stop-color="#FF7FA8"/>
+      <stop offset="100%" stop-color="#8CE2FF"/>
+    </linearGradient>
+  </defs>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMinYMid meet">
+    <g opacity="0.40">
+      <line x1="16" y1="45" x2="16" y2="955" stroke="#FF9E8A" stroke-opacity="0.28" stroke-width="1.3"/>
+      <line class="mist-rail" x1="16" y1="45" x2="16" y2="955" stroke="url(#mist-v)" stroke-width="2.1" stroke-linecap="round"/>
+      <circle class="mist-h1" cx="16" cy="230" r="4.2" fill="#FF9E8A"/>
+      <circle class="mist-h2" cx="16" cy="630" r="4.0" fill="#8CE2FF"/>
+    </g>
+  </svg>
+  <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 48 1000" preserveAspectRatio="xMaxYMid meet">
+    <g opacity="0.40">
+      <line x1="32" y1="45" x2="32" y2="955" stroke="#8CE2FF" stroke-opacity="0.28" stroke-width="1.3"/>
+      <line class="mist-rail" x1="32" y1="45" x2="32" y2="955" stroke="url(#mist-v)" stroke-width="2.1" stroke-linecap="round"/>
+      <circle class="mist-h2" cx="32" cy="280" r="4.0" fill="#FF7FA8"/>
+      <circle class="mist-h1" cx="32" cy="690" r="4.2" fill="#8CE2FF"/>
+    </g>
+  </svg>
+</svg>
+"""
+
+
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     h.update(path.read_bytes())
@@ -2592,6 +2920,10 @@ def main() -> None:
         "10-velvet-boudoir-column.svg": (make_10_velvet_boudoir_column(), True),
         "11-vanity-mirror-column.svg": (make_11_vanity_mirror_column(), True),
         "12-gamer-canopy-column.svg": (make_12_gamer_canopy_column(), True),
+        "13-rose-bubble-bath-column.svg": (make_13_rose_bubble_bath_column(), True),
+        "14-moonlit-onsen-column.svg": (make_14_moonlit_onsen_column(), True),
+        "15-penthouse-neon-spa-column.svg": (make_15_penthouse_neon_spa_column(), True),
+        "16-steamy-mirror-column.svg": (make_16_steamy_mirror_column(), True),
     }
 
     svg_sizes = {}
@@ -2885,6 +3217,102 @@ def main() -> None:
                 "home": {"src": "assets/12-gamer-canopy-home-static.webp", "rendering": "auto", "opacity": 1},
                 "chat": {"src": "assets/12-gamer-canopy-home-static.webp", "rendering": "auto", "opacity": 0.16},
                 "chatColumn": {"src": "assets/12-gamer-canopy-column.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "13-gemini-rose-bubble-bath-light",
+            "label": "Gemini娘 · 欧式玫瑰泡泡浴 (Pearl Light)",
+            "mode": "light",
+            "seeds": ROSE_BUBBLE_SEEDS,
+            "syntax": ROSE_BUBBLE_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/13-rose-bubble-bath-home.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/13-rose-bubble-bath-home.webp", "rendering": "auto", "opacity": 0.24},
+                "chatColumn": {"src": "assets/13-rose-bubble-bath-column-pet.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "13-gemini-rose-bubble-bath-light-static",
+            "label": "Gemini娘 · 欧式玫瑰泡泡浴 · 静态省电 (Pearl Light)",
+            "mode": "light",
+            "seeds": ROSE_BUBBLE_SEEDS,
+            "syntax": ROSE_BUBBLE_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/13-rose-bubble-bath-home-static.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/13-rose-bubble-bath-home-static.webp", "rendering": "auto", "opacity": 0.16},
+                "chatColumn": {"src": "assets/13-rose-bubble-bath-column.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "14-gemini-moonlit-onsen-dark",
+            "label": "Gemini娘 · 秘境月夜露天温泉 (Emerald Dark)",
+            "mode": "dark",
+            "seeds": MOONLIT_ONSEN_SEEDS,
+            "syntax": MOONLIT_ONSEN_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/14-moonlit-onsen-home.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/14-moonlit-onsen-home.webp", "rendering": "auto", "opacity": 0.26},
+                "chatColumn": {"src": "assets/14-moonlit-onsen-column-pet.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "14-gemini-moonlit-onsen-dark-static",
+            "label": "Gemini娘 · 秘境月夜露天温泉 · 静态省电 (Emerald Dark)",
+            "mode": "dark",
+            "seeds": MOONLIT_ONSEN_SEEDS,
+            "syntax": MOONLIT_ONSEN_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/14-moonlit-onsen-home-static.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/14-moonlit-onsen-home-static.webp", "rendering": "auto", "opacity": 0.16},
+                "chatColumn": {"src": "assets/14-moonlit-onsen-column.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "15-gemini-penthouse-neon-spa-dark",
+            "label": "Gemini娘 · 高空赛博霓虹浴池 (Neon Dark)",
+            "mode": "dark",
+            "seeds": PENTHOUSE_SPA_SEEDS,
+            "syntax": PENTHOUSE_SPA_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/15-penthouse-neon-spa-home.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/15-penthouse-neon-spa-home.webp", "rendering": "auto", "opacity": 0.26},
+                "chatColumn": {"src": "assets/15-penthouse-neon-spa-column-pet.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "15-gemini-penthouse-neon-spa-dark-static",
+            "label": "Gemini娘 · 高空赛博霓虹浴池 · 静态省电 (Neon Dark)",
+            "mode": "dark",
+            "seeds": PENTHOUSE_SPA_SEEDS,
+            "syntax": PENTHOUSE_SPA_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/15-penthouse-neon-spa-home-static.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/15-penthouse-neon-spa-home-static.webp", "rendering": "auto", "opacity": 0.16},
+                "chatColumn": {"src": "assets/15-penthouse-neon-spa-column.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "16-gemini-steamy-mirror-dark",
+            "label": "Gemini娘 · 蒸汽雾镜浴后画心 (Dual-Tone Dark)",
+            "mode": "dark",
+            "seeds": STEAMY_MIRROR_SEEDS,
+            "syntax": STEAMY_MIRROR_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/16-steamy-mirror-home.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/16-steamy-mirror-home.webp", "rendering": "auto", "opacity": 0.26},
+                "chatColumn": {"src": "assets/16-steamy-mirror-column-pet.svg", "rendering": "auto", "opacity": 1},
+            },
+        },
+        {
+            "id": "16-gemini-steamy-mirror-dark-static",
+            "label": "Gemini娘 · 蒸汽雾镜浴后画心 · 静态省电 (Dual-Tone Dark)",
+            "mode": "dark",
+            "seeds": STEAMY_MIRROR_SEEDS,
+            "syntax": STEAMY_MIRROR_SYNTAX,
+            "wallpapers": {
+                "home": {"src": "assets/16-steamy-mirror-home-static.webp", "rendering": "auto", "opacity": 1},
+                "chat": {"src": "assets/16-steamy-mirror-home-static.webp", "rendering": "auto", "opacity": 0.16},
+                "chatColumn": {"src": "assets/16-steamy-mirror-column.svg", "rendering": "auto", "opacity": 1},
             },
         },
     ]
